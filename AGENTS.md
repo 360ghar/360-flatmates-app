@@ -63,15 +63,15 @@ flutter gen-l10n
 # CI (.github/workflows/quality.yml): dart format --set-exit-if-changed, flutter analyze --fatal-infos, flutter gen-l10n, flutter test
 
 # Maestro E2E (requires MAESTRO_PHONE, MAESTRO_PASSWORD, etc. env vars)
-maestro test .maestro/flatmates_e2e.yaml
-maestro test maestro/e2e.yaml
+maestro test .maestro/e2e.yaml                       # same suite as CI (.github/workflows/maestro.yml)
 
 # Shorebird OTA (code push) — see docs/shorebird.md for the full runbook.
 # Anything that ships MUST be built by Shorebird: a plain `flutter build`
 # artifact has no Shorebird engine and can never be patched.
 . ./scripts/load_env.sh && ./scripts/verify_env.sh
 ./scripts/shorebird_release.sh android --dry-run    # validate, upload nothing
-./scripts/shorebird_release.sh android|ios          # cut a patchable release
+./scripts/shorebird_release.sh android              # cut a patchable Android release
+./scripts/shorebird_release.sh ios                  # cut a patchable iOS release
 ./scripts/shorebird_patch.sh android 1.0.9+18       # OTA patch -> staging track
 shorebird preview --platform=android --track=staging
 # Both scripts source scripts/shorebird_env_stub.sh, which swaps your real .env
