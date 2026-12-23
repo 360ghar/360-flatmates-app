@@ -38,6 +38,7 @@ class DeepLinkService {
   /// on logout: otherwise a link tapped before an abandoned login replays for
   /// whichever account signs in next on this device.
   static void clearPendingDeepLink() {
+    CampaignTouch.clear();
     _pendingDeepLinkPath = null;
   }
 

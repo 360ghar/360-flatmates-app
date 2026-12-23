@@ -9,6 +9,18 @@ import 'auth_token_provider.dart';
 import 'interceptors/auth_interceptor.dart';
 
 final class ApiClient {
+  void recordCustomerSession() {
+    if (!kReleaseMode ||
+        !const bool.fromEnvironment('CUSTOMER_ANALYTICS', defaultValue: true)) {
+      return;
+    }
+    final account = currentAuthUserId();
+    final labels = CampaignTouch.session(account);
+    if (account != null && labels != null) {
+      unawaited(_recordCustomerSession(_dio, account, labels));
+    }
+  }
+
   ApiClient({required String baseUrl, required AuthTokenProvider tokenProvider})
     : _dio = Dio(
         BaseOptions(
@@ -40,7 +52,7 @@ final class ApiClient {
             if (request.method == 'GET' &&
                 request.uri.path.endsWith('/users/me/auth-state') &&
                 request.headers.containsKey('Authorization')) {
-              unawaited(_recordCustomerSession(_dio));
+              recordCustomerSession();
             }
           },
         ),
@@ -148,13 +160,17 @@ final class ApiClient {
   }
 }
 
-Future<void> _recordCustomerSession(Dio dio) async {
+Future<void> _recordCustomerSession(
+  Dio dio,
+  String account,
+  Map<String, String> labels,
+) async {
   try {
     await dio.post<void>(
       '/customers/events',
-      options: Options(extra: {'measurement': true}),
+      options: Options(extra: {'measurement': true, 'account': account}),
       data: {
-        ...CampaignTouch.take(),
+        ...labels,
         'product': 'Flatmates',
         'kind': 'Session',
         'platform': kIsWeb

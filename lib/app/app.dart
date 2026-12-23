@@ -9,6 +9,7 @@ import '../core/app_config/app_config_service.dart';
 import '../core/app_config/force_update_page.dart';
 import '../core/app_config/optional_update_dialog.dart';
 import '../core/app_config/patch_service.dart';
+import '../core/campaign_touch.dart';
 import '../core/deep_links/deep_link_service.dart';
 import '../core/errors/app_failure.dart';
 import '../core/network/connectivity_monitor.dart';
@@ -50,6 +51,8 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     // GoRouter is available via the provider.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final router = ref.read(appRouterProvider);
+      CampaignTouch.onCapture = () =>
+          ref.read(apiClientProvider).recordCustomerSession();
       _deepLinkService = DeepLinkService(router: router)..init();
       NotificationService.onPendingRoute = _onNotificationTapped;
       // A tap that arrived before this frame is still pending.
@@ -64,6 +67,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     NotificationService.onPendingRoute = null;
+    CampaignTouch.onCapture = null;
     _deepLinkService?.dispose();
     super.dispose();
   }

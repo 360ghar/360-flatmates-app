@@ -29,6 +29,13 @@ final class AuthInterceptor extends Interceptor {
       // clear the session — the user may still be logged in.
       token = null;
     }
+    if (options.extra['measurement'] == true &&
+        (token == null || options.extra['account'] != currentAuthUserId())) {
+      handler.reject(
+        DioException(requestOptions: options, type: DioExceptionType.cancel),
+      );
+      return;
+    }
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
