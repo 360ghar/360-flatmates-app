@@ -42,6 +42,12 @@ final class AuthInterceptor extends Interceptor {
       // clear the session — the user may still be logged in.
       token = null;
     }
+    if (options.method == 'GET' &&
+        options.uri.path.endsWith('/users/me/auth-state')) {
+      final account = currentAuthUserId();
+      options.extra['measurementAccount'] =
+          token != null && measurementToken(account) == token ? account : null;
+    }
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }

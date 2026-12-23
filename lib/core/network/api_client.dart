@@ -59,9 +59,8 @@ final class ApiClient {
             if (request.method == 'GET' &&
                 request.uri.path.endsWith('/users/me/auth-state') &&
                 request.headers.containsKey('Authorization')) {
-              final token = measurementToken(currentAuthUserId());
-              if (token == null ||
-                  request.headers['Authorization'] != 'Bearer $token') {
+              final account = request.extra['measurementAccount'];
+              if (account == null || account != currentAuthUserId()) {
                 return;
               }
               recordCustomerSession();

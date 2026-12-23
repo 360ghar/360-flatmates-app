@@ -29,6 +29,11 @@ void main() {
     campaign.capture(link);
     expect(count, 2);
   });
+  test('different campaign fields with equal values are distinct', () {
+    campaign.capture(Uri.parse('https://example.org/?utm_medium=ad'));
+    campaign.capture(Uri.parse('https://example.org/?utm_campaign=ad'));
+    expect(campaign.take()['campaign'], 'ad');
+  });
   test('logout and account switches clear unconsumed touches', () {
     campaign.session('A');
     campaign.capture(Uri.parse('https://example.org/?utm_source=private'));

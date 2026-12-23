@@ -58,7 +58,9 @@ final class CampaignTouch {
       'source',
       () => labels.containsKey('referral') ? 'Referral' : 'Deep link',
     );
-    final fingerprint = Object.hashAll(labels.values);
+    final fingerprint = Object.hashAll(
+      labels.entries.map((item) => Object.hash(item.key, item.value)),
+    );
     if (_lastLabels == fingerprint &&
         _age.elapsed < const Duration(seconds: 2)) {
       return;
