@@ -54,4 +54,18 @@ void main() {
     expect(labels.containsKey('content'), isFalse);
     expect(labels.containsKey('campaign'), isFalse);
   });
+  test(
+    'accepts campaign slugs and calendar suffixes within the privacy policy',
+    () {
+      for (final slug in ['winter-sale', 'winter-2028-02-29']) {
+        campaign.capture(
+          Uri.parse(
+            'https://example.org/?utm_source=organic&utm_campaign=$slug&ref=invite-1234567',
+          ),
+        );
+        expect(campaign.take(), {'source': 'organic', 'campaign': slug});
+        campaign.clear();
+      }
+    },
+  );
 }
