@@ -1,19 +1,19 @@
 /// Carries only campaign labels from a recognized content link into the
 /// next authenticated event. Never persist links or authentication parameters.
-abstract final class CampaignTouch {
-  static Map<String, String>? _pending;
-  static DateTime? _expires;
+final class CampaignTouch {
+  Map<String, String>? _pending;
+  DateTime? _expires;
 
-  static String? _account;
-  static void Function()? onCapture;
+  String? _account;
+  void Function()? onCapture;
 
-  static void clear() {
+  void clear() {
     _pending = null;
     _expires = null;
     _account = null;
   }
 
-  static Map<String, String>? session(String? account) {
+  Map<String, String>? session(String? account) {
     if (account == null) {
       if (_account != null) clear();
       return null;
@@ -25,7 +25,17 @@ abstract final class CampaignTouch {
     return tags;
   }
 
-  static void capture(Uri link) {
+  void capture(Uri link) {
+    try {
+      _capture(link);
+    } on FormatException {
+      // A malformed query must never block navigation.
+    } on ArgumentError {
+      // Invalid percent escapes are not campaign labels.
+    }
+  }
+
+  void _capture(Uri link) {
     final labels = <String, String>{};
     for (final key in [
       'source',
@@ -52,7 +62,7 @@ abstract final class CampaignTouch {
     onCapture?.call();
   }
 
-  static Map<String, String> take() {
+  Map<String, String> take() {
     final result = _pending;
     _pending = null;
     if (result == null || _expires?.isAfter(DateTime.now()) != true) return {};

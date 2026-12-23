@@ -3,6 +3,7 @@
 /// Use these constants in repositories instead of inline path strings.
 abstract final class FlatmatesEndpoints {
   // -- Auth / User --
+  static const customerEvents = '/customers/events';
   static const me = '/users/me';
   static const authState = '/users/me/auth-state?app=flatmates';
   static const completeFlatmatesOnboarding =

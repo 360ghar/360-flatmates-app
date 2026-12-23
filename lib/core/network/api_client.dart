@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../campaign_touch.dart';
+import '../config/endpoints.dart';
 import '../errors/error_presenter.dart';
 import 'auth_token_provider.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -15,28 +16,33 @@ final class ApiClient {
       return;
     }
     final account = currentAuthUserId();
-    final labels = CampaignTouch.session(account);
+    final labels = _campaign.session(account);
     if (account != null && labels != null) {
       unawaited(_recordCustomerSession(_dio, account, labels));
     }
   }
 
-  ApiClient({required String baseUrl, required AuthTokenProvider tokenProvider})
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          // Interactive GETs should fail fast enough for retry UX; large
-          // uploads override send/receive via Options on the request.
-          connectTimeout: const Duration(seconds: 20),
-          receiveTimeout: const Duration(seconds: 30),
-          sendTimeout: const Duration(seconds: 60),
-          // Explicit JSON content-type so PUT/POST body maps are never sent
-          // as empty form data (which would soft-succeed profile updates).
-          // Per-request Options (e.g. multipart uploads) override this.
-          headers: const {'Accept': 'application/json'},
-          contentType: Headers.jsonContentType,
-        ),
-      ) {
+  final CampaignTouch _campaign;
+  ApiClient({
+    required String baseUrl,
+    required AuthTokenProvider tokenProvider,
+    CampaignTouch? campaign,
+  }) : _campaign = campaign ?? CampaignTouch(),
+       _dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           // Interactive GETs should fail fast enough for retry UX; large
+           // uploads override send/receive via Options on the request.
+           connectTimeout: const Duration(seconds: 20),
+           receiveTimeout: const Duration(seconds: 30),
+           sendTimeout: const Duration(seconds: 60),
+           // Explicit JSON content-type so PUT/POST body maps are never sent
+           // as empty form data (which would soft-succeed profile updates).
+           // Per-request Options (e.g. multipart uploads) override this.
+           headers: const {'Accept': 'application/json'},
+           contentType: Headers.jsonContentType,
+         ),
+       ) {
     _dio.interceptors.add(
       AuthInterceptor(tokenProvider: tokenProvider, dio: _dio),
     );
@@ -167,7 +173,7 @@ Future<void> _recordCustomerSession(
 ) async {
   try {
     await dio.post<void>(
-      '/customers/events',
+      FlatmatesEndpoints.customerEvents,
       options: Options(extra: {'measurement': true, 'account': account}),
       data: {
         ...labels,

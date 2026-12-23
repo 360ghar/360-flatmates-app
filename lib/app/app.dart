@@ -36,6 +36,7 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
+  CampaignTouch? _campaign;
   DeepLinkService? _deepLinkService;
   bool _appConfigChecked = false;
   bool _patchCheckInFlight = false;
@@ -51,9 +52,11 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     // GoRouter is available via the provider.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final router = ref.read(appRouterProvider);
-      CampaignTouch.onCapture = () =>
+      _campaign = ref.read(campaignTouchProvider);
+      _campaign?.onCapture = () =>
           ref.read(apiClientProvider).recordCustomerSession();
-      _deepLinkService = DeepLinkService(router: router)..init();
+      _deepLinkService = DeepLinkService(router: router, campaign: _campaign)
+        ..init();
       NotificationService.onPendingRoute = _onNotificationTapped;
       // A tap that arrived before this frame is still pending.
       _onNotificationTapped();
@@ -67,7 +70,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     NotificationService.onPendingRoute = null;
-    CampaignTouch.onCapture = null;
+    _campaign?.onCapture = null;
     _deepLinkService?.dispose();
     super.dispose();
   }

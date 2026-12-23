@@ -2,27 +2,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/campaign_touch.dart';
 
 void main() {
+  final campaign = CampaignTouch();
   tearDown(() {
-    CampaignTouch.onCapture = null;
-    CampaignTouch.clear();
+    campaign.onCapture = null;
+    campaign.clear();
   });
   test('restored sessions report once and warm links report immediately', () {
-    expect(CampaignTouch.session('A'), isEmpty);
-    expect(CampaignTouch.session('A'), isNull);
+    expect(campaign.session('A'), isEmpty);
+    expect(campaign.session('A'), isNull);
     Map<String, String>? received;
-    CampaignTouch.onCapture = () => received = CampaignTouch.session('A');
-    CampaignTouch.capture(
-      Uri.parse('https://example.org/?utm_source=listing&ref=98765-43210'),
+    campaign.onCapture = () => received = campaign.session('A');
+    campaign.capture(
+      Uri.parse('https://example.org/?utm_source=instagram&ref=98765-43210'),
     );
-    expect(received, {'source': 'listing'});
-    expect(CampaignTouch.session('A'), isNull);
+    expect(received, {'source': 'instagram'});
+    expect(campaign.session('A'), isNull);
   });
   test('logout and account switches clear unconsumed touches', () {
-    CampaignTouch.session('A');
-    CampaignTouch.capture(Uri.parse('https://example.org/?utm_source=private'));
-    expect(CampaignTouch.session('B'), isEmpty);
-    CampaignTouch.capture(Uri.parse('https://example.org/?utm_source=private'));
-    CampaignTouch.session(null);
-    expect(CampaignTouch.session('A'), isEmpty);
+    campaign.session('A');
+    campaign.capture(Uri.parse('https://example.org/?utm_source=private'));
+    expect(campaign.session('B'), isEmpty);
+    campaign.capture(Uri.parse('https://example.org/?utm_source=private'));
+    campaign.session(null);
+    expect(campaign.session('A'), isEmpty);
   });
 }

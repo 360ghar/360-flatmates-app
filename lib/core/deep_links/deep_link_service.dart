@@ -18,7 +18,10 @@ import '../campaign_touch.dart';
 ///   chat/{id}                → /chats/{id}
 ///   listing/{id}             → /flat-details/{id}
 class DeepLinkService {
-  DeepLinkService({required GoRouter router}) : _router = router;
+  DeepLinkService({required GoRouter router, CampaignTouch? campaign})
+    : _router = router,
+      _campaign = campaign ?? CampaignTouch();
+  final CampaignTouch _campaign;
 
   final GoRouter _router;
   StreamSubscription<Uri>? _linkSubscription;
@@ -38,7 +41,6 @@ class DeepLinkService {
   /// on logout: otherwise a link tapped before an abandoned login replays for
   /// whichever account signs in next on this device.
   static void clearPendingDeepLink() {
-    CampaignTouch.clear();
     _pendingDeepLinkPath = null;
   }
 
@@ -53,7 +55,7 @@ class DeepLinkService {
           if (uri != null) {
             final path = _mapPath(uri);
             if (path != null) {
-              CampaignTouch.capture(uri);
+              _campaign.capture(uri);
               _routeToPath(path);
             }
           }
@@ -80,7 +82,7 @@ class DeepLinkService {
   void _handleDeepLink(Uri uri) {
     final path = _mapPath(uri);
     if (path != null) {
-      CampaignTouch.capture(uri);
+      _campaign.capture(uri);
       _routeToPath(path);
     } else {
       debugPrint('[DeepLinkService] No mapping for path: ${uri.path}');
