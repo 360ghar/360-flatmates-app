@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'campaign_touch.dart';
 import 'config/app_config.dart';
 import 'network/api_client.dart';
 import 'network/auth_token_provider.dart';
@@ -42,8 +43,11 @@ final onboardingDraftStorageProvider = Provider<OnboardingDraftStorage>((ref) {
   );
 });
 
+final campaignTouchProvider = Provider<CampaignTouch>((ref) => CampaignTouch());
+
 final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(
+    campaign: ref.watch(campaignTouchProvider),
     baseUrl: ref.watch(appConfigProvider).apiBaseUrl,
     tokenProvider: ref.watch(authTokenProviderProvider),
   ),

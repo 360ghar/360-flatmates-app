@@ -4,6 +4,8 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import '../campaign_touch.dart';
+
 /// Parses incoming deep links and routes them via GoRouter.
 ///
 /// HTTPS links (path based):
@@ -16,7 +18,10 @@ import 'package:go_router/go_router.dart';
 ///   chat/{id}                → /chats/{id}
 ///   listing/{id}             → /flat-details/{id}
 class DeepLinkService {
-  DeepLinkService({required GoRouter router}) : _router = router;
+  DeepLinkService({required GoRouter router, CampaignTouch? campaign})
+    : _router = router,
+      _campaign = campaign ?? CampaignTouch();
+  final CampaignTouch _campaign;
 
   final GoRouter _router;
   StreamSubscription<Uri>? _linkSubscription;
@@ -50,6 +55,7 @@ class DeepLinkService {
           if (uri != null) {
             final path = _mapPath(uri);
             if (path != null) {
+              _campaign.capture(uri);
               _routeToPath(path);
             }
           }
@@ -74,10 +80,9 @@ class DeepLinkService {
 
   /// Map an incoming URI to an internal GoRouter path and navigate.
   void _handleDeepLink(Uri uri) {
-    debugPrint('[DeepLinkService] Incoming deep link: $uri');
     final path = _mapPath(uri);
     if (path != null) {
-      debugPrint('[DeepLinkService] Routing to: $path');
+      _campaign.capture(uri);
       _routeToPath(path);
     } else {
       debugPrint('[DeepLinkService] No mapping for path: ${uri.path}');
