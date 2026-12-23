@@ -72,7 +72,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // A deep link captured before/during login must not survive the session
       // it was captured in, or it replays for the next account on this device.
       DeepLinkService.clearPendingDeepLink();
-      ref.read(campaignTouchProvider).clear();
+      if (previous?.isLoggedIn == true) ref.read(campaignTouchProvider).clear();
       ref
           .read(flatmatesOnboardingCompletedOverrideProvider.notifier)
           .set(false);
