@@ -4,14 +4,16 @@ import 'package:flutter/foundation.dart';
 /// next authenticated event. Never persist links or authentication parameters.
 final class CampaignTouch {
   Map<String, String>? _pending;
-  DateTime? _expires;
+  final Stopwatch _age = Stopwatch();
+  int? _lastLabels;
 
   String? _account;
   void Function()? onCapture;
 
   void clear() {
     _pending = null;
-    _expires = null;
+    _age.stop();
+    _lastLabels = null;
     _account = null;
   }
 
@@ -56,15 +58,25 @@ final class CampaignTouch {
       'source',
       () => labels.containsKey('referral') ? 'Referral' : 'Deep link',
     );
+    final fingerprint = Object.hashAll(labels.values);
+    if (_lastLabels == fingerprint &&
+        _age.elapsed < const Duration(seconds: 2)) {
+      return;
+    }
+    _lastLabels = fingerprint;
+    _age
+      ..reset()
+      ..start();
     _pending = labels;
-    _expires = DateTime.now().add(const Duration(minutes: 30));
     onCapture?.call();
   }
 
   Map<String, String> take() {
     final result = _pending;
     _pending = null;
-    if (result == null || _expires?.isAfter(DateTime.now()) != true) return {};
+    if (result == null || _age.elapsed >= const Duration(minutes: 30)) {
+      return {};
+    }
     return result;
   }
 }

@@ -20,6 +20,23 @@ String? currentAuthUserId() {
   }
 }
 
+/// Read-only snapshot for optional telemetry. Never start a refresh.
+String? measurementToken(String? account) {
+  if (account == null) return null;
+  try {
+    final session = supabase.Supabase.instance.client.auth.currentSession;
+    if (session == null ||
+        session.user.id != account ||
+        session.isExpired ||
+        session.accessToken.isEmpty) {
+      return null;
+    }
+    return session.accessToken;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Thrown by [AuthTokenProvider.getAccessToken] when a token refresh attempt
 /// failed for a transient reason (e.g. network timeout) and the local session
 /// is otherwise present. Callers should treat the current request as

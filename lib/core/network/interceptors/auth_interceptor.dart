@@ -20,6 +20,19 @@ final class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (options.extra['measurement'] == true) {
+      final account = options.extra['account'];
+      final token = measurementToken(account is String ? account : null);
+      if (token == null) {
+        handler.reject(
+          DioException(requestOptions: options, type: DioExceptionType.cancel),
+        );
+        return;
+      }
+      options.headers['Authorization'] = 'Bearer $token';
+      handler.next(options);
+      return;
+    }
     String? token;
     try {
       token = await _tokenProvider.getAccessToken();
@@ -28,13 +41,6 @@ final class AuthInterceptor extends Interceptor {
       // backend will likely return 401 and onError can retry once. Do NOT
       // clear the session — the user may still be logged in.
       token = null;
-    }
-    if (options.extra['measurement'] == true &&
-        (token == null || options.extra['account'] != currentAuthUserId())) {
-      handler.reject(
-        DioException(requestOptions: options, type: DioExceptionType.cancel),
-      );
-      return;
     }
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';

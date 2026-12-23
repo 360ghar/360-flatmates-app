@@ -18,6 +18,17 @@ void main() {
     expect(received, {'source': 'instagram'});
     expect(campaign.session('A'), isNull);
   });
+  test('duplicate initial and stream links report just once', () {
+    var count = 0;
+    campaign.onCapture = () => count++;
+    final link = Uri.parse('https://example.org/?utm_source=campaign');
+    campaign.capture(link);
+    campaign.capture(link);
+    expect(count, 1);
+    campaign.clear();
+    campaign.capture(link);
+    expect(count, 2);
+  });
   test('logout and account switches clear unconsumed touches', () {
     campaign.session('A');
     campaign.capture(Uri.parse('https://example.org/?utm_source=private'));

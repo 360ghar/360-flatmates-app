@@ -16,6 +16,7 @@ final class ApiClient {
       return;
     }
     final account = currentAuthUserId();
+    if (measurementToken(account) == null) return;
     final labels = _campaign.session(account);
     if (account != null && labels != null) {
       unawaited(_recordCustomerSession(_dio, account, labels));
@@ -58,6 +59,11 @@ final class ApiClient {
             if (request.method == 'GET' &&
                 request.uri.path.endsWith('/users/me/auth-state') &&
                 request.headers.containsKey('Authorization')) {
+              final token = measurementToken(currentAuthUserId());
+              if (token == null ||
+                  request.headers['Authorization'] != 'Bearer $token') {
+                return;
+              }
               recordCustomerSession();
             }
           },
