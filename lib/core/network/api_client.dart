@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../campaign_touch.dart';
 import '../errors/error_presenter.dart';
 import 'auth_token_provider.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -25,6 +28,24 @@ final class ApiClient {
     _dio.interceptors.add(
       AuthInterceptor(tokenProvider: tokenProvider, dio: _dio),
     );
+
+    // Best effort only. A telemetry failure must not expire the user's session.
+    if (kReleaseMode &&
+        const bool.fromEnvironment('CUSTOMER_ANALYTICS', defaultValue: true)) {
+      _dio.interceptors.add(
+        InterceptorsWrapper(
+          onResponse: (response, handler) {
+            final request = response.requestOptions;
+            handler.next(response);
+            if (request.method == 'GET' &&
+                request.uri.path.endsWith('/users/me/auth-state') &&
+                request.headers.containsKey('Authorization')) {
+              unawaited(_recordCustomerSession(_dio));
+            }
+          },
+        ),
+      );
+    }
     if (kDebugMode) {
       _dio.interceptors.add(
         LogInterceptor(
@@ -124,5 +145,28 @@ final class ApiClient {
     } on DioException catch (e, st) {
       throw ErrorPresenter.fromDio(e, st);
     }
+  }
+}
+
+Future<void> _recordCustomerSession(Dio dio) async {
+  try {
+    await dio.post<void>(
+      '/customers/events',
+      options: Options(extra: {'measurement': true}),
+      data: {
+        ...CampaignTouch.take(),
+        'product': 'Flatmates',
+        'kind': 'Session',
+        'platform': kIsWeb
+            ? 'web'
+            : switch (defaultTargetPlatform) {
+                TargetPlatform.android => 'android',
+                TargetPlatform.iOS => 'ios',
+                _ => 'other',
+              },
+      },
+    );
+  } on DioException {
+    if (kDebugMode) debugPrint('Customer measurement unavailable');
   }
 }

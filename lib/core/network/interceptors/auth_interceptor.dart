@@ -40,6 +40,10 @@ final class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    if (err.requestOptions.extra['measurement'] == true) {
+      handler.next(err);
+      return;
+    }
     if (err.response?.statusCode == 401 &&
         err.requestOptions.extra['_retried'] != true) {
       if (_refreshCompleter != null) {
