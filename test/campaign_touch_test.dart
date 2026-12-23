@@ -42,4 +42,16 @@ void main() {
     campaign.session(null);
     expect(campaign.session('A'), isEmpty);
   });
+  test('retains campaign slugs but discards prose and short phone numbers', () {
+    campaign.capture(
+      Uri.parse(
+        'https://example.org/view/42?utm_source=web_ad&ref=555-1234&utm_content=Alice+Smith+needs+a+room&utm_campaign=winter-2026-02-31',
+      ),
+    );
+    final labels = campaign.take();
+    expect(labels['source'], 'web_ad');
+    expect(labels.containsKey('referral'), isFalse);
+    expect(labels.containsKey('content'), isFalse);
+    expect(labels.containsKey('campaign'), isFalse);
+  });
 }

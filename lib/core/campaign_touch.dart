@@ -39,18 +39,26 @@ final class CampaignTouch {
     }
   }
 
+  static bool _datedCampaign(String value) {
+    final date = RegExp(
+      r'^[A-Za-z_-]+(20\d{2}-\d{2}-\d{2})$',
+    ).firstMatch(value)?.group(1);
+    return date != null &&
+        DateTime.tryParse(
+              '${date}T00:00:00Z',
+            )?.toIso8601String().substring(0, 10) ==
+            date;
+  }
+
   void _capture(Uri link) {
     final labels = <String, String>{};
     for (final key in ['source', 'medium', 'campaign', 'content', 'referral']) {
       final value = link.queryParameters[key == 'referral' ? 'ref' : 'utm_$key']
           ?.trim();
       if (value != null &&
-          RegExp(r'^[a-zA-Z0-9_ .+-]{1,80}$').hasMatch(value) &&
-          (value.replaceAll(RegExp(r'\D'), '').length < 8 ||
-              (key == 'campaign' &&
-                  RegExp(
-                    r'^[A-Za-z_-]+20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$',
-                  ).hasMatch(value)))) {
+          RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(value) &&
+          (value.replaceAll(RegExp(r'\D'), '').length < 7 ||
+              (key == 'campaign' && _datedCampaign(value)))) {
         labels[key] = value;
       }
     }
