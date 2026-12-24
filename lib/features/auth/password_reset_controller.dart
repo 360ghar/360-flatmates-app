@@ -125,10 +125,7 @@ class PasswordResetController extends AutoDisposeNotifier<PasswordResetState> {
     state = state._to(PasswordResetStep.verifying);
     final running = ref.keepAlive();
     try {
-      if (_acceptedFor != identifier) {
-        await _verify(identifier, otp);
-        _acceptedFor = identifier;
-      }
+      await _verify(identifier, otp);
       await _repository.changePassword(newPassword);
       // The reset OTP already proved identity and created a session — keep
       // the user signed in and hand over to the authenticated redirect chain.
@@ -155,16 +152,27 @@ class PasswordResetController extends AutoDisposeNotifier<PasswordResetState> {
     }
   }
 
+  /// Opens a session with the code, or goes on with the one it opened before.
+  /// The backend must know the account every time.
   Future<void> _verify(String identifier, String otp) async {
     try {
-      if (state.channel == AuthChannel.email) {
+      if (_acceptedFor == identifier) {
+        await _repository.checkAccount();
+      } else if (state.channel == AuthChannel.email) {
         await _repository.verifyEmailOtp(email: identifier, otp: otp);
       } else {
         await _repository.verifyOtp(phone: identifier, otp: otp);
       }
-    } on AppFailure {
-      // Supabase took the code; only our backend did not answer.
       _acceptedFor = identifier;
+    } on AppFailure catch (e) {
+      // Supabase took the code; our backend refused the account or did not
+      // answer. Only the second is worth another try.
+      _acceptedFor = identifier;
+      if (e is AuthExpiredFailure ||
+          e is PermissionFailure ||
+          e is NotFoundFailure) {
+        await _dropSession();
+      }
       rethrow;
     }
   }

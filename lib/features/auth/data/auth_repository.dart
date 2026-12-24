@@ -153,8 +153,11 @@ final class AuthRepository {
     final session = response.session ?? _supabase.auth.currentSession;
     if (session == null) throw StateError('Session missing after $after.');
     await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await checkAccount();
   }
+
+  /// Throws when the backend does not know the signed-in user or refuses them.
+  Future<void> checkAccount() => _apiClient.get(FlatmatesEndpoints.me);
 
   // ---------------------------------------------------------------------------
   // Google sign-in (native ID-token)

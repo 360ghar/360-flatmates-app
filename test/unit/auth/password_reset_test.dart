@@ -21,6 +21,7 @@ const _phone = '+910000000000';
 
 void main() {
   late RecordingApi api;
+  late FakeSupabase supabase;
   late bool accountExists;
 
   /// The code of the last SMS. Null once it was used, as on the real server.
@@ -29,14 +30,18 @@ void main() {
   late bool supabaseUp;
   late bool backendUp;
 
+  /// The status `GET /users/me` refuses the account with, when it does.
+  int? refusal;
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     resetTestAppPreferences();
     accountExists = supabaseUp = backendUp = true;
     code = null;
+    refusal = null;
     sent = 0;
-    final supabase = FakeSupabase();
+    supabase = FakeSupabase();
     supabase.respond = (call, body) {
       if (!supabaseUp) throw http.ClientException('offline');
       switch (call) {
@@ -54,8 +59,10 @@ void main() {
     };
     await supabase.start();
     api = RecordingApi(
-      (request) => request.path == FlatmatesEndpoints.me && !backendUp
-          ? failure(503, null)
+      (request) =>
+          request.path == FlatmatesEndpoints.me &&
+              (!backendUp || refusal != null)
+          ? failure(refusal ?? 503, null)
           : ok({
               'exists': accountExists,
               'verified': true,
@@ -99,6 +106,31 @@ void main() {
     expect(await submit(otp, 'NewPass123'), isTrue);
     expect(api.container.read(authControllerProvider).isLoggedIn, isTrue);
   });
+
+  for (final status in [401, 403, 404]) {
+    test('an account refused with $status never gets in', () async {
+      for (final outageFirst in [false, true]) {
+        final leave = openPage();
+        await reset().sendOtp(_phone);
+        final otp = code!;
+        if (outageFirst) {
+          backendUp = false;
+          expect(await submit(otp, 'NewPass123'), isFalse);
+          backendUp = true;
+        }
+        refusal = status;
+        for (var tap = 0; tap < 2; tap++) {
+          expect(await submit(otp, 'NewPass123'), isFalse);
+          expect(Supabase.instance.client.auth.currentSession, isNull);
+        }
+        expect(supabase.calls, isNot(contains('PUT user')));
+        expect(api.container.read(authControllerProvider).isLoggedIn, isFalse);
+        refusal = null;
+        leave();
+        await pumpEventQueue();
+      }
+    });
+  }
 
   test('every refusal is told in the language of the user', () async {
     openPage();
