@@ -5684,6 +5684,24 @@ abstract class AppLocalizations {
   /// **'Incorrect password. Please try again.'**
   String get errorInvalidCredentials;
 
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Choose a stronger one.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your current password. Choose a different one.'**
+  String get errorSamePassword;
+
+  /// No description provided for @errorPhoneExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number belongs to another account.'**
+  String get errorPhoneExists;
+
   /// No description provided for @errorAuthSessionMissing.
   ///
   /// In en, this message translates to:

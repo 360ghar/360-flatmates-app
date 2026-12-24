@@ -3052,6 +3052,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorInvalidCredentials => 'गलत पासवर्ड। कृपया पुनः प्रयास करें।';
 
   @override
+  String get errorWeakPassword =>
+      'यह पासवर्ड कमज़ोर है। कोई मज़बूत पासवर्ड चुनें।';
+
+  @override
+  String get errorSamePassword => 'यह आपका मौजूदा पासवर्ड है। कोई दूसरा चुनें।';
+
+  @override
+  String get errorPhoneExists => 'यह फ़ोन नंबर किसी दूसरे खाते से जुड़ा है।';
+
+  @override
   String get errorAuthSessionMissing => 'सत्यापन विफल। कृपया पुनः प्रयास करें।';
 
   @override

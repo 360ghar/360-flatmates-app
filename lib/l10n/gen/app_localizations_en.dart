@@ -3037,6 +3037,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidCredentials => 'Incorrect password. Please try again.';
 
   @override
+  String get errorWeakPassword =>
+      'This password is too weak. Choose a stronger one.';
+
+  @override
+  String get errorSamePassword =>
+      'This is your current password. Choose a different one.';
+
+  @override
+  String get errorPhoneExists =>
+      'This phone number belongs to another account.';
+
+  @override
   String get errorAuthSessionMissing =>
       'Verification failed. Please try again.';
 

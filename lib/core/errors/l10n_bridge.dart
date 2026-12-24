@@ -77,6 +77,9 @@ String resolveAuthError(String? errorMessage, AppLocalizations l10n) {
     'upload' => l10n.errorUpload,
     'invalid_credentials' => l10n.errorInvalidCredentials,
     'otp_invalid' => l10n.errorOtpInvalid,
+    'weak_password' => l10n.errorWeakPassword,
+    'same_password' => l10n.errorSamePassword,
+    'phone_exists' => l10n.errorPhoneExists,
     'auth_session_missing' => l10n.errorAuthSessionMissing,
     _ => l10n.errorUnknown,
   };

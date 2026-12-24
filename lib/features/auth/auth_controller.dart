@@ -5,7 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthChangeEvent, AuthException;
+    show
+        AuthChangeEvent,
+        AuthException,
+        AuthRetryableFetchException,
+        AuthSessionMissingException;
 
 import '../../core/domain/wire_enums.dart';
 import '../../core/errors/app_failure.dart';
@@ -206,8 +210,8 @@ class AuthController extends Notifier<AuthState> {
   /// meaningful message instead of the generic "Something went wrong".
   ///
   /// Pass [authOp] to disambiguate Supabase [AuthException]s by operation:
-  /// `'password'` (wrong password on sign-in) → `invalid_credentials`;
-  /// otherwise (OTP verify) → `otp_invalid`.
+  /// `'password'` (wrong password on sign-in) → `invalid_credentials`,
+  /// `'verify'` (OTP verify) → `otp_invalid`, any other → `auth`.
   String _userSafeMessage(Object error, {String? authOp}) {
     // Every auth catch routes through here, so this one log covers them all.
     debugPrint('AuthController${authOp == null ? '' : '.$authOp'}: $error');
@@ -238,20 +242,23 @@ class AuthController extends Notifier<AuthState> {
       if (error.statusCode == '429' || error.code == 'too_many_requests') {
         return 'failure:rate_limit';
       }
-      // Password sign-in with bad credentials (Supabase "Invalid login
-      // credentials") → tell the user the password is wrong, not that the
-      // OTP/token is invalid.
-      if (authOp == 'password') {
-        return 'failure:invalid_credentials';
+      if (error is AuthRetryableFetchException) {
+        // No status: the request never reached the server.
+        return error.statusCode == null ? 'failure:network' : 'failure:server';
       }
-      if (authOp == 'google') {
-        debugPrint(
-          'AuthController._userSafeMessage: $authOp auth failed: $error',
-        );
-        return 'failure:auth';
+      if (error is AuthSessionMissingException) {
+        return 'failure:auth_session_missing';
       }
-      // OTP verify: token invalid / expired / already consumed.
-      return 'failure:otp_invalid';
+      return switch (error.code) {
+        'weak_password' ||
+        'same_password' ||
+        'phone_exists' => 'failure:${error.code}',
+        // Only a sign-in can have a wrong password, and only a verify can
+        // have a wrong code.
+        _ when authOp == 'password' => 'failure:invalid_credentials',
+        _ when authOp == 'verify' => 'failure:otp_invalid',
+        _ => 'failure:auth',
+      };
     }
 
     if (error is StateError) {
@@ -261,7 +268,7 @@ class AuthController extends Notifier<AuthState> {
       }
       return 'failure:unknown';
     }
-    if (authOp == 'google') {
+    if (authOp == 'google' || authOp == 'apple') {
       debugPrint(
         'AuthController._userSafeMessage: $authOp auth failed: $error',
       );
@@ -442,7 +449,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (error) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: _userSafeMessage(error),
+        errorMessage: _userSafeMessage(error, authOp: 'apple'),
       );
       return false;
     }
@@ -567,7 +574,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (error) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: _userSafeMessage(error),
+        errorMessage: _userSafeMessage(error, authOp: 'verify'),
         phone: phone,
       );
       return false;
@@ -643,7 +650,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (error) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: _userSafeMessage(error),
+        errorMessage: _userSafeMessage(error, authOp: 'verify'),
         identifier: email,
       );
       return false;
@@ -704,7 +711,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (error) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: _userSafeMessage(error),
+        errorMessage: _userSafeMessage(error, authOp: 'verify'),
         phone: phone,
       );
       return false;
