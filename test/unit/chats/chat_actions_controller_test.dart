@@ -5,9 +5,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/network/api_client.dart';
 import 'package:flatmates_app/core/providers.dart';
+import 'package:flatmates_app/core/storage/app_preferences.dart';
 import 'package:flatmates_app/features/chats/application/chat_actions_controller.dart';
 import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
+import 'package:flatmates_app/features/chats/chats_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -36,10 +39,12 @@ class _ScriptedAdapter implements HttpClientAdapter {
 }
 
 ProviderContainer _containerWithAdapter(
-  Response<dynamic> Function(RequestOptions) handler,
-) {
+  Response<dynamic> Function(RequestOptions) handler, {
+  AppPreferences? prefs,
+}) {
   final container = ProviderContainer(
     overrides: [
+      if (prefs != null) appPreferencesProvider.overrideWithValue(prefs),
       appConfigProvider.overrideWithValue(fakeAppConfig()),
       authTokenProviderProvider.overrideWithValue(FakeAuthTokenProvider()),
       apiClientProvider.overrideWithValue(
@@ -55,6 +60,30 @@ ProviderContainer _containerWithAdapter(
 }
 
 void main() {
+  test('submitQnA counts the save, not a reload that follows it', () async {
+    SharedPreferences.setMockInitialValues({});
+    resetTestAppPreferences();
+    final prefs = await testAppPreferences;
+    final container = _containerWithAdapter(
+      (options) => Response<dynamic>(
+        data: const <String, dynamic>{},
+        statusCode: options.method == 'POST' ? 200 : 500,
+        requestOptions: options,
+      ),
+      prefs: prefs,
+    );
+    // A chat thread on screen reads the conversation.
+    container.listen(conversationProvider(9), (_, _) {});
+
+    final saved = await container.read(chatActionsControllerProvider).submitQnA(
+      9,
+      {'q1': 'Early riser'},
+    );
+
+    expect(saved, isTrue);
+    expect(prefs.getBool(PrefKeys.qnaNudgeDismissed(9)), isTrue);
+  });
+
   group('ChatActionsController', () {
     test('blockUser refreshes the conversation list', () async {
       final blockPaths = <String>[];

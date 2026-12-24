@@ -53,8 +53,11 @@ class ChatThreadPage extends ConsumerStatefulWidget {
 class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
   final _messageController = TextEditingController();
   final _messageFocus = FocusNode();
-  bool _showQnANudge = false;
   ConversationSummaryModel? _conversation;
+
+  /// Whether the page reads the conversation from the server: when it was
+  /// opened with only an id, and after a Q&A save.
+  late bool _readsConversation = widget.conversation == null;
 
   /// Links the floating mode tooltip to the header avatar so the bubble is
   /// anchored (with a tail) directly beneath the peer's avatar.
@@ -77,7 +80,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
   void initState() {
     super.initState();
     _conversation = widget.conversation;
-    _checkExistingMessages();
     _markMessagesAsRead();
     _scheduleModeTooltip();
   }
@@ -88,7 +90,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     if (oldWidget.conversationId != widget.conversationId) {
       _modeTooltip.resetForConversationChange();
       _conversation = widget.conversation;
-      _checkExistingMessages();
+      _readsConversation = widget.conversation == null;
       _markMessagesAsRead();
       _scheduleModeTooltip();
     }
@@ -125,14 +127,14 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     return ChatReportReason.defaults();
   }
 
-  void _checkExistingMessages() {
-    final isNewMatch = _conversation?.isProfileMatch ?? false;
-    final prefs = ref.read(appPreferencesProvider);
-    final alreadyDismissed = prefs.getBool(
-      PrefKeys.qnaNudgeDismissed(widget.conversationId),
-    );
-    _showQnANudge = isNewMatch && !alreadyDismissed;
-  }
+  /// A new match is asked the Q&A until the user answers or dismisses it.
+  bool _asksQnA(ConversationSummaryModel? conversation) =>
+      conversation != null &&
+      conversation.isProfileMatch &&
+      !(conversation.qna?.hasCurrentUserAnswers ?? false) &&
+      !ref
+          .read(appPreferencesProvider)
+          .getBool(PrefKeys.qnaNudgeDismissed(widget.conversationId));
 
   String _peerModeLabel() {
     final conv =
@@ -243,43 +245,28 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
 
   Future<bool> _submitQnA(Map<String, String> answers) async {
     final locale = AppLocalizations.of(context);
-    final updated = await ref
+    final saved = await ref
         .read(chatActionsControllerProvider)
         .submitQnA(widget.conversationId, answers);
-    if (updated == null) {
-      if (mounted) {
-        FlatmatesToast.error(context, locale.actionFailedRetry);
-      }
-      // Keep the nudge open so the user can retry.
-      return false;
+    if (!mounted) return saved;
+    if (saved) {
+      setState(() => _readsConversation = true);
+    } else {
+      // The nudge stays open so the user can retry.
+      FlatmatesToast.error(context, locale.actionFailedRetry);
     }
-    // `ref` is unusable once the page is disposed.
-    if (!mounted) return true;
-    _markQnANudgeDismissed();
-    setState(() {
-      _showQnANudge = false;
-      _conversation = updated;
-    });
-    return true;
-  }
-
-  void _markQnANudgeDismissed() {
-    ref
-        .read(appPreferencesProvider)
-        .setBool(PrefKeys.qnaNudgeDismissed(widget.conversationId), true);
+    return saved;
   }
 
   void _showQnABottomSheet() {
-    final peerName =
-        _conversation?.peer.fullName ??
-        AppLocalizations.of(context).matchPeerFallbackName;
+    final actions = ref.read(chatActionsControllerProvider);
     FlatmatesBottomSheet.show(
       context: context,
       isScrollControlled: true,
-      builder: (_) => MatchQnANudge(peerName: peerName, onComplete: _submitQnA),
+      builder: (_) => MatchQnANudge(onComplete: _submitQnA),
     ).whenComplete(() {
-      _markQnANudgeDismissed();
-      if (mounted) setState(() => _showQnANudge = false);
+      actions.dismissQnANudge(widget.conversationId);
+      if (mounted) setState(() {});
     });
   }
 
@@ -316,11 +303,11 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
       messagesControllerProvider(widget.conversationId),
     );
     final visits = ref.watch(visitsProvider);
-    final fetchedConversation = _conversation == null
+    final fetchedConversation = _readsConversation
         ? ref.watch(conversationProvider(widget.conversationId))
         : null;
     final locale = AppLocalizations.of(context);
-    final conversation = _conversation ?? fetchedConversation?.valueOrNull;
+    final conversation = fetchedConversation?.valueOrNull ?? _conversation;
     final currentUserId =
         ref.watch(
           bootstrapControllerProvider.select((s) => s.valueOrNull?.profile.id),
@@ -333,7 +320,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     final showEmoji = _showEmojiPicker;
     final isUploadingPhoto = _isUploadingPhoto;
 
-    if (_conversation == null && fetchedConversation != null) {
+    if (conversation == null && fetchedConversation != null) {
       // Loading and error keep a Back button.
       if (fetchedConversation.isLoading) {
         return const FlatmatesScreen(
@@ -351,16 +338,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
           ),
         );
       }
-      if (conversation != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || _conversation != null) return;
-          setState(() {
-            _conversation = conversation;
-            _checkExistingMessages();
-          });
-        });
-      }
     }
+    // The menu actions and the Q&A sheet read what is on screen.
+    _conversation = conversation;
 
     return FlatmatesScreen(
       appBar: ChatAppBar(
@@ -399,7 +379,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
                 onAnswer: _showQnABottomSheet,
               ),
             ),
-          if (!hasSentFirstMessage && _showQnANudge)
+          if (!hasSentFirstMessage && _asksQnA(conversation))
             ChatQnANudgeCard(onTap: _showQnABottomSheet),
           Expanded(
             // Pull down to fetch the latest messages if realtime missed any.

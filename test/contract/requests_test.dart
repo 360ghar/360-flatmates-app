@@ -3,20 +3,24 @@ import 'dart:ui' show Locale;
 import 'package:flatmates_app/core/app_config/app_config_service.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
 import 'package:flatmates_app/core/notifications/notification_service.dart';
+import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/chats/chats_repository.dart';
 import 'package:flatmates_app/features/discover/discover_repository.dart';
 import 'package:flatmates_app/features/feedback/data/feedback_repository.dart';
 import 'package:flatmates_app/features/listings/listings_repository.dart';
 import 'package:flatmates_app/features/notifications/notifications_repository.dart';
 import 'package:flatmates_app/features/settings/data/settings_repository.dart';
-import 'package:flatmates_app/features/swipe/application/match_qna_controller.dart';
+import 'package:flatmates_app/features/chats/application/chat_actions_controller.dart';
 import 'package:flatmates_app/features/swipe/swipe_repository.dart';
 import 'package:flatmates_app/features/visits/visits_repository.dart';
 import 'package:flatmates_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/recording_api.dart';
+import '../helpers/test_helpers.dart';
 import 'api_fixtures.dart';
 import 'contract_checks.dart';
 
@@ -24,23 +28,24 @@ import 'contract_checks.dart';
 /// publishes: write bodies reject unknown keys, so each key must be declared;
 /// every query key must be declared; numbers must be inside their bounds.
 void main() {
-  RecordingApi api() => RecordingApi((options) {
-    // A visit route answers with the visit the backend sends.
-    if (options.path.startsWith('/visits/') ||
-        (options.path == '/visits' && options.method == 'POST')) {
-      return ok(apiFixture('visits', 'created'));
-    }
-    if (options.method == 'GET') {
-      return ok({
-        'items': <dynamic>[],
-        'next_cursor': null,
-        'has_more': false,
-        'limit': 20,
-        'total': null,
-      });
-    }
-    return ok(<String, dynamic>{'id': 1}, status: 201);
-  });
+  RecordingApi api({List<Override> overrides = const []}) =>
+      RecordingApi((options) {
+        // A visit route answers with the visit the backend sends.
+        if (options.path.startsWith('/visits/') ||
+            (options.path == '/visits' && options.method == 'POST')) {
+          return ok(apiFixture('visits', 'created'));
+        }
+        if (options.method == 'GET') {
+          return ok({
+            'items': <dynamic>[],
+            'next_cursor': null,
+            'has_more': false,
+            'limit': 20,
+            'total': null,
+          });
+        }
+        return ok(<String, dynamic>{'id': 1}, status: 201);
+      }, overrides: overrides);
 
   const listing = ListingCreateRequest(
     title: 'Sunny room',
@@ -326,16 +331,16 @@ void main() {
     });
 
     test('the match Q&A sheet sends the same QnAAnswers body', () async {
-      final recorder = api();
+      SharedPreferences.setMockInitialValues({});
+      final recorder = api(
+        overrides: [
+          appPreferencesProvider.overrideWithValue(await testAppPreferences),
+        ],
+      );
 
       final ok = await recorder.container
-          .read(matchQnAControllerProvider.notifier)
-          .submitAnswers(
-            conversationId: 9,
-            q1: ' Early riser ',
-            q2: '4',
-            q3: '',
-          );
+          .read(chatActionsControllerProvider)
+          .submitQnA(9, {'q1': ' Early riser ', 'q2': '4', 'q3': ''});
 
       expect(ok, isTrue);
       expect(recorder.last.path, '/flatmates/conversations/9/qna');

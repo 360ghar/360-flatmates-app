@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
@@ -5,6 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flatmates_app/features/chats/application/messages_controller.dart';
 import 'package:flatmates_app/features/chats/chat_thread_page.dart';
 import 'package:flatmates_app/features/chats/chats_repository.dart';
+import 'package:flatmates_app/features/chats/presentation/widgets/chat_pre_message_area.dart';
+import 'package:flatmates_app/features/chats/presentation/widgets/chat_qna_answers_card.dart';
+import 'package:flatmates_app/features/shared/presentation/flatmates_bottom_sheet.dart';
+import 'package:flatmates_app/features/swipe/match_qna_nudge.dart';
 import 'package:flatmates_app/features/visits/visits_repository.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -25,6 +31,30 @@ class _FakeMessagesController extends MessagesController {
 
   @override
   Future<void> refetchLatest() async {}
+}
+
+/// Serves a new match and records its Q&A answers, like the backend.
+class _QnARepository extends ChatsRepository {
+  _QnARepository(super.ref);
+
+  bool answered = false;
+
+  @override
+  Future<void> submitQnA(int conversationId, Map<String, String> answers) =>
+      Future.sync(() => answered = true);
+
+  @override
+  Future<ConversationSummaryModel> fetchConversation(int id) async =>
+      ConversationSummaryModel(
+        id: id,
+        source: ConversationSource.profileMatch,
+        peer: const ChatPeer(id: 2, fullName: 'Priya Patel'),
+        qna: answered
+            ? const ConversationQnAState(
+                currentUser: ConversationQnAAnswer(userId: 1, q2: '3'),
+              )
+            : null,
+      );
 }
 
 void main() {
@@ -85,6 +115,54 @@ void main() {
 
         // Pump with a longer duration to let the ModeTooltipController's
         // scheduled timer fire so no timers are pending at test end.
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(milliseconds: 100));
+      },
+    );
+
+    testWidgets(
+      'answers saved in the match sheet take the nudge off the open thread',
+      (tester) async {
+        await tester.pumpWidget(
+          await testableWidgetAsync(
+            overrides: [
+              messagesControllerProvider.overrideWith(
+                () => _FakeMessagesController(const MessagesState()),
+              ),
+              visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
+              chatsRepositoryProvider.overrideWith(_QnARepository.new),
+            ],
+            // Opened from the match celebration: only the id is known.
+            child: const ChatThreadPage(conversationId: 10, conversation: null),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(ChatQnANudgeCard), findsOneWidget);
+        expect(find.byType(ChatQnAAnswersCard), findsNothing);
+
+        unawaited(
+          FlatmatesBottomSheet.show<void>(
+            context: tester.element(find.byType(ChatThreadPage)),
+            isScrollControlled: true,
+            builder: (_) => const MatchQnANudgeSheet(conversationId: 10),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        final submit = find.byIcon(Icons.check_rounded);
+        await tester.ensureVisible(submit);
+        await tester.pump();
+        await tester.tap(submit);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+
+        expect(find.byType(MatchQnANudgeSheet), findsNothing);
+        expect(find.byType(ChatQnANudgeCard), findsNothing);
+        expect(find.byType(ChatQnAAnswersCard), findsOneWidget);
+
         await tester.pump(const Duration(seconds: 5));
         await tester.pump(const Duration(milliseconds: 100));
       },

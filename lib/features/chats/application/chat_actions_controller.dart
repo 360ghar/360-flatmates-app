@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers.dart';
+import '../../../core/storage/app_preferences.dart';
 import '../../settings/data/blocked_users_list_controller.dart';
 import '../chats_repository.dart';
 import '../../../core/utils/cursor_list_controller.dart';
@@ -53,21 +55,29 @@ class ChatActionsController {
     }
   }
 
-  /// Submits QnA answers and returns the refreshed conversation, or null
-  /// on failure. Keeps repository calls out of the page layer.
-  Future<ConversationSummaryModel?> submitQnA(
+  /// Saves the match Q&A answers, from the chat thread and from the sheet shown
+  /// after a match. Returns whether they were saved; an open thread reloads its
+  /// conversation, and a failed reload does not make the save a failure.
+  Future<bool> submitQnA(
     int conversationId,
     Map<String, String> answers,
   ) async {
     try {
       await _repository.submitQnA(conversationId, answers);
-      final updated = await _repository.fetchConversation(conversationId);
-      _ref.invalidate(conversationProvider(conversationId));
-      return updated;
     } catch (e) {
       debugPrint('ChatActionsController.submitQnA failed: $e');
-      return null;
+      return false;
     }
+    dismissQnANudge(conversationId);
+    _ref.invalidate(conversationProvider(conversationId));
+    return true;
+  }
+
+  /// Stops the thread from asking the match Q&A again.
+  void dismissQnANudge(int conversationId) {
+    _ref
+        .read(appPreferencesProvider)
+        .setBool(PrefKeys.qnaNudgeDismissed(conversationId), true);
   }
 
   /// Returns the new conversation id, or null if the backend created none.

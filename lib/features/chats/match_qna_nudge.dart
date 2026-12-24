@@ -8,13 +8,7 @@ import '../shared/presentation/flatmates_card.dart';
 import '../shared/presentation/flatmates_ui.dart';
 
 class MatchQnANudge extends ConsumerStatefulWidget {
-  const MatchQnANudge({
-    required this.peerName,
-    required this.onComplete,
-    super.key,
-  });
-
-  final String peerName;
+  const MatchQnANudge({required this.onComplete, super.key});
 
   /// Returns `true` when answers were saved and the sheet should dismiss.
   /// On failure the parent should toast; this sheet stays open for retry.
