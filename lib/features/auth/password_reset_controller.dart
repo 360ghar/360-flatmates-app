@@ -104,7 +104,7 @@ class PasswordResetController extends Notifier<PasswordResetState> {
       if (channel == AuthChannel.email) {
         await _repository.sendPasswordResetEmailOtp(normalized);
       } else {
-        await _repository.sendPasswordResetOtp(normalized);
+        await _repository.requestOtp(normalized);
       }
       state = PasswordResetState(
         step: PasswordResetStep.otpSent,
@@ -133,12 +133,9 @@ class PasswordResetController extends Notifier<PasswordResetState> {
     state = state.copyWith(step: PasswordResetStep.verifying);
     try {
       if (state.channel == AuthChannel.email) {
-        await _repository.verifyPasswordResetEmailOtp(
-          email: identifier,
-          otp: otp,
-        );
+        await _repository.verifyEmailOtp(email: identifier, otp: otp);
       } else {
-        await _repository.verifyPasswordResetOtp(phone: identifier, otp: otp);
+        await _repository.verifyOtp(phone: identifier, otp: otp);
       }
       await _repository.changePassword(newPassword);
       // The reset OTP already proved identity and created a session — keep

@@ -147,6 +147,15 @@ final class AuthRepository {
     }
   }
 
+  /// The end of every sign-in: keeps the access token and checks that the
+  /// backend knows the user (`GET /users/me`).
+  Future<void> _finishSession(AuthResponse response, String after) async {
+    final session = response.session ?? _supabase.auth.currentSession;
+    if (session == null) throw StateError('Session missing after $after.');
+    await _tokenStorage.save(session.accessToken);
+    await _apiClient.get(FlatmatesEndpoints.me);
+  }
+
   // ---------------------------------------------------------------------------
   // Google sign-in (native ID-token)
   // ---------------------------------------------------------------------------
@@ -163,11 +172,11 @@ final class AuthRepository {
   bool get isNativeGoogleAvailable =>
       _config.googleWebClientId.trim().isNotEmpty;
 
-  /// Google sign-in: native ID-token flow only. A browser OAuth redirect is
-  /// intentionally NOT used — it returns immediately after launching the
-  /// browser, so the standard post-auth postlude (persist access token +
-  /// `GET /users/me`) cannot run, leaving app-level auth/bootstrap state out
-  /// of sync with Supabase. When native sign-in is unavailable or fails, the
+  /// Google sign-in through the device account picker: the returned ID token
+  /// is exchanged for a Supabase session (`signInWithIdToken`). A browser
+  /// OAuth redirect is intentionally NOT used — it returns immediately after
+  /// launching the browser, so [_finishSession] cannot run, leaving app-level
+  /// auth/bootstrap state out of sync with Supabase. When native sign-in is unavailable or fails, the
   /// error surfaces to the caller instead of silently degrading.
   Future<void> signInWithGoogle() async {
     if (!isNativeGoogleAvailable) {
@@ -175,26 +184,9 @@ final class AuthRepository {
         'GOOGLE_WEB_CLIENT_ID is not configured; Google sign-in is unavailable.',
       );
     }
-    await _signInWithGoogleNative();
-  }
-
-  /// Native Google Sign-In via the device account picker, exchanging the
-  /// returned ID token for a Supabase session (`signInWithIdToken`).
-  ///
-  /// Mirrors the [signInWithPassword] postlude: persist the access token and
-  /// validate the backend user via `GET /users/me`.
-  Future<void> _signInWithGoogleNative() async {
-    final webClientId = _config.googleWebClientId;
-    final iosClientId = _config.googleIosClientId;
-    if (webClientId.trim().isEmpty) {
-      throw StateError(
-        'GOOGLE_WEB_CLIENT_ID is not configured; Google sign-in is unavailable.',
-      );
-    }
-
     final signIn = await _initializedGoogleSignIn(
-      webClientId: webClientId,
-      iosClientId: iosClientId,
+      webClientId: _config.googleWebClientId,
+      iosClientId: _config.googleIosClientId,
     );
 
     if (!signIn.supportsAuthenticate()) {
@@ -214,12 +206,7 @@ final class AuthRepository {
       idToken: idToken,
       accessToken: accessToken,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after Google sign in.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'Google sign in');
   }
 
   Future<GoogleSignIn> _initializedGoogleSignIn({
@@ -293,9 +280,6 @@ final class AuthRepository {
   /// Native Sign in with Apple, exchanging the returned identity token for a
   /// Supabase session (`signInWithIdToken`). Uses a nonce: the SHA-256 hash is
   /// embedded in Apple's token, and the raw nonce is validated by Supabase.
-  ///
-  /// Mirrors the [signInWithGoogle] postlude: persist the access token and
-  /// validate the backend user via `GET /users/me`.
   Future<void> signInWithApple() async {
     final rawNonce = _supabase.auth.generateRawNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
@@ -326,12 +310,7 @@ final class AuthRepository {
       idToken: idToken,
       nonce: rawNonce,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after Apple sign in.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'Apple sign in');
   }
 
   // ---------------------------------------------------------------------------
@@ -356,12 +335,7 @@ final class AuthRepository {
       phone: phone,
       password: password,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after sign in.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'sign in');
   }
 
   /// Password sign-in for the **email** channel (verified email that has a
@@ -374,12 +348,7 @@ final class AuthRepository {
       email: email,
       password: password,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after sign in.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'sign in');
   }
 
   Future<void> verifyOtp({required String phone, required String otp}) async {
@@ -388,12 +357,7 @@ final class AuthRepository {
       token: otp,
       type: OtpType.sms,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after OTP verification.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'OTP verification');
   }
 
   // ---------------------------------------------------------------------------
@@ -422,12 +386,7 @@ final class AuthRepository {
       token: otp,
       type: OtpType.email,
     );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError('Session missing after email OTP verification.');
-    }
-    await _tokenStorage.save(session.accessToken);
-    await _apiClient.get(FlatmatesEndpoints.me);
+    await _finishSession(response, 'email OTP verification');
   }
 
   // ---------------------------------------------------------------------------
@@ -460,64 +419,17 @@ final class AuthRepository {
   }
 
   // ---------------------------------------------------------------------------
-  // Set password after signup (skipped for Google)
+  // Password
   // ---------------------------------------------------------------------------
 
-  /// Sets a password on the current account after an OTP-first signup.
-  Future<void> setPasswordAfterSignup(String newPassword) async {
+  Future<void> changePassword(String newPassword) async {
     await _supabase.auth.updateUser(UserAttributes(password: newPassword));
-  }
-
-  Future<void> sendPasswordResetOtp(String phone) async {
-    await _supabase.auth.signInWithOtp(phone: phone, shouldCreateUser: false);
-  }
-
-  Future<void> verifyPasswordResetOtp({
-    required String phone,
-    required String otp,
-  }) async {
-    final response = await _supabase.auth.verifyOTP(
-      phone: phone,
-      token: otp,
-      type: OtpType.sms,
-    );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError(
-        'Session missing after password reset OTP verification.',
-      );
-    }
-    await _tokenStorage.save(session.accessToken);
-    // The session is kept after the reset (stay signed in) — sync the backend
-    // user mirror the same way the login OTP verify does.
-    await _apiClient.get(FlatmatesEndpoints.me);
   }
 
   /// Email reset channel (decision 1: OTP for both channels). Sends a 6-digit
   /// email OTP without creating an account for an unknown address.
   Future<void> sendPasswordResetEmailOtp(String email) async {
     await _supabase.auth.signInWithOtp(email: email, shouldCreateUser: false);
-  }
-
-  Future<void> verifyPasswordResetEmailOtp({
-    required String email,
-    required String otp,
-  }) async {
-    final response = await _supabase.auth.verifyOTP(
-      email: email,
-      token: otp,
-      type: OtpType.email,
-    );
-    final session = response.session ?? _supabase.auth.currentSession;
-    if (session == null) {
-      throw StateError(
-        'Session missing after password reset OTP verification.',
-      );
-    }
-    await _tokenStorage.save(session.accessToken);
-    // The session is kept after the reset (stay signed in) — sync the backend
-    // user mirror the same way the login OTP verify does.
-    await _apiClient.get(FlatmatesEndpoints.me);
   }
 
   Future<void> signOut() async {
@@ -541,9 +453,5 @@ final class AuthRepository {
       debugPrint('AuthRepository.deleteAccount: supabase signOut failed: $e');
     }
     await _tokenStorage.clear();
-  }
-
-  Future<void> changePassword(String newPassword) async {
-    await _supabase.auth.updateUser(UserAttributes(password: newPassword));
   }
 }
