@@ -3,33 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../utils/cursor_list_controller.dart';
-import '../../features/chats/application/chat_list_controllers.dart';
-import '../../features/chats/application/messages_controller.dart';
-import '../../features/notifications/notifications_list_controller.dart';
-import '../../features/notifications/notifications_repository.dart';
-import '../../features/visits/application/visits_list_controller.dart';
-import '../../features/visits/visits_repository.dart';
-import 'flatmates_realtime_service.dart';
-
-// -- Realtime service singleton (Supabase Broadcast) -------------------------
-
-final flatmatesRealtimeServiceProvider = Provider<FlatmatesRealtimeService>((
-  ref,
-) {
-  final service = FlatmatesRealtimeService();
-  ref.onDispose(() => service.dispose());
-  return service;
-});
-
-// -- Event stream ------------------------------------------------------------
-
-final flatmatesRealtimeEventProvider = StreamProvider<FlatmatesRealtimeEvent>((
-  ref,
-) {
-  final service = ref.watch(flatmatesRealtimeServiceProvider);
-  return service.events;
-});
+import '../core/network/realtime_providers.dart';
+import '../core/utils/cursor_list_controller.dart';
+import '../features/chats/application/chat_list_controllers.dart';
+import '../features/chats/application/messages_controller.dart';
+import '../features/notifications/notifications_list_controller.dart';
+import '../features/notifications/notifications_repository.dart';
+import '../features/visits/application/visits_list_controller.dart';
+import '../features/visits/visits_repository.dart';
 
 // -- Event router ------------------------------------------------------------
 // Watches the event stream and refreshes the relevant Riverpod providers

@@ -26,7 +26,7 @@ graph TD
         Interceptors["AuthInterceptor + ErrorInterceptor\n(core/network/interceptors/)"]
         Dio["Dio HTTP Client"]
         Supabase["Supabase Auth"]
-        SSE["SSE Service\n(core/network/sse_service.dart)"]
+        SSE["Realtime Broadcast\n(core/network/flatmates_realtime_service.dart)"]
     end
 
     Pages --> Controllers

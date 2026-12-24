@@ -112,13 +112,14 @@ lib/
   app/
     app.dart                    → MaterialApp.router + OfflineBanner in Stack, DeepLinkService init
     app_shell.dart              → mode-dependent bottom nav (5 shell branches)
+    realtime_event_router.dart  → refreshes lists and open threads on Realtime events
     router/app_router.dart      → GoRouter with auth/bootstrap redirects + deep links
   core/                         → app-wide plumbing only (no feature logic)
     providers.dart              → global Riverpod provider graph (app config, prefs, secure store, Dio, …)
     providers/                  → MutableNotifier / AutoDisposeMutableNotifier helpers
     config/                     → AppConfig, FlatmatesEndpoints, constants, env loader
-    network/                    → Dio client, auth/error interceptors, connectivity, realtime/SSE
-    location/                   → GooglePlacesService, Nominatim, location helpers
+    network/                    → Dio client, auth/error interceptors, connectivity, Realtime Broadcast connection
+    location/                   → GooglePlacesService, Nominatim, geo helpers
     map/                        → TileLayerFactory (OSM light / CARTO dark), map controller
     notifications/              → Firebase Messaging (foreground + background)
     storage/                    → SharedPreferences, secure storage, image upload

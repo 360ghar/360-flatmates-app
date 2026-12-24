@@ -1,85 +1,28 @@
 # Realtime
 
-The realtime system keeps the app in sync with backend state changes without polling. It combines two complementary channels: a custom Server-Sent Events (SSE) stream for app-level events, and Supabase realtime subscriptions for chat message delivery.
+One private Supabase Realtime Broadcast channel per user, `flatmates:user:{id}`, tells the app that something changed. An event never carries the data to show: the app reads it again over HTTP. No table is streamed.
 
-## Key abstractions
+## Connection
 
-### SseService
+`FlatmatesRealtimeService` (`lib/core/network/flatmates_realtime_service.dart`) owns the channel.
 
-**File:** `lib/core/network/sse_service.dart`
+- `connect(channelName, tokenRefresher)` opens it. A repeat call for the same channel does nothing. The callback gives a fresh JWT for every attempt.
+- `setNetworkAvailable(false)` closes it while the device is offline; `true` opens it again.
+- `disconnect()` closes it on logout, with no reconnect. `dispose()` is final.
+- Only the newest connect attempt may subscribe. A failed one is retried with a growing delay of up to 60 seconds.
 
-Manages a long-lived SSE connection to `GET /flatmates/sse`. The service handles connection lifecycle, line-by-line SSE parsing, automatic reconnection with exponential backoff (1s to 30s), and graceful disconnect on logout.
+`lib/core/network/realtime_providers.dart` holds the service and the stream of its events. `lib/app/app.dart` connects once the bootstrap has the profile id.
 
-**Lifecycle:**
-- `connect(baseUrl, tokenRefresher)` -- opens (or reopens) the connection. The `tokenRefresher` callback is called before every connection attempt so the JWT is never stale.
-- `disconnect()` -- tears down the connection gracefully; no automatic reconnect.
-- `dispose()` -- permanently shuts down the service.
+## Routing
 
-**Parsing:** The service reads the HTTP response stream line by line, buffers `data:` fields, and emits `SseEvent` objects (with `type` and `data` map) when it encounters an empty line (SSE event boundary).
+`flatmatesRealtimeEventRouterProvider` (`lib/app/realtime_event_router.dart`) is watched in `App.build()`. It keeps rows on screen while a list reloads.
 
-**Reconnection:** On connection loss (non-intentional), the service schedules a reconnect with doubling delay, clamped at 30 seconds. The delay resets to 1 second after a successful connection.
-
-### sseEventRouterProvider
-
-**File:** `lib/core/network/sse_providers.dart`
-
-A Riverpod `Provider<void>` that watches the SSE event stream and invalidates the relevant feature providers based on event type:
-
-| SSE Event Type | Invalidated Providers |
+| Event | What reloads |
 |---|---|
-| `new_match` | `conversationsProvider`, `incomingLikesProvider`, `outgoingLikesProvider` |
-| `new_like` / `incoming_like` | `incomingLikesProvider`, `outgoingLikesProvider` |
-| `new_notification` | `notificationsProvider` |
-| `visit_updated` | `visitsProvider` |
+| `new_match` | Conversations and both like lists |
+| `new_message`, `conversation_updated` | Conversations, and the thread if it is open |
+| `new_notification` | Notifications and the unread count; for a message or match, also the rows above |
+| `visit_updated` | Visits |
+| `listing_status_changed` | Nothing here: the listing review page listens for it |
 
-This provider is activated in `App.build()` via `ref.watch(sseEventRouterProvider)`.
-
-### Supabase Realtime for Chat
-
-**File:** `lib/features/chats/chats_repository.dart`
-
-The `conversationsRealtimeProvider` creates a Supabase realtime subscription on the `user_messages` table, filtered by `conversation_id`. When new messages arrive (inserts, updates, read-status changes), the stream emits and the `messagesStreamProvider` / `conversationsProvider` are refreshed.
-
-The `MessagesController` (a `FamilyNotifier` per conversation) merges:
-1. Live arrivals from `messagesStreamProvider` (Supabase realtime)
-2. Optimistic pending sends (negative IDs)
-3. Authoritative HTTP refetch after a successful POST
-
-This three-way merge ensures messages persist even when realtime is temporarily unavailable.
-
-## How it works
-
-1. On login, `App._AppState` connects the SSE service with the current base URL and a token refresher callback
-2. `sseEventRouterProvider` activates the SSE stream and the Supabase realtime watcher
-3. Incoming SSE events trigger `ref.invalidate()` on the relevant providers
-4. Supabase realtime events trigger conversation/message provider refreshes
-5. On logout, both the SSE connection and Supabase subscriptions are torn down
-
-```
-Backend          SSE Stream              Riverpod Providers
-  |                  |                         |
-  |-- event -------->|                         |
-  |                  |-- sseEventRouter -------->|
-  |                  |   (invalidate providers) |
-  |                  |                         |-- UI rebuilds
-  |                  |                         |
-  |-- DB insert ---->| (Supabase realtime)     |
-  |                  |-- messagesStreamProvider->|
-  |                  |                         |-- Chat UI rebuilds
-```
-
-## Integration points
-
-- **SSE endpoint:** `GET /flatmates/sse` (defined in `FlatmatesEndpoints.sse`)
-- **Supabase:** `user_messages` table for realtime chat subscriptions
-- **Riverpod invalidation:** `conversationsProvider`, `incomingLikesProvider`, `outgoingLikesProvider`, `notificationsProvider`, `visitsProvider`
-- **Auth:** Both channels require a valid JWT; SSE calls `tokenRefresher` on each reconnect
-
-## Key source files
-
-| File | Purpose |
-|------|---------|
-| `lib/core/network/sse_service.dart` | SSE connection, parsing, reconnect logic |
-| `lib/core/network/sse_providers.dart` | SSE event stream + invalidation router |
-| `lib/features/chats/chats_repository.dart` | Supabase realtime subscription for chat messages |
-| `lib/app/app.dart` | SSE connect/disconnect on auth state changes |
+An open thread merges the page it reads with messages still being sent (`MessagesController`).

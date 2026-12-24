@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flatmates_app/core/location/location_helpers.dart';
+import 'package:flatmates_app/features/location/application/location_helpers.dart';
 import 'package:flatmates_app/features/bootstrap/catalog_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 

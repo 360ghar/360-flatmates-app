@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/location/location_data.dart';
-import '../../core/location/location_detection.dart';
-import '../../core/location/location_helpers.dart';
 import '../../core/location/place_suggestion.dart';
 import '../../core/theme/app_semantic_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../location/application/location_helpers.dart';
 import '../location/application/location_controller.dart';
 import '../location/application/location_search_provider.dart';
+import '../location/presentation/location_detection.dart';
 import '../location/presentation/location_picker_rows.dart';
 import '../bootstrap/bootstrap_controller.dart';
 import '../bootstrap/catalog_helpers.dart';

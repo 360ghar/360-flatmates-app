@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../features/bootstrap/catalog_helpers.dart';
-import 'geo_utils.dart';
-export 'geo_utils.dart';
+import '../../../core/location/geo_utils.dart';
+import '../../bootstrap/catalog_helpers.dart';
+export '../../../core/location/geo_utils.dart';
 
 const kMaxMatchDistanceKm = 150.0;
 const kLocationTimeout = Duration(seconds: 20);

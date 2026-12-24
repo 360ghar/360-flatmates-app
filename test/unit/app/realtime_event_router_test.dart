@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flatmates_app/core/network/flatmates_realtime_service.dart';
-import 'package:flatmates_app/core/network/sse_providers.dart';
+import 'package:flatmates_app/app/realtime_event_router.dart';
 import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
 
 import '../../helpers/recording_api.dart';

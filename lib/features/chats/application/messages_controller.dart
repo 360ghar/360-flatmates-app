@@ -134,7 +134,7 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     );
     // The thread is read over HTTP only: the newest page on open, then a
     // refetch whenever the user channel broadcasts `new_message` or
-    // `conversation_updated` for this conversation (see sse_providers.dart).
+    // `conversation_updated` for this conversation (see realtime_event_router.dart).
     // There is no table stream on public.messages.
     Future.microtask(_seed);
     return const MessagesState(isLoading: true);

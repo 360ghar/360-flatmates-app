@@ -5,7 +5,7 @@ This section documents the cross-cutting infrastructure that powers 360 FlatMate
 | System | Description | Key files |
 |--------|-------------|-----------|
 | [Networking](networking.md) | Dio-based HTTP client, auth token management, error mapping, connectivity monitoring | `lib/core/network/` |
-| [Realtime](realtime.md) | Server-Sent Events stream, Supabase realtime subscriptions, provider invalidation routing | `lib/core/network/sse_service.dart`, `lib/core/network/sse_providers.dart` |
+| [Realtime](realtime.md) | Supabase Broadcast channel, event routing to lists and open threads | `lib/core/network/flatmates_realtime_service.dart`, `lib/app/realtime_event_router.dart` |
 | [Routing](routing.md) | GoRouter configuration, auth redirect chain, deep link handling, mode-dependent tab switching | `lib/app/router/app_router.dart` |
 | [Theme & Design](theme-and-design.md) | Material 3 theming, color palettes, typography, spacing, shadows, motion tokens | `lib/core/theme/` |
 | [Error Handling](error-handling.md) | Typed failure hierarchy, Dio-to-AppFailure mapping, localized error messages, async state views | `lib/core/errors/` |

@@ -109,5 +109,5 @@ When a suggestion is resolved, the modal checks if it matches a catalog city (wi
 | `lib/core/location/google_places_service.dart` | Google Places API wrapper |
 | `lib/core/location/nominatim_service.dart` | Nominatim (OpenStreetMap) API wrapper |
 | `lib/core/location/location_data.dart` | LocationData value object |
-| `lib/core/location/location_helpers.dart` | Location detection helpers |
+| `lib/features/location/application/location_helpers.dart` | Location detection helpers |
 | `lib/core/location/place_suggestion.dart` | PlaceSuggestion and PlaceDetails models |

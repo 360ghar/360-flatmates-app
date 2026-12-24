@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/location_data.dart';
-import '../../../core/location/location_detection.dart';
-import '../../../core/location/location_helpers.dart';
 import '../../../core/location/place_suggestion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_semantic_colors.dart';
@@ -12,8 +10,10 @@ import '../../shared/presentation/components.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../../bootstrap/catalog_helpers.dart';
+import '../application/location_helpers.dart';
 import '../application/location_controller.dart';
 import '../application/location_search_provider.dart';
+import 'location_detection.dart';
 import 'location_picker_rows.dart';
 
 class LocationPickerModal extends ConsumerStatefulWidget {

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../features/bootstrap/catalog_helpers.dart';
-import '../../features/shared/presentation/flatmates_toast.dart';
-import '../../l10n/gen/app_localizations.dart';
-import 'location_data.dart';
-import 'location_helpers.dart';
+import '../../../core/location/location_data.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../../bootstrap/catalog_helpers.dart';
+import '../../shared/presentation/flatmates_toast.dart';
+import '../application/location_helpers.dart';
 
 /// Runs the full "detect current location → match to a catalog city" flow and
 /// reports every non-success outcome to the user.

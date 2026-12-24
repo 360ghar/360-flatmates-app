@@ -13,7 +13,7 @@ import '../core/campaign_touch.dart';
 import '../core/deep_links/deep_link_service.dart';
 import '../core/errors/app_failure.dart';
 import '../core/network/connectivity_monitor.dart';
-import '../core/network/sse_providers.dart';
+import '../core/network/realtime_providers.dart';
 import '../core/providers.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/theme/app_theme.dart';
@@ -26,6 +26,7 @@ import '../features/visits/application/visits_list_controller.dart';
 import '../features/notifications/notification_route_resolver.dart';
 import '../features/settings/settings_controller.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'realtime_event_router.dart';
 import 'account_scope.dart';
 import 'router/app_router.dart';
 

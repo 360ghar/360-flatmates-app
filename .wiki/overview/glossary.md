@@ -30,15 +30,13 @@ An abstract interface in `lib/core/network/auth_token_provider.dart` defining `g
 
 A constants class in `lib/core/config/endpoints.dart` centralizing all API path strings. Prevents path drift and typos across repositories. Covers auth, bootstrap, profiles, conversations, swipes, properties, visits, notifications, SSE, and feedback endpoints. Some paths are static constants; others are methods that accept IDs (e.g., `conversation(int id)` returns `/flatmates/conversations/$id`).
 
-### SseService
+### FlatmatesRealtimeService
 
-A service in `lib/core/network/sse_service.dart` that maintains a persistent Server-Sent Events connection to `/flatmates/sse`. Receives real-time event notifications from the backend (new messages, listing updates, etc.). Connected after login and disconnected on logout. Uses a token refresher callback so reconnects always use a fresh JWT.
+The one Supabase Broadcast connection of the app (`lib/core/network/flatmates_realtime_service.dart`). It joins the private channel `flatmates:user:{id}` after login and leaves it on logout. A callback gives it a fresh JWT for every connect attempt.
 
-### SseEvent
+### FlatmatesRealtimeEvent
 
-A typed event model emitted by `SseService`. Parsed from the SSE stream and routed by `sseEventRouterProvider` to invalidate relevant Riverpod providers (e.g., conversations, notifications).
-
-## State Management
+One event of that channel (`type` and `data`). `flatmatesRealtimeEventRouterProvider` in `lib/app/realtime_event_router.dart` refreshes the lists and the open chat thread it names.
 
 ### PagedState\<T\>
 

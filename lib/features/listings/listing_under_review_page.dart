@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/sse_providers.dart';
+import '../../core/network/realtime_providers.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../discover/application/property_listing_seed_store.dart';
 import '../discover/discover_repository.dart';
