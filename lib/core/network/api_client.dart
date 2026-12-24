@@ -19,7 +19,7 @@ final class ApiClient {
     if (measurementToken(account) == null) return;
     final labels = _campaign.session(account);
     if (account != null && labels != null) {
-      unawaited(_recordCustomerSession(_dio, account, labels));
+      unawaited(_recordCustomerSession(_dio, _campaign, account, labels));
     }
   }
 
@@ -173,6 +173,7 @@ final class ApiClient {
 
 Future<void> _recordCustomerSession(
   Dio dio,
+  CampaignTouch campaign,
   String account,
   Map<String, String> labels,
 ) async {
@@ -194,6 +195,7 @@ Future<void> _recordCustomerSession(
       },
     );
   } on DioException {
+    campaign.failed(labels);
     if (kDebugMode) debugPrint('Customer measurement unavailable');
   }
 }

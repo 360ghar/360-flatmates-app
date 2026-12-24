@@ -18,6 +18,31 @@ void main() {
     expect(received, {'source': 'instagram'});
     expect(campaign.session('A'), isNull);
   });
+  test('labels of an event that was not sent go out with the next one', () {
+    final startup = campaign.session('A')!;
+    campaign.failed(startup);
+    expect(campaign.session('A'), isEmpty);
+    expect(campaign.session('A'), isNull);
+
+    campaign.capture(Uri.parse('https://example.org/?utm_source=ad'));
+    final event = campaign.session('A')!;
+    campaign.failed(event);
+    expect(campaign.session('A'), {'source': 'ad'});
+    expect(campaign.session('A'), isNull);
+  });
+  test('a late failure never replaces a newer link or crosses accounts', () {
+    Uri link(String source) =>
+        Uri.parse('https://example.org/?utm_source=$source');
+    campaign.capture(link('old'));
+    final old = campaign.session('A')!;
+    campaign.capture(link('new'));
+    campaign.failed(old);
+    final event = campaign.session('A')!;
+    expect(event, {'source': 'new'});
+    campaign.session(null);
+    campaign.failed(event);
+    expect(campaign.session('B'), isEmpty);
+  });
   test('duplicate initial and stream links report just once', () {
     var count = 0;
     campaign.onCapture = () => count++;

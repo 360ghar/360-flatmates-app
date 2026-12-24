@@ -8,13 +8,26 @@ final class CampaignTouch {
   int? _lastLabels;
 
   String? _account;
+  Map<String, String>? _attempt;
+  bool _retry = false;
   void Function()? onCapture;
+
+  /// The event that carried [attempt] was not sent: the next [session] of the
+  /// same account sends it again, unless a newer link was opened meanwhile.
+  void failed(Map<String, String> attempt) {
+    if (!identical(attempt, _attempt)) return;
+    _attempt = null;
+    _retry = true;
+    if (attempt.isNotEmpty) _pending = attempt;
+  }
 
   void clear() {
     _pending = null;
     _age.stop();
     _lastLabels = null;
     _account = null;
+    _attempt = null;
+    _retry = false;
   }
 
   Map<String, String>? session(String? account) {
@@ -24,8 +37,10 @@ final class CampaignTouch {
     }
     if (_account != null && account != _account) clear();
     final tags = take();
-    if (account == _account && tags.isEmpty) return null;
+    if (account == _account && tags.isEmpty && !_retry) return null;
     _account = account;
+    _retry = false;
+    _attempt = tags;
     return tags;
   }
 
@@ -77,6 +92,7 @@ final class CampaignTouch {
     _age
       ..reset()
       ..start();
+    _attempt = null;
     _pending = labels;
     onCapture?.call();
   }
