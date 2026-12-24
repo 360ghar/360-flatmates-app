@@ -1,7 +1,7 @@
 import 'package:flatmates_app/core/theme/app_spacing.dart';
-import 'package:flatmates_app/core/widgets/location_selector.dart';
 import 'package:flatmates_app/features/auth/presentation/enter_phone_page.dart';
 import 'package:flatmates_app/features/auth/presentation/splash_page.dart';
+import 'package:flatmates_app/features/discover/presentation/widgets/map_top_bar.dart';
 import 'package:flatmates_app/features/profile/profile_page.dart';
 import 'package:flatmates_app/features/shared/presentation/components.dart';
 import 'package:flatmates_app/features/shared/presentation/paper/paper_scene.dart';
@@ -272,94 +272,51 @@ void main() {
     });
   });
 
-  group('LocationSelector label cap', () {
-    test('a phone keeps the 160 dp cap and a wide bar lifts it', () {
-      expect(LocationSelector.labelCap(320), 160);
-      expect(LocationSelector.labelCap(466), 233);
-      expect(LocationSelector.labelCap(600), 300);
-      // Capped at half the reading column above 720.
-      expect(LocationSelector.labelCap(855), 360);
-      expect(LocationSelector.labelCap(1200), 360);
-    });
-
-    // A 41-character locality: 533 px of text at the label's 13 px size in
-    // the test font, so it truncates under any cap below that.
-    const longLocality = 'Koramangala 5th Block, Bengaluru, Karnat';
-
-    Future<void> pumpBar(
-      WidgetTester tester, {
-      required double width,
-      bool nestedRow = false,
-    }) async {
-      tester.view.physicalSize = Size(width, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      const pill = LocationSelector(displayText: longLocality);
-      await tester.pumpWidget(
-        testableWidget(
-          child: Scaffold(
-            body: Row(
-              children: [
-                // A bar hands a non-flex child an unbounded width. That is the
-                // shape a `Flexible` cap would assert on, so it is the shape
-                // this test pins.
-                if (nestedRow)
-                  const Row(mainAxisSize: MainAxisSize.min, children: [pill])
-                else ...[
-                  const Spacer(),
-                  pill,
-                ],
-              ],
+  group('MapTopBar location chip', () {
+    const locality = 'Koramangala 5th Block, Bengaluru, Karnataka, India';
+    for (final width in [320.0, 466.0, 600.0, 855.0, 1200.0]) {
+      testWidgets(
+        'uses available width at ${width.toInt()} dp without hiding the filter',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 800);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          var opens = 0;
+          await tester.pumpWidget(
+            testableWidget(
+              child: Scaffold(
+                body: MapTopBar(
+                  backgroundColor: ThemeData.light().scaffoldBackgroundColor,
+                  safeAreaTop: 82,
+                  locationName: locality,
+                  onLocationTap: () => opens++,
+                  onFilterTap: () {},
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+          expect(tester.takeException(), isNull);
+          final label = find.text(locality);
+          final chip = find.byType(FlatmatesLocationChip);
+          final filter = find.byType(FlatmatesChromeIconButton);
+          expect(tester.widget<Text>(label).overflow, TextOverflow.ellipsis);
+          expect(tester.widget<Text>(label).maxLines, 1);
+          expect(tester.getRect(chip).top, greaterThanOrEqualTo(82));
+          expect(
+            tester.getRect(chip).right,
+            lessThan(tester.getRect(filter).left),
+          );
+          expect(tester.getRect(filter).right, lessThanOrEqualTo(width));
+          if (width >= 855) {
+            expect(tester.getSize(label).width, greaterThan(360));
+          } else if (width == 320) {
+            expect(tester.getSize(label).width, lessThan(width));
+          }
+          await tester.tap(chip);
+          expect(opens, 1);
+        },
       );
     }
-
-    Finder label() => find.descendant(
-      of: find.byType(LocationSelector),
-      matching: find.byType(Text),
-    );
-
-    testWidgets('320 dp still ellipsizes inside 160 dp, without overflow', (
-      tester,
-    ) async {
-      await pumpBar(tester, width: 320);
-
-      expect(tester.takeException(), isNull);
-      expect(tester.getSize(label()).width, 160);
-      expect(tester.widget<Text>(label()).overflow, TextOverflow.ellipsis);
-      expect(
-        tester.getRect(find.byType(LocationSelector)).right,
-        lessThanOrEqualTo(320),
-      );
-    });
-
-    testWidgets('855 dp shows more of the location than 160 dp would allow', (
-      tester,
-    ) async {
-      await pumpBar(tester, width: 855);
-
-      expect(tester.takeException(), isNull);
-      final width = tester.getSize(label()).width;
-      expect(width, greaterThan(160));
-      expect(width, 360);
-      expect(
-        tester.getRect(find.byType(LocationSelector)).right,
-        lessThanOrEqualTo(855),
-      );
-    });
-
-    testWidgets('an unbounded bar does not assert', (tester) async {
-      await pumpBar(tester, width: 855, nestedRow: true);
-
-      // The width-derived cap holds in an unbounded parent, where a flex
-      // child would throw "non-zero flex but incoming width constraints are
-      // unbounded".
-      expect(tester.takeException(), isNull);
-      expect(tester.getSize(label()).width, 360);
-    });
   });
 
   group('ProfilePage menu cards at 720 dp', () {
