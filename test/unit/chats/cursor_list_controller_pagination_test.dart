@@ -157,6 +157,40 @@ void main() {
 
   for (final operation in ['refresh', 'loadMore']) {
     test(
+      '$operation respects removals and re-inserts of newly optimistic rows',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final response = List.generate(4, (id) => _PlainItem(id, 'server'));
+        final controller = container.read(_provider.notifier)
+          ..addPage(
+            const [_PlainItem(0, 'cached')],
+            nextCursor: 'next',
+            hasMore: true,
+          )
+          ..addPage(response)
+          ..addPage(response);
+        await controller.load();
+        final loading = operation == 'refresh'
+            ? controller.refresh()
+            : controller.loadMore();
+        controller.upsertOptimistically(const _PlainItem(1, 'pending'));
+        controller.removeOptimistically(const _PlainItem(1, 'removed'));
+        controller.upsertOptimistically(const _PlainItem(2, 'pending'));
+        controller.removeWhereOptimistically((row) => row.id == 2);
+        controller.upsertOptimistically(const _PlainItem(2, 'restored'));
+        await loading;
+        expect(container.read(_provider).requireValue.items, [
+          response[2],
+          response[0],
+          response[3],
+        ]);
+        await controller.refresh();
+        expect(container.read(_provider).requireValue.items, response);
+      },
+    );
+
+    test(
       '$operation cannot restore rows removed during the same request',
       () async {
         for (var mask = 0; mask < 16; mask++) {

@@ -29,6 +29,9 @@ abstract class CursorListController<T>
   // so callers awaiting [refresh] don't resolve before fresh data is in state.
   Completer<void>? _refreshCompleter;
   final List<T> _optimisticItems = <T>[];
+  // An older response must not restore rows removed during this request,
+  // even if the row was also inserted while the request was in flight.
+  final Set<Object> _removedDuringLoad = {};
 
   /// Override to call the concrete repository's cursor-paginated endpoint.
   Future<({List<T> items, String? nextCursor, bool hasMore})> fetchPage({
@@ -66,9 +69,7 @@ abstract class CursorListController<T>
         _nextCursor = page.nextCursor;
         state = AsyncValue.data(
           CursorListState<T>(
-            items: _mergeOptimisticItems(
-              _pageByKey(page.items, current?.items),
-            ),
+            items: _mergeOptimisticItems(_pageByKey(page.items)),
             hasMore: page.hasMore,
           ),
         );
@@ -82,6 +83,7 @@ abstract class CursorListController<T>
           state = AsyncValue.data(latest.copyWith(error: e));
         }
       } finally {
+        _removedDuringLoad.clear();
         _loadInFlight = false;
       }
     } while (_refreshAfterCurrentLoad);
@@ -112,7 +114,7 @@ abstract class CursorListController<T>
       final latest = state.valueOrNull ?? current;
       // Replace confirmed rows in place and append unseen keys in server
       // order. One index over the page avoids scanning both lists per row.
-      final incoming = _pageByKey(page.items, current.items);
+      final incoming = _pageByKey(page.items);
       _optimisticItems.removeWhere((row) => incoming.containsKey(itemKey(row)));
       final mergedItems = [
         for (final row in latest.items) incoming.remove(itemKey(row)) ?? row,
@@ -134,6 +136,7 @@ abstract class CursorListController<T>
       // Restore the items + error on top so the UI keeps the list.
       state = AsyncValue.data(latest.copyWith(isLoadingMore: false, error: e));
     } finally {
+      _removedDuringLoad.clear();
       _loadInFlight = false;
       if (_refreshAfterCurrentLoad) {
         unawaited(load());
@@ -160,6 +163,7 @@ abstract class CursorListController<T>
   /// Inserts or promotes [item] immediately while a background refresh
   /// reconciles the real server id/order.
   void upsertOptimistically(T item) {
+    _removedDuringLoad.remove(itemKey(item));
     _optimisticItems.removeWhere((existing) => matchesItem(existing, item));
     _optimisticItems.insert(0, item);
     final current = state.valueOrNull ?? CursorListState<T>();
@@ -194,14 +198,17 @@ abstract class CursorListController<T>
   /// Optimistically removes every rendered and pending optimistic item matching
   /// [test].
   void removeWhereOptimistically(bool Function(T item) test) {
-    _optimisticItems.removeWhere(test);
+    bool shouldRemove(T item) {
+      if (!test(item)) return false;
+      if (_loadInFlight) _removedDuringLoad.add(itemKey(item));
+      return true;
+    }
+
+    _optimisticItems.removeWhere(shouldRemove);
     final current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncValue.data(
-      current.copyWith(
-        items: current.items.where((existing) => !test(existing)).toList(),
-      ),
-    );
+    final items = [...current.items]..removeWhere(shouldRemove);
+    state = AsyncValue.data(current.copyWith(items: items));
   }
 
   /// Domain identity shared by optimistic edits and server pagination.
@@ -209,17 +216,10 @@ abstract class CursorListController<T>
 
   bool matchesItem(T a, T b) => itemKey(a) == itemKey(b);
 
-  Map<Object, T> _pageByKey(List<T> rows, List<T>? atRequest) {
+  Map<Object, T> _pageByKey(List<T> rows) {
     final incoming = {for (final row in rows) itemKey(row): row};
-    final latest = state.valueOrNull?.items;
-    if (atRequest != null && latest != null && !identical(atRequest, latest)) {
-      // An older response can overlap a row removed while it was in flight.
-      // A later refresh is authoritative again, including after a rollback.
-      final retained = latest.map(itemKey).toSet();
-      for (final row in atRequest) {
-        final key = itemKey(row);
-        if (!retained.contains(key)) incoming.remove(key);
-      }
+    for (final key in _removedDuringLoad) {
+      incoming.remove(key);
     }
     return incoming;
   }
