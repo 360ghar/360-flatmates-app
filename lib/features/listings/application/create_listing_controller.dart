@@ -147,6 +147,10 @@ class CreateListingController {
         );
       }
       _ref.read(propertyListingSeedStoreProvider.notifier).put(listing);
+      // Details opened before the edit hold the old copy.
+      if (_ref.exists(propertyListingProvider(listing.id))) {
+        _ref.read(propertyListingProvider(listing.id).notifier).seed(listing);
+      }
 
       // AWAIT disk cache BEFORE list refresh — unawaited write raced with
       // refresh and left Manage empty after restart.

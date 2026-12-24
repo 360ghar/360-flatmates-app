@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
+import 'package:flatmates_app/features/discover/application/listing_likes.dart';
 import 'package:flatmates_app/features/discover/application/map_listings_controller.dart';
 import 'package:flatmates_app/features/discover/discover_repository.dart';
 
@@ -84,10 +85,10 @@ void main() {
     container.read(mapListingsProvider);
     await Future<void>.delayed(Duration.zero);
 
-    final controller = container.read(mapListingsProvider.notifier);
-    expect(container.read(mapListingsProvider).listings.single.liked, isNull);
+    final listing = container.read(mapListingsProvider).listings.single;
+    expect(listing.liked, isNull);
 
-    final toggle = controller.toggleLike(1);
+    final toggle = container.read(listingLikesProvider).toggle(listing);
     final expectation = expectLater(toggle, throwsA(isA<StateError>()));
     await Future<void>.delayed(Duration.zero);
 

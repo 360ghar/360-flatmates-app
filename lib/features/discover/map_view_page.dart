@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/errors/app_failure.dart';
-import '../../core/errors/l10n_bridge.dart';
 import '../../core/location/location_data.dart';
 import '../../core/map/map_controller.dart';
 import '../../core/theme/app_motion.dart';
@@ -19,6 +17,7 @@ import 'application/map_listings_controller.dart';
 import 'discover_repository.dart';
 import 'presentation/widgets/discover_map.dart';
 import 'presentation/widgets/filter_sheet.dart';
+import 'presentation/widgets/listing_like_action.dart';
 import 'presentation/widgets/map_listing_sheets.dart';
 import 'presentation/widgets/map_listings_bottom_sheet.dart';
 import 'presentation/widgets/map_location_picker.dart';
@@ -253,39 +252,11 @@ class _MapViewPageState extends ConsumerState<MapViewPage> {
             listings: filtered,
             scrollController: _cardScrollController,
             onTap: (item) => context.push('/flat-details/${item.id}'),
-            onLike: _likeListing,
+            onLike: (item) => toggleLikeWithToast(context, ref, item),
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _likeListing(PropertyListing item) async {
-    final locale = AppLocalizations.of(context);
-    final wasLiked = item.liked ?? false;
-    try {
-      final conversationId = await ref
-          .read(mapListingsProvider.notifier)
-          .toggleLike(item.id);
-      if (!mounted) return;
-      if (wasLiked) {
-        FlatmatesToast.success(context, locale.likeRemovedToast);
-      } else {
-        FlatmatesToast.success(
-          context,
-          conversationId == null
-              ? locale.contactRequestSent
-              : locale.contactRequestWithConversation(conversationId),
-        );
-      }
-    } catch (e) {
-      debugPrint('MapViewPage._likeListing failed: $e');
-      if (!mounted) return;
-      final msg = e is AppFailure
-          ? e.userMessage(locale.toUserMessageL10n())
-          : locale.actionFailedRetry;
-      FlatmatesToast.error(context, msg);
-    }
   }
 
   Widget _buildMap(

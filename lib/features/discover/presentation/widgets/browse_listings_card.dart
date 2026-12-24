@@ -4,16 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/errors/app_failure.dart';
-import '../../../../core/errors/l10n_bridge.dart';
 import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/components.dart';
-import '../../application/discover_feed_controller.dart';
 import '../../discover_repository.dart';
+import 'listing_like_action.dart';
 
 class BrowseListingsCard extends ConsumerStatefulWidget {
   const BrowseListingsCard({
@@ -30,36 +28,6 @@ class BrowseListingsCard extends ConsumerStatefulWidget {
 }
 
 class _BrowseListingsCardState extends ConsumerState<BrowseListingsCard> {
-  /// Ephemeral press feedback; never leaves this widget.
-
-  Future<void> _handleLike() async {
-    final locale = AppLocalizations.of(context);
-    final wasLiked = widget.item.liked ?? false;
-    try {
-      final conversationId = await ref
-          .read(discoverFeedControllerProvider.notifier)
-          .toggleLike(widget.item.id, property: widget.item);
-      if (!mounted) return;
-      if (wasLiked) {
-        FlatmatesToast.success(context, locale.likeRemovedToast);
-      } else {
-        FlatmatesToast.success(
-          context,
-          conversationId == null
-              ? locale.contactRequestSent
-              : locale.contactRequestWithConversation(conversationId),
-        );
-      }
-    } catch (e) {
-      debugPrint('BrowseListingsCard._handleLike failed: $e');
-      if (!mounted) return;
-      final msg = e is AppFailure
-          ? e.userMessage(locale.toUserMessageL10n())
-          : locale.actionFailedRetry;
-      FlatmatesToast.error(context, msg);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -171,7 +139,8 @@ class _BrowseListingsCardState extends ConsumerState<BrowseListingsCard> {
                     child: FlatmatesLikeButton(
                       key: Key('browse_like_${item.id}'),
                       liked: item.liked ?? false,
-                      onTap: () => unawaited(_handleLike()),
+                      onTap: () =>
+                          unawaited(toggleLikeWithToast(context, ref, item)),
                       size: 40,
                       backgroundColor: AppSemanticColors.coralSoftFor(
                         Theme.of(context).brightness,

@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/location_data.dart';
 import '../../bootstrap/bootstrap_controller.dart';
-import '../../chats/application/chat_list_controllers.dart';
-import '../../chats/chats_repository.dart';
 import '../../location/application/location_controller.dart';
 import '../discover_repository.dart';
 import 'discover_feed_controller.dart';
@@ -146,75 +144,15 @@ class MapListingsController extends Notifier<MapListingsState> {
     }
   }
 
-  Future<int?> setLiked(int propertyId, bool liked) async {
-    // Snapshot the listing before the await: a reload can replace or reorder
-    // state.listings meanwhile, so indexes taken now are not valid later.
-    final index = state.listings.indexWhere((l) => l.id == propertyId);
-    final before = index >= 0 ? state.listings[index] : null;
-    if (before != null) _setLikedLocally(propertyId, liked);
-
-    try {
-      final conversationId = await ref
-          .read(discoverRepositoryProvider)
-          .setLiked(propertyId, liked);
-      // The ConversationsPage Chats tab watches the cursor controller, not the
-      // legacy FutureProvider above — refresh it too or the tab stays stale
-      // until a manual pull-to-refresh.
-      ref.invalidate(conversationsListControllerProvider);
-      // A map-side like never reached the flat-details page — invalidate its
-      // per-listing provider so its heart / likeCount refetch instead of going
-      // stale.
-      ref.invalidate(propertyListingProvider(propertyId));
-
-      // Keep the Liked tab in sync when a property is liked from the map.
-      if (before != null) {
-        final listing = before.copyWith(liked: liked);
-        final outgoing = ref.read(outgoingLikesListControllerProvider.notifier);
-        if (liked) {
-          outgoing.upsertOutgoingLike(
-            OutgoingLikeModel.fromPropertyListing(listing),
-          );
-        } else {
-          outgoing.removeOptimistically(
-            OutgoingLikeModel.fromPropertyListing(listing),
-          );
-        }
-      }
-      // Keep the discover feed heart in sync without a full reload.
-      ref
-          .read(discoverFeedControllerProvider.notifier)
-          .applyLikedLocally(propertyId, liked);
-      return conversationId;
-    } catch (e) {
-      debugPrint('MapListingsController.setLiked failed: $e');
-      // Revert only this listing, so a reload that landed meanwhile is kept.
-      if (before != null) _setLikedLocally(propertyId, before.liked);
-      rethrow;
-    }
-  }
-
-  void _setLikedLocally(int propertyId, bool? liked) {
+  /// Shows [liked] on the row of listing [id] without a network call (null:
+  /// not known). The request is made by `ListingLikes`.
+  void applyLikedLocally(int id, bool? liked) {
     state = state.copyWith(
       listings: [
         for (final l in state.listings)
-          l.id == propertyId
-              // `liked: null` must clear the optimistic heart back to unknown
-              // when the original value was null (rollback after a failure).
-              ? l.copyWith(liked: liked, clearLiked: liked == null)
-              : l,
+          l.id == id ? l.copyWith(liked: liked, clearLiked: liked == null) : l,
       ],
     );
-  }
-
-  /// Toggles like for [propertyId] (like ↔ unlike). Returns conversation id
-  /// when a like creates/reuses a conversation.
-  Future<int?> toggleLike(int propertyId) async {
-    final index = state.listings.indexWhere(
-      (listing) => listing.id == propertyId,
-    );
-    if (index < 0) return null;
-    final currentLiked = state.listings[index].liked ?? false;
-    return setLiked(propertyId, !currentLiked);
   }
 
   /// Filters by [location]: by distance when it has coordinates, by name when

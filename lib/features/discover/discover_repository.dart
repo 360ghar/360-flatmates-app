@@ -15,8 +15,6 @@ import 'data/property_listing_dto.dart';
 import 'domain/listing_lifestyle.dart';
 import 'domain/property_listing.dart';
 import 'domain/society_tag_vote.dart';
-import '../chats/application/chat_list_controllers.dart';
-import '../chats/chats_repository.dart';
 
 export 'domain/property_listing.dart';
 
@@ -183,19 +181,6 @@ class DiscoverRepository {
   DiscoverRepository(this._ref);
 
   final Ref _ref;
-
-  /// Listing ids with a like-toggle POST currently in flight. Rapid re-taps on
-  /// the same listing are dropped while its toggle is pending, so the optimistic
-  /// heart and the server cannot diverge and `likeCount` cannot drift ±1/tap.
-  final Set<int> _pendingLikeIds = <int>{};
-
-  /// Reserves the like-toggle slot for [propertyId]. Returns false if a toggle
-  /// for this id is already in flight, in which case the caller must drop the
-  /// tap (before touching any optimistic state).
-  bool reserveLikeToggle(int propertyId) => _pendingLikeIds.add(propertyId);
-
-  /// Releases the like-toggle slot once the POST has settled (success or error).
-  void releaseLikeToggle(int propertyId) => _pendingLikeIds.remove(propertyId);
 
   Future<List<PropertyListing>> fetchListings({
     String? cursor,
@@ -523,9 +508,7 @@ final selectedPropertyProvider =
       PropertyListing?
     >(() => AutoDisposeMutableNotifier(null));
 
-/// Owns the detail-page state for a single listing so that likes can be
-/// applied optimistically (instant heart flip) with rollback on failure,
-/// instead of a full network refetch round-trip.
+/// Owns the detail-page state for a single listing.
 class PropertyListingController
     extends FamilyAsyncNotifier<PropertyListing, int> {
   /// One in-flight GET shared by [build], [_reconcileInBackground] and
@@ -537,13 +520,29 @@ class PropertyListingController
   /// state and seed with older data.
   Future<PropertyListing>? _inFlightFetch;
 
+  /// Counts the likes shown by [applyLikedLocally].
+  int _localLikes = 0;
+
   /// Fetches this listing from the network, coalescing concurrent callers onto
   /// one request. Errors propagate to every awaiter; the slot is cleared once
   /// the request settles.
   Future<PropertyListing> _fetchListingOnce() {
     final inFlight = _inFlightFetch;
     if (inFlight != null) return inFlight;
-    final future = ref.read(discoverRepositoryProvider).fetchListing(arg);
+    final likesBefore = _localLikes;
+    final future = ref.read(discoverRepositoryProvider).fetchListing(arg).then((
+      fresh,
+    ) {
+      final current = state.valueOrNull;
+      // A like made while this request ran is newer than the answer.
+      return likesBefore == _localLikes || current == null
+          ? fresh
+          : fresh.copyWith(
+              liked: current.liked,
+              clearLiked: current.liked == null,
+              likeCount: current.likeCount,
+            );
+    });
     _inFlightFetch = future;
     unawaited(
       future
@@ -638,73 +637,24 @@ class PropertyListingController
     );
   }
 
-  /// Toggles the like state optimistically. Returns the conversation_id (or
-  /// null) on success. Rolls back and rethrows on failure so callers can toast.
-  Future<int?> toggleLike() async {
+  /// Shows [liked] without a network call (null: not known). The request is
+  /// made by `ListingLikes`. `likeCount` moves with the viewer's own like until
+  /// the next fetch brings the server's count.
+  void applyLikedLocally(bool? liked) {
     final current = state.valueOrNull;
-    if (current == null) return null;
-    final newLiked = !(current.liked ?? false);
-    return _applyLiked(current, newLiked);
-  }
-
-  /// Ensures the listing is liked (used by contact / schedule-visit flows that
-  /// imply a like). Optimistically likes if not already liked. Always returns
-  /// the conversation_id from the backend (or null).
-  Future<int?> ensureLiked([PropertyListing? listing]) async {
-    // Prefer authoritative provider state; the argument covers seed-only
-    // callers where the family has no value yet.
-    final current = state.valueOrNull ?? listing;
-    if (current == null) return null;
-    if (current.liked ?? false) {
-      // Already liked; still hit the backend to obtain a conversation_id.
-      return ref.read(discoverRepositoryProvider).setLiked(current.id, true);
-    }
-    return _applyLiked(current, true);
-  }
-
-  Future<int?> _applyLiked(PropertyListing current, bool newLiked) async {
-    final repo = ref.read(discoverRepositoryProvider);
-    // Drop a tap that lands while a toggle for this listing is already in
-    // flight. The guard sits BEFORE the optimistic mutation so a dropped tap
-    // never flips the heart or bumps `likeCount` — that is what keeps the
-    // client and server from diverging under rapid re-toggles.
-    if (!repo.reserveLikeToggle(current.id)) {
-      return null;
-    }
-    // Apply optimistic state immediately so the heart responds instantly.
-    // `likeCount` here is a client-side estimate reflecting the viewer's own
-    // action; it reconciles with the authoritative server count on the next
-    // full refetch (pull-to-refresh or re-navigation). We deliberately do NOT
-    // refetch here — a background reconcile would race against rapid re-toggles
-    // and could clobber a newer optimistic value with a stale server count.
-    state = AsyncData(
-      current.copyWith(
-        liked: newLiked,
-        likeCount: current.likeCount + (newLiked ? 1 : -1),
-      ),
+    if (current == null) return;
+    final change = _asOne(liked) - _asOne(current.liked);
+    final next = current.copyWith(
+      liked: liked,
+      clearLiked: liked == null,
+      likeCount: current.likeCount + change,
     );
-    try {
-      final cid = await repo.setLiked(current.id, newLiked);
-
-      final outgoing = ref.read(outgoingLikesListControllerProvider.notifier);
-      if (newLiked) {
-        outgoing.upsertOutgoingLike(
-          OutgoingLikeModel.fromPropertyListing(current),
-        );
-      } else {
-        outgoing.removeOptimistically(
-          OutgoingLikeModel.fromPropertyListing(current),
-        );
-      }
-      return cid;
-    } catch (e) {
-      // Rollback on failure.
-      state = AsyncData(current);
-      rethrow;
-    } finally {
-      repo.releaseLikeToggle(current.id);
-    }
+    _localLikes++;
+    ref.read(propertyListingSeedStoreProvider.notifier).put(next);
+    state = AsyncData(next);
   }
+
+  int _asOne(bool? liked) => (liked ?? false) ? 1 : 0;
 }
 
 final propertyListingProvider =

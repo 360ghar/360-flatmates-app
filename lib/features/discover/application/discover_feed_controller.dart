@@ -5,11 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/location_data.dart';
 import '../../bootstrap/bootstrap_controller.dart';
-import '../../chats/application/chat_list_controllers.dart';
-import '../../chats/chats_repository.dart';
 import '../discover_repository.dart';
 import '../domain/listing_lifestyle.dart';
-import 'map_listings_controller.dart';
 import 'move_in_filter.dart';
 
 class DiscoverFeedState {
@@ -271,77 +268,15 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
     await load(clearAll: false);
   }
 
-  /// Updates the local liked flag for [id] without a network call.
-  ///
-  /// Used by map (and similar) surfaces that already persisted the like so
-  /// the feed heart stays in parity without a full reload.
-  void applyLikedLocally(int id, bool liked) {
-    final index = state.listings.indexWhere((listing) => listing.id == id);
-    if (index < 0) return;
-    final listings = [...state.listings];
-    listings[index] = listings[index].copyWith(liked: liked);
-    state = state.copyWith(listings: listings);
-  }
-
-  /// Optimistically toggles the liked state of a listing in the feed.
-  ///
-  /// The card fills/unfills instantly; on network failure the previous
-  /// list is restored. Returns the `conversation_id` (non-null when a
-  /// like created/reused a conversation).
-  ///
-  /// [property] can be supplied when the listing is not currently in the
-  /// feed state (e.g. the Liked tab) so the outgoing-likes list can still be
-  /// updated optimistically.
-  Future<int?> toggleLike(int propertyId, {PropertyListing? property}) async {
-    final original = state.listings;
-    final index = original.indexWhere((listing) => listing.id == propertyId);
-    final item = index >= 0 ? original[index] : property;
-    if (item == null) return null;
-
-    final currentLiked = item.liked ?? false;
-    final newLiked = !currentLiked;
-    final optimistic = [...original];
-    if (index >= 0) {
-      optimistic[index] = item.copyWith(liked: newLiked);
-      state = state.copyWith(listings: optimistic);
-    }
-
-    try {
-      final conversationId = await ref
-          .read(discoverRepositoryProvider)
-          .setLiked(propertyId, newLiked);
-      // Invalidate on both like and unlike so the conversation list stays
-      // in sync (unliking may remove a pending conversation/like entry).
-      // The ConversationsPage Chats tab watches the cursor controller, not the
-      // legacy FutureProvider above — refresh it too or the tab stays stale
-      // until a manual pull-to-refresh.
-      ref.invalidate(conversationsListControllerProvider);
-      // A feed like never reached the map pins — invalidate so they refetch the
-      // server state instead of keeping the old heart. (Map→feed sync already
-      // exists via applyLikedLocally in MapListingsController.setLiked.)
-      ref.invalidate(mapListingsProvider);
-
-      // Keep the Liked tab in sync optimistically (no full refresh — avoids
-      // flicker + extra network). Map's setLiked path is aligned.
-      final outgoing = ref.read(outgoingLikesListControllerProvider.notifier);
-      if (newLiked) {
-        outgoing.upsertOutgoingLike(
-          OutgoingLikeModel.fromPropertyListing(item.copyWith(liked: true)),
-        );
-      } else {
-        outgoing.removeOptimistically(
-          OutgoingLikeModel.fromPropertyListing(item),
-        );
-      }
-      return conversationId;
-    } catch (e) {
-      debugPrint('DiscoverFeedController.toggleLike failed: $e');
-      // Roll back the optimistic change on failure.
-      if (index >= 0) {
-        state = state.copyWith(listings: original);
-      }
-      rethrow;
-    }
+  /// Shows [liked] on the row of listing [id] without a network call (null:
+  /// not known). The request is made by `ListingLikes`.
+  void applyLikedLocally(int id, bool? liked) {
+    state = state.copyWith(
+      listings: [
+        for (final l in state.listings)
+          l.id == id ? l.copyWith(liked: liked, clearLiked: liked == null) : l,
+      ],
+    );
   }
 
   Future<void> refresh() async {

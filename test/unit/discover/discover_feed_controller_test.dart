@@ -10,6 +10,7 @@ import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/auth/auth_controller.dart';
 import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/discover/application/discover_feed_controller.dart';
+import 'package:flatmates_app/features/discover/application/listing_likes.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -285,19 +286,19 @@ void main() {
       final before = container.read(discoverFeedControllerProvider);
       expect(before.listings.first.liked, isFalse);
 
-      // Call toggleLike but don't await yet — the optimistic flip happens
+      // Call toggle but don't await yet — the optimistic flip happens
       // synchronously before the first await inside the async method.
       final future = container
-          .read(discoverFeedControllerProvider.notifier)
-          .toggleLike(1);
+          .read(listingLikesProvider)
+          .toggle(before.listings.first);
 
       // Optimistic state should already be flipped.
       final optimistic = container.read(discoverFeedControllerProvider);
       expect(optimistic.listings.first.liked, isTrue);
 
       // Await the network call.
-      final conversationId = await future;
-      expect(conversationId, 42);
+      final result = await future;
+      expect(result?.conversationId, 42);
 
       // After success, liked should still be true.
       await Future<void>.delayed(Duration.zero);
@@ -331,10 +332,10 @@ void main() {
       final before = container.read(discoverFeedControllerProvider);
       expect(before.listings.first.liked, isFalse);
 
-      // toggleLike should throw because the POST returns 500.
+      // toggle should throw because the POST returns 500.
       final future = container
-          .read(discoverFeedControllerProvider.notifier)
-          .toggleLike(1);
+          .read(listingLikesProvider)
+          .toggle(before.listings.first);
 
       // Optimistic flip happened synchronously.
       final optimistic = container.read(discoverFeedControllerProvider);

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/errors/app_failure.dart';
-import '../../core/errors/l10n_bridge.dart';
 import '../../core/location/location_data.dart';
 import '../../core/theme/app_breakpoints.dart';
 import '../../core/theme/app_spacing.dart';
@@ -17,7 +15,6 @@ import '../location/application/location_controller.dart';
 import '../location/presentation/location_picker_modal.dart';
 import '../shared/presentation/components.dart';
 import '../shared/presentation/paper/paper_scene.dart';
-import 'discover_repository.dart';
 import 'application/discover_feed_controller.dart';
 import 'presentation/widgets/broadened_radius_banner.dart';
 import 'presentation/widgets/discover_header.dart';
@@ -25,6 +22,7 @@ import 'presentation/widgets/discover_listing_card.dart';
 import 'presentation/widgets/discover_support_sections.dart';
 import 'presentation/widgets/filter_sheet.dart';
 import 'presentation/widgets/home_section_widgets.dart';
+import 'presentation/widgets/listing_like_action.dart';
 import 'presentation/widgets/staggered_card_appear.dart';
 
 String _timeBasedGreetingLabel(AppLocalizations locale) {
@@ -47,7 +45,6 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   static const int _homeFeedPreviewCount = 8;
   static const double _kBottomNavOffset = 120.0;
 
-  final _likeDebouncer = ActionDebouncer();
   final _locationRadiusDebouncer = ActionDebouncer();
 
   @override
@@ -109,44 +106,8 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
         );
   }
 
-  /// Toggles the like for [item].
-  ///
-  /// The optimistic UI update, network call, and conversation-list
-  /// invalidation are handled by [DiscoverFeedController.toggleLike]. This
-  /// method only shows the success or error toast: it displays the
-  /// "contact request sent" toast for a new like (with conversation id if
-  /// one was created) and the "like removed" toast for an unlike.
-  Future<void> _handleLike(PropertyListing item) async {
-    final locale = AppLocalizations.of(context);
-    final wasLiked = item.liked ?? false;
-    try {
-      final conversationId = await ref
-          .read(discoverFeedControllerProvider.notifier)
-          .toggleLike(item.id, property: item);
-      if (!mounted) return;
-      if (wasLiked) {
-        FlatmatesToast.success(context, locale.likeRemovedToast);
-      } else {
-        FlatmatesToast.success(
-          context,
-          conversationId == null
-              ? locale.contactRequestSent
-              : locale.contactRequestWithConversation(conversationId),
-        );
-      }
-    } catch (e) {
-      debugPrint('DiscoverPage._handleLike failed: $e');
-      if (!mounted) return;
-      final msg = e is AppFailure
-          ? e.userMessage(locale.toUserMessageL10n())
-          : locale.actionFailedRetry;
-      FlatmatesToast.error(context, msg);
-    }
-  }
-
   @override
   void dispose() {
-    _likeDebouncer.dispose();
     _locationRadiusDebouncer.dispose();
     super.dispose();
   }
@@ -367,7 +328,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
                                 onTap: () =>
                                     context.push('/flat-details/${item.id}'),
                                 onLike: () =>
-                                    _likeDebouncer.run(() => _handleLike(item)),
+                                    toggleLikeWithToast(context, ref, item),
                               ),
                             ),
                           ),

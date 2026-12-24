@@ -9,6 +9,7 @@ import '../../../shared/presentation/components.dart';
 import '../../../shared/presentation/visit_date_picker_bounds.dart';
 import '../../../visits/application/visits_actions_controller.dart';
 import '../../discover_repository.dart';
+import '../../application/listing_likes.dart';
 import 'owner_profile_sheet.dart';
 
 Future<TimeOfDay?> showFlatDetailsTimeSlotPicker(BuildContext context) async {
@@ -127,7 +128,6 @@ Future<void> scheduleVisitFromDetails({
   required int listingId,
   required int? conversationId,
   required void Function(int? cid) onConversationId,
-  required VoidCallback onLikeSynced,
   required void Function(bool scheduling) setScheduling,
 }) async {
   final currentUserId = ref
@@ -172,12 +172,9 @@ Future<void> scheduleVisitFromDetails({
   try {
     var cid = conversationId;
     if (cid == null) {
-      final wasLiked = listing.liked ?? false;
       int? result;
       try {
-        result = await ref
-            .read(propertyListingProvider(listingId).notifier)
-            .ensureLiked(listing);
+        result = await ref.read(listingLikesProvider).ensureLiked(listing);
       } catch (e) {
         debugPrint('FlatDetailsActions.scheduleVisit.ensureLiked: $e');
         if (context.mounted) {
@@ -196,7 +193,6 @@ Future<void> scheduleVisitFromDetails({
       }
       cid = result;
       onConversationId(result);
-      if (!wasLiked) onLikeSynced();
     }
 
     // Read both notifiers before the await: this widget may be gone after.
