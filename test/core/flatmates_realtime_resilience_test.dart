@@ -1,7 +1,62 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flatmates_app/core/network/flatmates_realtime_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../helpers/fake_supabase.dart';
 
 void main() {
+  test('a token that arrives late never joins the channel', () async {
+    SharedPreferences.setMockInitialValues({});
+    await FakeSupabase().start();
+    final client = Supabase.instance.client;
+    final seed = DateTime.now().microsecondsSinceEpoch;
+    final random = Random(seed);
+    for (var run = 0; run < 20; run++) {
+      final service = FlatmatesRealtimeService();
+      final pending = <String, Completer<String?>>{};
+      var attempts = 0;
+      void signIn() => service.connect(
+        channelName: 'flatmates:user:1',
+        tokenRefresher: () =>
+            (pending['token-$run-${++attempts}'] = Completer()).future,
+      );
+      signIn();
+      final steps = <int>[];
+      for (var step = 0; step < 8; step++) {
+        steps.add(random.nextInt(3));
+        switch (steps.last) {
+          case 0: // The network drops and comes back.
+            service.setNetworkAvailable(false);
+            service.setNetworkAvailable(true);
+          case 1: // Sign out and in.
+            service.disconnect();
+            signIn();
+          case 2 when pending.isNotEmpty: // Any of the tokens arrives.
+            final token = pending.keys.elementAt(
+              random.nextInt(pending.length),
+            );
+            pending.remove(token)!.complete(token);
+        }
+        await pumpEventQueue();
+        final reason = 'seed $seed, run $run, steps $steps';
+        expect(client.getChannels().length, lessThan(2), reason: reason);
+        if (client.getChannels().isNotEmpty) {
+          expect(
+            client.realtime.accessToken,
+            'token-$run-$attempts',
+            reason: reason,
+          );
+        }
+      }
+      service.dispose();
+      await pumpEventQueue();
+    }
+  });
+
   group('isFlatmatesRealtimeNetworkError', () {
     test('detects failed host lookup / SocketException', () {
       expect(

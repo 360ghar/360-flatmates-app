@@ -97,6 +97,11 @@ class FlatmatesRealtimeService {
   bool _intentionalDisconnect = false;
   bool _subscribed = false;
   bool _connecting = false;
+
+  /// The current connect attempt. A token that arrives for an earlier one is
+  /// ignored, so a drop and return of the network, or a sign-out, cannot leave
+  /// two attempts subscribing.
+  int _attempt = 0;
   bool _networkAvailable = true;
   DateTime? _lastErrorLogAt;
   String? _lastErrorSignature;
@@ -142,7 +147,7 @@ class FlatmatesRealtimeService {
     if (!available) {
       _reconnectTimer?.cancel();
       _reconnectTimer = null;
-      _connecting = false;
+      _dropAttempt();
       _closeChannel();
       if (wasAvailable) {
         debugPrint('FlatmatesRealtimeService: paused (offline)');
@@ -215,10 +220,15 @@ class FlatmatesRealtimeService {
   void disconnect() {
     _intentionalDisconnect = true;
     _subscribed = false;
-    _connecting = false;
+    _dropAttempt();
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     _closeChannel();
+  }
+
+  void _dropAttempt() {
+    _attempt++;
+    _connecting = false;
   }
 
   /// Permanently shut down. Cannot be reused after calling this.
@@ -244,16 +254,14 @@ class FlatmatesRealtimeService {
     if (_connecting) return;
 
     _connecting = true;
+    final attempt = ++_attempt;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     _closeChannel();
 
     _tokenRefresher!()
         .then((token) {
-          if (_disposed || _intentionalDisconnect || !_networkAvailable) {
-            _connecting = false;
-            return;
-          }
+          if (attempt != _attempt) return;
           if (token == null) {
             // Token not ready yet (auth race / storage miss) — retry with backoff
             // instead of leaving the session permanently silent.
@@ -264,44 +272,30 @@ class FlatmatesRealtimeService {
             _scheduleReconnect(isNetworkError: false);
             return;
           }
-          unawaited(_subscribe(token));
+          unawaited(_subscribe(token, attempt));
         })
         .catchError((Object e) {
+          if (attempt != _attempt) return;
           _connecting = false;
           _logThrottled('FlatmatesRealtimeService: token refresh failed: $e');
-          if (!_disposed && !_intentionalDisconnect && _networkAvailable) {
-            _scheduleReconnect(
-              isNetworkError: isFlatmatesRealtimeNetworkError(e),
-            );
-          }
+          _scheduleReconnect(
+            isNetworkError: isFlatmatesRealtimeNetworkError(e),
+          );
         });
   }
 
-  Future<void> _subscribe(String token) async {
-    if (_disposed ||
-        _intentionalDisconnect ||
-        _channelName == null ||
-        !_networkAvailable) {
-      _connecting = false;
-      return;
-    }
-
+  Future<void> _subscribe(String token, int attempt) async {
     final client = Supabase.instance.client;
     try {
       await client.realtime.setAuth(token);
     } catch (e) {
+      if (attempt != _attempt) return;
       _connecting = false;
       _logThrottled('FlatmatesRealtimeService: setAuth failed: $e');
-      if (!_disposed && !_intentionalDisconnect && _networkAvailable) {
-        _scheduleReconnect(isNetworkError: isFlatmatesRealtimeNetworkError(e));
-      }
+      _scheduleReconnect(isNetworkError: isFlatmatesRealtimeNetworkError(e));
       return;
     }
-
-    if (_disposed || _intentionalDisconnect || !_networkAvailable) {
-      _connecting = false;
-      return;
-    }
+    if (attempt != _attempt) return;
 
     final channel = client.channel(
       _channelName!,
