@@ -154,6 +154,7 @@ class _MapViewPageState extends ConsumerState<MapViewPage> {
       final prevLoc = prev?.selectedLocation;
       final nextLoc = next.selectedLocation;
       if (nextLoc != null &&
+          nextLoc.hasCoordinates &&
           (prevLoc?.latitude != nextLoc.latitude ||
               prevLoc?.longitude != nextLoc.longitude)) {
         _mapController?.animateTo(LatLng(nextLoc.latitude, nextLoc.longitude));
@@ -336,7 +337,7 @@ class _MapViewPageState extends ConsumerState<MapViewPage> {
         .read(locationControllerProvider)
         .selectedLocation;
     final mapState = ref.read(mapListingsProvider);
-    if (selectedLocation != null) {
+    if (selectedLocation != null && selectedLocation.hasCoordinates) {
       return LatLng(selectedLocation.latitude, selectedLocation.longitude);
     }
     if (mapState.filters.hasGeoLocation) {

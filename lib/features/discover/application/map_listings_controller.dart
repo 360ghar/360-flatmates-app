@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/location/location_data.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../../chats/application/cursor_list_controller.dart';
 import '../../chats/chats_repository.dart';
@@ -73,7 +74,7 @@ class MapListingsController extends Notifier<MapListingsState> {
       final selectedLocation = ref
           .read(locationControllerProvider)
           .selectedLocation;
-      if (selectedLocation != null) {
+      if (selectedLocation != null && selectedLocation.hasCoordinates) {
         state = state.copyWith(
           filters: state.filters.copyWith(
             latitude: selectedLocation.latitude,
@@ -214,6 +215,20 @@ class MapListingsController extends Notifier<MapListingsState> {
     if (index < 0) return null;
     final currentLiked = state.listings[index].liked ?? false;
     return setLiked(propertyId, !currentLiked);
+  }
+
+  /// Filters by [location]: by distance when it has coordinates, by name when
+  /// it has none (a catalog city without them arrives as 0,0).
+  void applyLocation(LocationData location, {required double radiusKm}) {
+    if (location.hasCoordinates) {
+      updateLocationFilter(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm: radiusKm,
+      );
+    } else {
+      updateTextLocationFilter(location: location.name);
+    }
   }
 
   void updateLocationFilter({

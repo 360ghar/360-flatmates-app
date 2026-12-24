@@ -183,21 +183,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
               .read(locationControllerProvider.notifier)
               .selectAndPersistLocation(location),
         );
-        final feedController = ref.read(
-          discoverFeedControllerProvider.notifier,
-        );
-        if (location.hasCoordinates) {
-          feedController.updateLocationFilter(
-            latitude: location.latitude,
-            longitude: location.longitude,
-            radiusKm: selectedRadiusKm,
-          );
-        } else {
-          // Non-finite or sentinel (0,0) coords mean the picked place lacks
-          // usable geometry (e.g. a catalog city with no lat/lng meta) — fall
-          // back to a text filter rather than writing an invalid geo filter.
-          feedController.updateTextLocationFilter(location: location.name);
-        }
+        ref
+            .read(discoverFeedControllerProvider.notifier)
+            .applyLocation(location, radiusKm: selectedRadiusKm);
       },
     );
   }

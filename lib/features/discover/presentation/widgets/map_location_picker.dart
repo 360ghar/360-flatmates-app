@@ -52,7 +52,7 @@ void showMapLocationPicker(
         final activeLocation = ref
             .read(locationControllerProvider)
             .selectedLocation;
-        if (activeLocation == null) return;
+        if (activeLocation == null || !activeLocation.hasCoordinates) return;
         ref
             .read(mapListingsProvider.notifier)
             .updateLocationFilter(
@@ -76,23 +76,12 @@ void showMapLocationPicker(
             .read(locationControllerProvider.notifier)
             .selectAndPersistLocation(location),
       );
-      final mapController = ref.read(mapListingsProvider.notifier);
-      final feedController = ref.read(discoverFeedControllerProvider.notifier);
-      if (location.hasCoordinates) {
-        mapController.updateLocationFilter(
-          latitude: location.latitude,
-          longitude: location.longitude,
-          radiusKm: selectedRadiusKm,
-        );
-        feedController.updateLocationFilter(
-          latitude: location.latitude,
-          longitude: location.longitude,
-          radiusKm: selectedRadiusKm,
-        );
-      } else {
-        mapController.updateTextLocationFilter(location: location.name);
-        feedController.updateTextLocationFilter(location: location.name);
-      }
+      ref
+          .read(mapListingsProvider.notifier)
+          .applyLocation(location, radiusKm: selectedRadiusKm);
+      ref
+          .read(discoverFeedControllerProvider.notifier)
+          .applyLocation(location, radiusKm: selectedRadiusKm);
     },
   );
 }

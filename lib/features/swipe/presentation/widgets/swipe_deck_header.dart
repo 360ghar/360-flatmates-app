@@ -48,7 +48,9 @@ class _SwipeDeckHeaderState extends ConsumerState<SwipeDeckHeader> {
           final activeLocation = ref
               .read(locationControllerProvider)
               .selectedLocation;
-          if (activeLocation == null) return;
+          if (activeLocation == null || !activeLocation.hasCoordinates) {
+            return;
+          }
 
           ref
               .read(discoverFeedControllerProvider.notifier)
@@ -64,11 +66,7 @@ class _SwipeDeckHeaderState extends ConsumerState<SwipeDeckHeader> {
         ref.read(locationControllerProvider.notifier).selectLocation(location);
         ref
             .read(discoverFeedControllerProvider.notifier)
-            .updateLocationFilter(
-              latitude: location.latitude,
-              longitude: location.longitude,
-              radiusKm: selectedRadiusKm,
-            );
+            .applyLocation(location, radiusKm: selectedRadiusKm);
       },
     );
   }
