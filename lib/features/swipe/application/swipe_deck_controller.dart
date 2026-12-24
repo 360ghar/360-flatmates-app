@@ -90,8 +90,18 @@ class SwipeDeckState {
 
 class SwipeDeckController extends Notifier<SwipeDeckState> {
   final Set<int> _swipedUserIds = {};
-  bool _loadInFlight = false;
-  int _filterVersion = 0;
+
+  /// How many pages one load may read to get past profiles that the filters
+  /// in the app hide.
+  static const int _maxPagesPerLoad = 5;
+
+  /// Bumped by every filter change and refresh. A request that observes a
+  /// different version after its `await` discards its result.
+  int _version = 0;
+
+  /// The load that is running, if any. It ends with a deck of the latest
+  /// version, so whoever needs that deck waits for it.
+  Future<void>? _running;
 
   /// Whether the user has swiped at least one profile in the current deck.
   /// Lets the UI distinguish "end of deck" from "no profiles ever loaded".
@@ -102,8 +112,8 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
     // Reload the deck whenever shared discover filters (location, radius,
     // move-in, ...) change from the swipe header or the explore page.
     ref.watch(discoverFiltersProvider);
-    _filterVersion++;
-    Future.microtask(() => _load());
+    _version++;
+    Future.microtask(_load);
     // Preserve hasSwiped across filter-driven rebuilds so the empty state
     // still shows "end of deck" rather than "no profiles" after the user
     // has already swiped this session.
@@ -113,42 +123,67 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
     );
   }
 
-  Future<void> _load() async {
-    if (_loadInFlight) return;
-    _loadInFlight = true;
-    state = SwipeDeckState(
-      isLoading: true,
-      hasSwiped: _swipedUserIds.isNotEmpty,
-    );
-    final myVersion = _filterVersion;
+  Future<void> _load() => _running ??= _loadDeck();
+
+  Future<void> _loadDeck() async {
+    int version;
+    do {
+      version = _version;
+      state = SwipeDeckState(isLoading: true, hasSwiped: hasSwiped);
+      await _appendPage(null, version);
+    } while (version != _version);
+    _running = null;
+  }
+
+  /// Appends the next page of profiles to the deck. Calls while a load runs
+  /// or after the last page are dropped.
+  Future<void> loadMore() async {
+    final cursor = state.nextCursor;
+    if (_running != null || !state.hasMore || cursor == null) return;
+    state = state.copyWith(isLoadingMore: true, clearError: true);
+    await (_running = _loadNextPage(cursor));
+  }
+
+  Future<void> _loadNextPage(String cursor) async {
+    final version = _version;
+    await _appendPage(cursor, version);
+    if (version != _version) return _loadDeck();
+    _running = null;
+  }
+
+  /// Reads pages from [cursor] until one brings a profile that is new to the
+  /// deck, the profiles end, or [_maxPagesPerLoad] is reached. Without this, a
+  /// page of hidden profiles looks like the end of the deck.
+  Future<void> _appendPage(String? cursor, int version) async {
     try {
       final filters = ref.read(discoverFiltersProvider);
-      if (kDebugMode) {
-        log('[SwipeDeck] Loading profiles, filters=$filters');
-      } else {
-        log('[SwipeDeck] Loading profiles');
-      }
-      final page = await ref
-          .read(swipeRepositoryProvider)
-          .fetchSwipeProfilesPage(filters: filters);
-      if (kDebugMode) {
-        log('[SwipeDeck] Loaded ${page.items.length} profiles');
-      } else {
-        log('[SwipeDeck] Loaded ${page.items.length} profiles');
-      }
-      final filtered = page.items
-          .where((p) => !_swipedUserIds.contains(p.id))
-          .toList();
-      if (myVersion == _filterVersion) {
+      if (kDebugMode) log('[SwipeDeck] Loading profiles, filters=$filters');
+      final profiles = <SwipeProfile>[];
+      for (var pages = 1; ; pages++) {
+        final page = await ref
+            .read(swipeRepositoryProvider)
+            .fetchSwipeProfilesPage(filters: filters, cursor: cursor);
+        if (version != _version) return;
+        final known = {
+          ..._swipedUserIds,
+          for (final p in state.profiles.followedBy(profiles)) p.id,
+        };
+        profiles.addAll(page.items.where((p) => !known.contains(p.id)));
+        cursor = page.nextCursor;
+        if (profiles.isEmpty && cursor != null && pages < _maxPagesPerLoad) {
+          continue;
+        }
         state = state.copyWith(
-          profiles: filtered,
-          nextCursor: page.nextCursor,
-          setNextCursorNull: page.nextCursor == null,
+          profiles: [...state.profiles, ...profiles],
+          nextCursor: cursor,
+          setNextCursorNull: cursor == null,
           hasMore: page.hasMore,
           isLoading: false,
-          hasSwiped: _swipedUserIds.isNotEmpty,
+          isLoadingMore: false,
+          hasSwiped: hasSwiped,
           clearError: true,
         );
+        return;
       }
     } catch (e, st) {
       if (kDebugMode) {
@@ -156,66 +191,13 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
       } else {
         log('[SwipeDeck] ERROR loading profiles');
       }
-      if (myVersion == _filterVersion) {
-        state = state.copyWith(
-          isLoading: false,
-          error: e,
-          hasSwiped: _swipedUserIds.isNotEmpty,
-        );
-      }
-    } finally {
-      _loadInFlight = false;
-    }
-    if (myVersion != _filterVersion) {
-      await _load();
-    }
-  }
-
-  /// Appends the next page of profiles to the deck. Safe against re-entry:
-  /// repeated calls while a load is in flight or after the stream has been
-  /// fully drained are dropped.
-  Future<void> loadMore() async {
-    if (_loadInFlight || state.isLoadingMore || !state.hasMore) return;
-    final cursor = state.nextCursor;
-    if (cursor == null) return;
-    _loadInFlight = true;
-    state = state.copyWith(isLoadingMore: true, clearError: true);
-    final myVersion = _filterVersion;
-    try {
-      final filters = ref.read(discoverFiltersProvider);
-      final page = await ref
-          .read(swipeRepositoryProvider)
-          .fetchSwipeProfilesPage(filters: filters, cursor: cursor);
-      final existingIds = state.profiles.map((p) => p.id).toSet();
-      final newProfiles = page.items
-          .where(
-            (p) =>
-                !_swipedUserIds.contains(p.id) && !existingIds.contains(p.id),
-          )
-          .toList();
-      if (myVersion == _filterVersion) {
-        state = state.copyWith(
-          profiles: [...state.profiles, ...newProfiles],
-          nextCursor: page.nextCursor,
-          setNextCursorNull: page.nextCursor == null,
-          hasMore: page.hasMore,
-          isLoadingMore: false,
-        );
-      }
-    } catch (e, st) {
-      log(
-        '[SwipeDeck] ERROR loading more profiles: $e',
+      if (version != _version) return;
+      state = state.copyWith(
+        isLoading: false,
+        isLoadingMore: false,
         error: e,
-        stackTrace: st,
+        hasSwiped: hasSwiped,
       );
-      if (myVersion == _filterVersion) {
-        state = state.copyWith(isLoadingMore: false, error: e);
-      }
-    } finally {
-      _loadInFlight = false;
-    }
-    if (myVersion != _filterVersion) {
-      await _load();
     }
   }
 
@@ -340,6 +322,7 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
 
   Future<void> refresh() async {
     forgetSwipes();
+    _version++;
     await _load();
   }
 }
