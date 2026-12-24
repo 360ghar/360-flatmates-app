@@ -67,6 +67,12 @@ class DiscoverFeedState {
   }
 }
 
+typedef _FeedPage = ({
+  List<PropertyListing> items,
+  String? nextCursor,
+  DiscoverFilters filters,
+});
+
 class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   static const double defaultLocationRadiusKm = 10.0;
 
@@ -76,11 +82,17 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   /// are not physically near any available listing.
   static const List<double> _broadenRadiusLadder = [50.0, 100.0];
 
-  // Monotonic version bumped each time filters change. A load that
+  /// How many pages one load may read to get past rows that the filters in
+  /// the app hide.
+  static const int _maxPagesPerLoad = 5;
+
+  // Bumped by every filter change, load and refresh. A request that
   // observes a different version after its `await` is stale and
   // discards its result.
-  int _filterVersion = 0;
-  bool _isLoadingActive = false;
+  int _version = 0;
+
+  /// The first-page load that is running, if any.
+  Future<void>? _firstPageLoad;
 
   /// Filters actually used for the last successful first-page fetch when
   /// radius was broadened (or geo dropped). Pagination must reuse these so
@@ -97,175 +109,143 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
     return DiscoverFeedState(isLoading: true, filters: initialFilters);
   }
 
-  Future<void> load({bool clearAll = true}) async {
-    if (_isLoadingActive) {
-      // A load is in flight. Mark the filter version as dirty by bumping
-      // it; the in-flight load will observe the mismatch and reload.
-      if (clearAll) {
-        _filterVersion++;
-        _activeFetchFilters = null;
-        state = state.copyWith(
-          isLoading: true,
-          isLoadingMore: false,
-          clearError: true,
-        );
-      }
-      return;
-    }
-    _isLoadingActive = true;
-    if (clearAll) {
-      // Fresh load starts from the user's selected filters; any prior
-      // broaden-session filters are invalid for the new first page.
-      _activeFetchFilters = null;
-      state = state.copyWith(isLoading: true, clearError: true);
-    } else {
-      state = state.copyWith(isLoadingMore: true, clearError: true);
-    }
-
-    final myVersion = _filterVersion;
-    try {
-      final profile = ref
-          .read(bootstrapControllerProvider)
-          .valueOrNull
-          ?.profile;
-      final repo = ref.read(discoverRepositoryProvider);
-      final cursor = clearAll ? null : state.nextCursor;
-      // Pagination must reuse the filters that produced the cursor (which may
-      // be broadened). First-page loads always use the user's filters.
-      final fetchFilters = clearAll
-          ? state.filters
-          : (_activeFetchFilters ?? state.filters);
-      var page = await repo.fetchListingsPage(
-        currentUser: profile,
-        filters: fetchFilters,
-        cursor: cursor,
-      );
-      var newListings = page.items;
-      var broadened = false;
-      DiscoverFilters? effectiveFilters;
-
-      // Only broaden on a fresh, geo-filtered load that returned nothing.
-      // Store the effective filters so load-more reuses the same radius/geo.
-      if (clearAll &&
-          cursor == null &&
-          newListings.isEmpty &&
-          state.filters.hasGeoLocation &&
-          myVersion == _filterVersion) {
-        final broadenedResult = await _broadenAndFetch(
-          profile: profile,
-          repo: repo,
-          baseFilters: state.filters,
-          myVersion: myVersion,
-        );
-        if (broadenedResult != null) {
-          page = (
-            items: broadenedResult.items,
-            rawCount: broadenedResult.rawCount,
-            nextCursor: broadenedResult.nextCursor,
-          );
-          newListings = page.items;
-          broadened = true;
-          effectiveFilters = broadenedResult.filters;
-        }
-      }
-
-      if (myVersion != _filterVersion) {
-        // Stale result — filters changed during the request.
-        // Skip applying it; the trailing reload below will re-fetch.
-      } else {
-        if (clearAll) {
-          _activeFetchFilters = effectiveFilters;
-        }
-        state = state.copyWith(
-          listings: clearAll
-              ? newListings
-              : [...state.listings, ...newListings],
-          nextCursor: page.nextCursor,
-          isLoading: false,
-          isLoadingMore: false,
-          hasMore: page.nextCursor != null,
-          isBroadened: clearAll ? broadened : null,
-        );
-      }
-    } catch (e) {
-      debugPrint('DiscoverFeedController.load failed: $e');
-      if (myVersion == _filterVersion) {
-        state = state.copyWith(
-          isLoading: false,
-          isLoadingMore: false,
-          error: e,
-        );
-      }
-      // If the version changed, the trailing reload will replace this error.
-    } finally {
-      _isLoadingActive = false;
-    }
-
-    if (myVersion != _filterVersion) {
-      await load();
-    }
+  /// Loads the first page for the current filters.
+  Future<void> load() {
+    state = state.copyWith(
+      isLoading: true,
+      isLoadingMore: false,
+      clearError: true,
+    );
+    return _restart();
   }
 
-  /// Retries the first-page fetch with progressively broader radii (then no
-  /// geo filter) until a non-empty page is found. Returns `null` if every
-  /// attempt also returned zero listings (so the caller keeps the original
-  /// empty result). Aborts early if the filter version changes mid-flight.
-  ///
-  /// On success, [filters] is the effective filter set used for that page
-  /// (must be reused for subsequent cursor pagination).
-  Future<
-    ({
-      List<PropertyListing> items,
-      int rawCount,
-      String? nextCursor,
-      DiscoverFilters filters,
-    })?
-  >
-  _broadenAndFetch({
-    required FlatmatesProfileModel? profile,
-    required DiscoverRepository repo,
-    required DiscoverFilters baseFilters,
-    required int myVersion,
-  }) async {
-    for (final radius in _broadenRadiusLadder) {
-      if (myVersion != _filterVersion) return null;
-      final filters = baseFilters.copyWith(radiusKm: radius);
-      final page = await repo.fetchListingsPage(
-        currentUser: profile,
-        filters: filters,
-      );
-      if (page.items.isNotEmpty) {
-        return (
-          items: page.items,
-          rawCount: page.rawCount,
+  /// Loads the first page again while the rows stay on screen.
+  Future<void> refresh() {
+    state = state.copyWith(
+      isRefreshing: true,
+      isLoadingMore: false,
+      clearError: true,
+    );
+    return _restart();
+  }
+
+  /// Makes every running request stale. A first-page load that is running
+  /// starts over by itself, so callers wait for that one.
+  Future<void> _restart() {
+    _version++;
+    return _firstPageLoad ??= _loadFirstPage();
+  }
+
+  Future<void> _loadFirstPage() async {
+    var version = _version;
+    do {
+      version = _version;
+      try {
+        final page = await _fetchFirstPage(version);
+        if (version != _version) continue;
+        _activeFetchFilters = page.filters;
+        state = state.copyWith(
+          listings: page.items,
           nextCursor: page.nextCursor,
-          filters: filters,
+          setNextCursorNull: page.nextCursor == null,
+          isLoading: false,
+          isRefreshing: false,
+          hasMore: page.nextCursor != null,
+          isBroadened: !identical(page.filters, state.filters),
         );
+      } catch (e) {
+        debugPrint('DiscoverFeedController._loadFirstPage failed: $e');
+        if (version != _version) continue;
+        state = state.copyWith(isLoading: false, isRefreshing: false, error: e);
+      }
+    } while (version != _version);
+    _firstPageLoad = null;
+  }
+
+  /// Reads the first page. When a search around a place finds nothing, tries
+  /// broader radii and then no place at all. [filters] of the result are the
+  /// ones that found the rows; the next pages must use them too.
+  Future<_FeedPage> _fetchFirstPage(int version) async {
+    final selected = state.filters;
+    final result = await _fetchVisible(selected, null, version);
+    if (!selected.hasGeoLocation) return result;
+
+    final broader = [
+      for (final radius in _broadenRadiusLadder)
+        selected.copyWith(radiusKm: radius),
+      selected.copyWith(
+        clearLatitude: true,
+        clearLongitude: true,
+        clearRadiusKm: true,
+      ),
+    ];
+    var page = result;
+    for (final filters in broader) {
+      if (page.items.isNotEmpty || version != _version) return page;
+      page = await _fetchVisible(filters, null, version);
+    }
+    return page.items.isEmpty ? result : page;
+  }
+
+  /// Reads pages from [cursor] until one row passes the filters that the app
+  /// applies itself, the feed ends, or [_maxPagesPerLoad] is reached. Without
+  /// this, a page of hidden rows looks like the end of the feed.
+  Future<_FeedPage> _fetchVisible(
+    DiscoverFilters filters,
+    String? cursor,
+    int version,
+  ) async {
+    final profile = ref.read(bootstrapControllerProvider).valueOrNull?.profile;
+    final items = <PropertyListing>[];
+    for (var pages = 1; ; pages++) {
+      final page = await ref
+          .read(discoverRepositoryProvider)
+          .fetchListingsPage(
+            currentUser: profile,
+            filters: filters,
+            cursor: cursor,
+          );
+      items.addAll(page.items);
+      cursor = page.nextCursor;
+      final visible = applyDiscoverListingFilters(
+        items: page.items,
+        filters: filters,
+        currentUserId: profile?.id,
+        profile: profile,
+      );
+      if (visible.isNotEmpty ||
+          cursor == null ||
+          pages == _maxPagesPerLoad ||
+          version != _version) {
+        return (items: items, nextCursor: cursor, filters: filters);
       }
     }
-    // Final fallback: drop the geo filter entirely.
-    if (myVersion != _filterVersion) return null;
-    final noGeoFilters = baseFilters.copyWith(
-      clearLatitude: true,
-      clearLongitude: true,
-      clearRadiusKm: true,
-    );
-    final page = await repo.fetchListingsPage(
-      currentUser: profile,
-      filters: noGeoFilters,
-    );
-    if (page.items.isEmpty) return null;
-    return (
-      items: page.items,
-      rawCount: page.rawCount,
-      nextCursor: page.nextCursor,
-      filters: noGeoFilters,
-    );
   }
 
   Future<void> loadMore() async {
-    if (state.isLoadingMore || !state.hasMore) return;
-    await load(clearAll: false);
+    final cursor = state.nextCursor;
+    if (state.isLoadingMore || cursor == null || _firstPageLoad != null) return;
+    state = state.copyWith(isLoadingMore: true, clearError: true);
+    final version = _version;
+    try {
+      final page = await _fetchVisible(
+        _activeFetchFilters ?? state.filters,
+        cursor,
+        version,
+      );
+      if (version != _version) return;
+      state = state.copyWith(
+        listings: [...state.listings, ...page.items],
+        nextCursor: page.nextCursor,
+        setNextCursorNull: page.nextCursor == null,
+        isLoadingMore: false,
+        hasMore: page.nextCursor != null,
+      );
+    } catch (e) {
+      debugPrint('DiscoverFeedController.loadMore failed: $e');
+      if (version != _version) return;
+      state = state.copyWith(isLoadingMore: false, error: e);
+    }
   }
 
   /// Shows [liked] on the row of listing [id] without a network call (null:
@@ -277,66 +257,6 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
           l.id == id ? l.copyWith(liked: liked, clearLiked: liked == null) : l,
       ],
     );
-  }
-
-  Future<void> refresh() async {
-    // Bump the version so any in-flight load() observes the mismatch and
-    // discards its (now stale) result instead of racing this refresh and
-    // appending duplicate / out-of-order pages.
-    _filterVersion++;
-    _activeFetchFilters = null;
-    state = state.copyWith(isRefreshing: true, clearError: true);
-    try {
-      final profile = ref
-          .read(bootstrapControllerProvider)
-          .valueOrNull
-          ?.profile;
-      final repo = ref.read(discoverRepositoryProvider);
-      final myVersion = _filterVersion;
-      var page = await repo.fetchListingsPage(
-        currentUser: profile,
-        filters: state.filters,
-      );
-      var broadened = false;
-      DiscoverFilters? effectiveFilters;
-      if (page.items.isEmpty &&
-          state.filters.hasGeoLocation &&
-          myVersion == _filterVersion) {
-        final broadenedResult = await _broadenAndFetch(
-          profile: profile,
-          repo: repo,
-          baseFilters: state.filters,
-          myVersion: myVersion,
-        );
-        if (broadenedResult != null) {
-          page = (
-            items: broadenedResult.items,
-            rawCount: broadenedResult.rawCount,
-            nextCursor: broadenedResult.nextCursor,
-          );
-          broadened = true;
-          effectiveFilters = broadenedResult.filters;
-        }
-      }
-      // A filter change during the refresh wins: discard this result and let
-      // the filter-driven load() repopulate the feed. Clear the refreshing
-      // flag so the UI doesn't stay stuck in the loading state.
-      if (myVersion != _filterVersion) {
-        state = state.copyWith(isRefreshing: false);
-        return;
-      }
-      _activeFetchFilters = effectiveFilters;
-      state = state.copyWith(
-        listings: page.items,
-        nextCursor: page.nextCursor,
-        isRefreshing: false,
-        hasMore: page.nextCursor != null,
-        isBroadened: broadened,
-      );
-    } catch (e) {
-      debugPrint('DiscoverFeedController.refresh failed: $e');
-      state = state.copyWith(isRefreshing: false, error: e);
-    }
   }
 
   void updateFilters(DiscoverFilters filters) {
@@ -488,11 +408,7 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   }
 
   void _setFilters(DiscoverFilters filters, {bool restartListings = false}) {
-    _filterVersion++;
-    // User-selected filters changed — discard any broaden-session filters so
-    // the next first-page load starts from the new selection, not a stale
-    // broadened radius / no-geo fallback.
-    _activeFetchFilters = null;
+    _version++;
     state = state.copyWith(
       listings: restartListings ? const [] : null,
       setNextCursorNull: restartListings,
