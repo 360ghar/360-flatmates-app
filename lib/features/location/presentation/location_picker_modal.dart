@@ -74,16 +74,7 @@ class _LocationPickerModalState extends ConsumerState<LocationPickerModal> {
 
       if (detection.result == LocationDetectResult.success &&
           detection.city != null) {
-        final meta = detection.city!.meta;
-        final lat = (meta['latitude'] as num?)?.toDouble() ?? 0.0;
-        final lng = (meta['longitude'] as num?)?.toDouble() ?? 0.0;
-        widget.onLocationSelected(
-          LocationData(
-            name: detection.city!.label,
-            latitude: lat,
-            longitude: lng,
-          ),
-        );
+        widget.onLocationSelected(_locationOf(detection.city!));
         Navigator.of(context).pop();
         return;
       }
@@ -145,34 +136,20 @@ class _LocationPickerModalState extends ConsumerState<LocationPickerModal> {
           .resolveSuggestion(suggestion);
 
       if (details != null && mounted) {
-        final catalogCities = _getCatalogCities();
-        CatalogOption? match;
-        double minDist = double.infinity;
-        for (final city in catalogCities) {
-          final lat = (city.meta['latitude'] as num?)?.toDouble();
-          final lng = (city.meta['longitude'] as num?)?.toDouble();
-          if (lat == null || lng == null) continue;
-          final d = haversineKm(details.latitude, details.longitude, lat, lng);
-          if (d < minDist) {
-            minDist = d;
-            match = city;
-          }
-        }
-        if (match != null && minDist <= kMaxMatchDistanceKm) {
-          final mLat = (match.meta['latitude'] as num?)?.toDouble() ?? 0.0;
-          final mLng = (match.meta['longitude'] as num?)?.toDouble() ?? 0.0;
-          widget.onLocationSelected(
-            LocationData(name: match.label, latitude: mLat, longitude: mLng),
-          );
-        } else {
-          widget.onLocationSelected(
-            LocationData(
-              name: details.name,
-              latitude: details.latitude,
-              longitude: details.longitude,
-            ),
-          );
-        }
+        final match = nearestActiveCity(
+          details.latitude,
+          details.longitude,
+          _getCatalogCities(),
+        );
+        widget.onLocationSelected(
+          match != null
+              ? _locationOf(match)
+              : LocationData(
+                  name: details.name,
+                  latitude: details.latitude,
+                  longitude: details.longitude,
+                ),
+        );
         Navigator.of(context).pop();
       } else if (mounted) {
         FlatmatesToast.error(context, locale.locationDetailsFailed);
@@ -187,13 +164,17 @@ class _LocationPickerModalState extends ConsumerState<LocationPickerModal> {
     }
   }
 
+  /// A city without coordinates becomes 0,0, which the lists read as "filter
+  /// by name".
+  LocationData _locationOf(CatalogOption city) => LocationData(
+    name: city.label,
+    latitude: (city.meta['latitude'] as num?)?.toDouble() ?? 0.0,
+    longitude: (city.meta['longitude'] as num?)?.toDouble() ?? 0.0,
+  );
+
   void _onCityTap(CatalogOption city) {
     if (city.comingSoon) return;
-    final lat = (city.meta['latitude'] as num?)?.toDouble() ?? 0.0;
-    final lng = (city.meta['longitude'] as num?)?.toDouble() ?? 0.0;
-    widget.onLocationSelected(
-      LocationData(name: city.label, latitude: lat, longitude: lng),
-    );
+    widget.onLocationSelected(_locationOf(city));
     Navigator.of(context).pop();
   }
 

@@ -90,27 +90,16 @@ class _LocationSelectionPageState extends ConsumerState<LocationSelectionPage> {
       final bootstrap = ref.read(bootstrapControllerProvider).valueOrNull;
       final catalogCities =
           bootstrap?.catalogOptions('flatmates_popular_cities') ?? const [];
-      final cities = resolveCities(
+      final match = nearestActiveCity(
+        details.latitude,
+        details.longitude,
         catalogCities,
-      ).where((c) => !c.comingSoon).toList();
+      );
 
-      CatalogOption? match;
-      double minDist = double.infinity;
-      for (final city in cities) {
-        final lat = (city.meta['latitude'] as num?)?.toDouble();
-        final lng = (city.meta['longitude'] as num?)?.toDouble();
-        if (lat == null || lng == null) continue;
-        final d = haversineKm(details.latitude, details.longitude, lat, lng);
-        if (d < minDist) {
-          minDist = d;
-          match = city;
-        }
-      }
-
-      if (match != null && minDist <= kMaxMatchDistanceKm) {
+      if (match != null) {
         setState(() {
           _selectedCity = match;
-          _searchController.text = match!.label;
+          _searchController.text = match.label;
         });
         ref.read(locationSearchProvider.notifier).clear();
       } else {

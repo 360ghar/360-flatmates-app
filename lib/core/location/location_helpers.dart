@@ -72,29 +72,13 @@ detectCurrentLocation({required List<CatalogOption> catalogCities}) async {
     );
   }
 
-  final cities = resolveCities(catalogCities);
-  // Only consider active (non-coming-soon) cities for location matching.
-  final activeCities = cities.where((c) => !c.comingSoon).toList();
-  debugPrint(
-    'LocationHelpers: using ${activeCities.length} active catalog cities (skipping ${cities.length - activeCities.length} coming-soon)',
+  var closest = nearestActiveCity(
+    position.latitude,
+    position.longitude,
+    catalogCities,
   );
-
-  CatalogOption? closest;
-  double minDist = double.infinity;
-  for (final city in activeCities) {
-    final lat = (city.meta['latitude'] as num?)?.toDouble();
-    final lng = (city.meta['longitude'] as num?)?.toDouble();
-    if (lat == null || lng == null) continue;
-    final d = haversineKm(position.latitude, position.longitude, lat, lng);
-    if (d < minDist) {
-      minDist = d;
-      closest = city;
-    }
-  }
-  debugPrint(
-    'LocationHelpers: haversine closest=${closest?.label}, dist=${minDist.toStringAsFixed(1)}km',
-  );
-  if (closest != null && minDist <= kMaxMatchDistanceKm) {
+  debugPrint('LocationHelpers: nearest city=${closest?.label}');
+  if (closest != null) {
     return (
       result: LocationDetectResult.success,
       city: closest,
@@ -102,7 +86,6 @@ detectCurrentLocation({required List<CatalogOption> catalogCities}) async {
     );
   }
 
-  closest = null;
   try {
     debugPrint('LocationHelpers: trying geocoding fallback...');
     final placemarks = await placemarkFromCoordinates(
@@ -116,7 +99,7 @@ detectCurrentLocation({required List<CatalogOption> catalogCities}) async {
       debugPrint(
         'LocationHelpers: geocoding locality=$locality, adminArea=$adminArea',
       );
-      for (final city in activeCities) {
+      for (final city in catalogCities.where((c) => !c.comingSoon)) {
         final label = city.label.toLowerCase();
         if (_matchesLocation(
           label,
@@ -144,6 +127,28 @@ detectCurrentLocation({required List<CatalogOption> catalogCities}) async {
 
   debugPrint('LocationHelpers: no match found');
   return (result: LocationDetectResult.noMatch, city: null, errorDetail: null);
+}
+
+/// The city closest to a point, at most [kMaxMatchDistanceKm] away. Coming-soon
+/// cities never match, because nobody can choose them yet.
+CatalogOption? nearestActiveCity(
+  double latitude,
+  double longitude,
+  List<CatalogOption> cities,
+) {
+  CatalogOption? closest;
+  var minDist = kMaxMatchDistanceKm;
+  for (final city in cities) {
+    final lat = (city.meta['latitude'] as num?)?.toDouble();
+    final lng = (city.meta['longitude'] as num?)?.toDouble();
+    if (city.comingSoon || lat == null || lng == null) continue;
+    final distance = haversineKm(latitude, longitude, lat, lng);
+    if (distance <= minDist) {
+      minDist = distance;
+      closest = city;
+    }
+  }
+  return closest;
 }
 
 List<CatalogOption> resolveCities(List<CatalogOption> catalogCities) {

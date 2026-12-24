@@ -146,28 +146,26 @@ class _ChangeLocationPageState extends ConsumerState<ChangeLocationPage> {
     required LocationData? location,
   }) {
     final locationController = ref.read(locationControllerProvider.notifier);
-    final feedController = ref.read(discoverFeedControllerProvider.notifier);
-    final mapController = ref.read(mapListingsProvider.notifier);
-
-    if (location != null &&
-        location.latitude.isFinite &&
-        location.longitude.isFinite) {
-      locationController.selectLocation(location);
-      feedController.updateLocationFilter(
-        latitude: location.latitude,
-        longitude: location.longitude,
-        radiusKm: DiscoverFeedController.defaultLocationRadiusKm,
-      );
-      mapController.updateLocationFilter(
-        latitude: location.latitude,
-        longitude: location.longitude,
-        radiusKm: MapListingsController.defaultLocationRadiusKm,
-      );
+    // Without coordinates both lists filter by the city name.
+    final target =
+        location ?? LocationData(name: city, latitude: 0, longitude: 0);
+    if (target.hasCoordinates) {
+      locationController.selectLocation(target);
     } else {
       locationController.clearSelectedLocation();
-      feedController.updateTextLocationFilter(location: city);
-      mapController.updateTextLocationFilter(location: city);
     }
+    ref
+        .read(discoverFeedControllerProvider.notifier)
+        .applyLocation(
+          target,
+          radiusKm: DiscoverFeedController.defaultLocationRadiusKm,
+        );
+    ref
+        .read(mapListingsProvider.notifier)
+        .applyLocation(
+          target,
+          radiusKm: MapListingsController.defaultLocationRadiusKm,
+        );
   }
 
   Future<void> _selectPlace(PlaceSuggestion suggestion) async {
@@ -189,24 +187,13 @@ class _ChangeLocationPageState extends ConsumerState<ChangeLocationPage> {
       final bootstrap = ref.read(bootstrapControllerProvider).valueOrNull;
       final catalogCities =
           bootstrap?.catalogOptions('flatmates_popular_cities') ?? const [];
-      final cities = resolveCities(
+      final match = nearestActiveCity(
+        details.latitude,
+        details.longitude,
         catalogCities,
-      ).where((c) => !c.comingSoon).toList();
+      );
 
-      CatalogOption? match;
-      double minDist = double.infinity;
-      for (final city in cities) {
-        final lat = (city.meta['latitude'] as num?)?.toDouble();
-        final lng = (city.meta['longitude'] as num?)?.toDouble();
-        if (lat == null || lng == null) continue;
-        final d = haversineKm(details.latitude, details.longitude, lat, lng);
-        if (d < minDist) {
-          minDist = d;
-          match = city;
-        }
-      }
-
-      if (match != null && minDist <= kMaxMatchDistanceKm) {
+      if (match != null) {
         setState(() => _selectedCity = match);
         _searchController.text = match.label;
         ref.read(locationSearchProvider.notifier).clear();
