@@ -285,7 +285,7 @@ class DiscoverRepository {
       if (filters.hasLift != null) {
         queryParameters['has_lift'] = filters.hasLift;
       }
-      final moveIn = moveInFilterQueryValue(filters.moveInTimeline);
+      final moveIn = normalizeMoveInFilter(filters.moveInTimeline);
       if (moveIn != null) {
         queryParameters['move_in'] = moveIn;
       }

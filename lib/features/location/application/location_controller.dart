@@ -4,9 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../core/location/google_places_service.dart';
 import '../../../core/location/location_data.dart';
-import '../../../core/location/place_suggestion.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../../profile/profile_repository.dart';
@@ -202,10 +200,6 @@ class LocationController extends Notifier<LocationState> {
     }
   }
 
-  Future<String?> getAddressFromCoordinates(double lat, double lng) async {
-    return _reverseGeocode(lat, lng);
-  }
-
   Future<LocationData?> resolveLocationName(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return null;
@@ -247,22 +241,6 @@ class LocationController extends Notifier<LocationState> {
       debugPrint('LocationController: reverse geocode error: $e');
       return null;
     }
-  }
-
-  Future<List<PlaceSuggestion>> getPlaceSuggestions(
-    String query, {
-    ({double latitude, double longitude})? currentLocation,
-  }) async {
-    final service = ref.read(googlePlacesServiceProvider);
-    return service.getPlaceSuggestions(query, currentLocation: currentLocation);
-  }
-
-  Future<({double latitude, double longitude, String name})?> getPlaceDetails(
-    String placeId, {
-    String? preferredName,
-  }) async {
-    final service = ref.read(googlePlacesServiceProvider);
-    return service.getPlaceDetails(placeId, preferredName: preferredName);
   }
 
   void selectLocation(LocationData location) {

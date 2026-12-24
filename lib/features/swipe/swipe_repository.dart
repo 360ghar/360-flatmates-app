@@ -234,7 +234,7 @@ class SwipeRepository {
           genderPreference != ListingGenderPreference.any) {
         queryParams['gender_preference'] = genderPreference.wire;
       }
-      final moveIn = moveInFilterQueryValue(filters?.moveInTimeline);
+      final moveIn = normalizeMoveInFilter(filters?.moveInTimeline);
       if (moveIn != null) {
         queryParams['move_in'] = moveIn;
       }

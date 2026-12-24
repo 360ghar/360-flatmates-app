@@ -22,8 +22,6 @@ String? normalizeMoveInFilter(String? value) {
   };
 }
 
-String? moveInFilterQueryValue(String? value) => normalizeMoveInFilter(value);
-
 bool listingMatchesMoveInFilter(
   DateTime? availableFrom,
   String? filter, {

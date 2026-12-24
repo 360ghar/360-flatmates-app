@@ -236,7 +236,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (auth.authStage == AuthStage.appOnboarding &&
           !hasCompletedOnboardingLocally &&
           !isOnboarding &&
-          _isOnboardingBlockedRoute(
+          isOnboardingBlockedRoute(
             location,
             isRoomPoster: isRoomPosterMode(profile.mode),
           )) {
@@ -742,7 +742,7 @@ String? authenticatedIdentifierVerificationRedirect({
   }
   if (!profile.onboardingCompleted && !hasCompletedOnboardingLocally) {
     if (isOnboarding) return null;
-    if (_isOnboardingBlockedRoute(
+    if (isOnboardingBlockedRoute(
       location,
       isRoomPoster: isRoomPosterMode(profile.mode),
     )) {
@@ -763,10 +763,7 @@ String? authenticatedIdentifierVerificationRedirect({
 /// [isRoomPoster] decides what shell tab 2 is: the Post hub (blocked) for a
 /// room poster, Explore/Map (allowed) for everyone else.
 @visibleForTesting
-bool isOnboardingBlockedRoute(String location, {bool isRoomPoster = false}) =>
-    _isOnboardingBlockedRoute(location, isRoomPoster: isRoomPoster);
-
-bool _isOnboardingBlockedRoute(String location, {required bool isRoomPoster}) {
+bool isOnboardingBlockedRoute(String location, {bool isRoomPoster = false}) {
   // Swipe deck — requires a complete profile for matching.
   if (location == '/swipe') return true;
   // Listing creation — requires a complete profile to post.
@@ -805,16 +802,11 @@ final tab2ModeProvider = Provider<String?>((ref) {
 /// added keys to force a clean State rebuild on mode flip, but the
 /// `ValueKey` swap is exactly what made the SemanticsNode detach/attach
 /// race the parent-data flush.
-class ModeTab2Switcher extends ConsumerStatefulWidget {
+class ModeTab2Switcher extends ConsumerWidget {
   const ModeTab2Switcher({super.key});
 
   @override
-  ConsumerState<ModeTab2Switcher> createState() => _ModeTab2SwitcherState();
-}
-
-class _ModeTab2SwitcherState extends ConsumerState<ModeTab2Switcher> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(tab2ModeProvider);
     if (isRoomPosterMode(mode)) {
       return const PostHubPage();
