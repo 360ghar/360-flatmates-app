@@ -59,22 +59,12 @@ class OwnerProfileSheet extends ConsumerWidget {
     Future<void> handleReport() async {
       final controller = ref.read(chatActionsControllerProvider);
       final bootstrap = ref.read(bootstrapControllerProvider).valueOrNull;
-      final catalogOptions = bootstrap?.catalogOptions(
-        'flatmates_report_reasons',
-      );
-      final reasons = (catalogOptions != null && catalogOptions.isNotEmpty)
-          ? catalogOptions
-                .map(
-                  (opt) =>
-                      ChatReportReason(value: opt.id, catalogLabel: opt.label),
-                )
-                .toList()
-          : ChatReportReason.defaults();
-      if (!context.mounted) return;
       await ChatDialogs.showReportDialog(
         context: context,
         peerId: ownerId,
-        reasons: reasons,
+        reasons: ChatReportReason.fromCatalog(
+          bootstrap?.catalogOptions('flatmates_report_reasons'),
+        ),
         controller: controller,
       );
     }
@@ -416,7 +406,7 @@ class _OwnerProfileBody extends StatelessWidget {
           ],
 
           // Preferences (gender preference, pets).
-          if (peerData != null) ..._preferencesSection(locale, peerData!),
+          if (peerData != null) ...peerPreferencesSection(locale, peerData!),
 
           // Compatibility breakdown.
           if (compatResultLocal != null) ...[
@@ -475,43 +465,6 @@ class _OwnerProfileBody extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  List<Widget> _preferencesSection(
-    AppLocalizations locale,
-    Map<String, dynamic> profile,
-  ) {
-    final rows = <PreferenceRow>[];
-
-    final genderPref = profile['gender_preference'] as String?;
-    if (genderPref != null && genderPref.trim().isNotEmpty) {
-      final pref = genderPref.trim().toLowerCase();
-      rows.add((
-        icon: Icons.person_outline_rounded,
-        label: locale.genderPreferenceLabel,
-        value: pref == 'any'
-            ? locale.genderAny
-            : localizedFlatmatesGenderLabel(locale, pref),
-      ));
-    }
-
-    final hasPets = profile['has_pets'];
-    if (hasPets is bool) {
-      rows.add((
-        icon: Icons.pets_outlined,
-        label: locale.petsLabel,
-        value: hasPets ? locale.quizHavePets : locale.quizNoPets,
-      ));
-    }
-
-    if (rows.isEmpty) return [];
-
-    return [
-      const SizedBox(height: AppSpacing.lg),
-      SectionHeader(label: locale.preferencesLabel),
-      const SizedBox(height: AppSpacing.sm),
-      PreferencesCard(rows: rows),
-    ];
   }
 
   /// Split smoking value with legacy `smoking_drinking` fallback. The legacy

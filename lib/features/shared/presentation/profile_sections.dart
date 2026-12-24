@@ -7,11 +7,48 @@ import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import 'flatmates_labels.dart';
 import 'lifestyle_labels.dart';
 
 typedef PreferenceRow = ({IconData icon, String label, String value});
 
 // ── Preferences section (icon + label + value rows) ────────────────────
+
+/// The preferences block of another user's [profile]: gender and pets. Empty
+/// when the profile states neither.
+List<Widget> peerPreferencesSection(
+  AppLocalizations locale,
+  Map<String, dynamic> profile,
+) {
+  final gender = (profile['gender_preference'] as String?)
+      ?.trim()
+      .toLowerCase();
+  final hasPets = profile['has_pets'];
+  final rows = <PreferenceRow>[
+    if (gender != null && gender.isNotEmpty)
+      (
+        icon: Icons.person_outline_rounded,
+        label: locale.genderPreferenceLabel,
+        value: gender == 'any'
+            ? locale.genderAny
+            : localizedFlatmatesGenderLabel(locale, gender),
+      ),
+    // Only a boolean is an answer: an unknown value is never "No pets".
+    if (hasPets is bool)
+      (
+        icon: Icons.pets_outlined,
+        label: locale.petsLabel,
+        value: hasPets ? locale.quizHavePets : locale.quizNoPets,
+      ),
+  ];
+  if (rows.isEmpty) return const [];
+  return [
+    const SizedBox(height: AppSpacing.lg),
+    SectionHeader(label: locale.preferencesLabel),
+    const SizedBox(height: AppSpacing.sm),
+    PreferencesCard(rows: rows),
+  ];
+}
 
 class PreferencesCard extends StatelessWidget {
   const PreferencesCard({super.key, required this.rows});

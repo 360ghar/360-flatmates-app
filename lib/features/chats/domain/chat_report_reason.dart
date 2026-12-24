@@ -1,5 +1,6 @@
 import '../../../core/domain/wire_enums.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../bootstrap/catalog_helpers.dart';
 
 class ChatReportReason {
   const ChatReportReason({required this.value, this.catalogLabel});
@@ -20,6 +21,16 @@ class ChatReportReason {
       UserReportReason.other || null => locale.reportOther,
     };
   }
+
+  /// The reasons to offer: the `flatmates_report_reasons` catalog of the
+  /// bootstrap, or [defaults] while it is missing.
+  static List<ChatReportReason> fromCatalog(List<CatalogOption>? options) =>
+      options == null || options.isEmpty
+      ? defaults()
+      : [
+          for (final option in options)
+            ChatReportReason(value: option.id, catalogLabel: option.label),
+        ];
 
   /// The reasons the backend accepts, used when the bootstrap has no
   /// `flatmates_report_reasons` catalog. The ids are the `UserReportReason`

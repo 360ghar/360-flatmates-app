@@ -34,21 +34,6 @@ class ChatPeerProfilePage extends ConsumerWidget {
   final int userId;
   final ConversationSummaryModel? conversation;
 
-  List<ChatReportReason> _reportReasons(WidgetRef ref) {
-    final bootstrap = ref.read(bootstrapControllerProvider).valueOrNull;
-    final catalogOptions = bootstrap?.catalogOptions(
-      'flatmates_report_reasons',
-    );
-    if (catalogOptions != null && catalogOptions.isNotEmpty) {
-      return catalogOptions
-          .map(
-            (opt) => ChatReportReason(value: opt.id, catalogLabel: opt.label),
-          )
-          .toList();
-    }
-    return ChatReportReason.defaults();
-  }
-
   Future<void> _handleReport(
     BuildContext context,
     WidgetRef ref,
@@ -58,7 +43,12 @@ class ChatPeerProfilePage extends ConsumerWidget {
     await ChatDialogs.showReportDialog(
       context: context,
       peerId: peerId,
-      reasons: _reportReasons(ref),
+      reasons: ChatReportReason.fromCatalog(
+        ref
+            .read(bootstrapControllerProvider)
+            .valueOrNull
+            ?.catalogOptions('flatmates_report_reasons'),
+      ),
       controller: controller,
     );
   }
@@ -248,7 +238,9 @@ class ChatPeerProfilePage extends ConsumerWidget {
 
               ..._lifestyleSection(locale, profile),
 
-              if (profile != null) ...[..._preferencesSection(locale, profile)],
+              if (profile != null) ...[
+                ...peerPreferencesSection(locale, profile),
+              ],
 
               if (compatResult != null) ...[
                 const SizedBox(height: AppSpacing.lg),
@@ -306,47 +298,6 @@ class ChatPeerProfilePage extends ConsumerWidget {
       SectionHeader(label: locale.lifestyleSectionTitle),
       const SizedBox(height: AppSpacing.sm),
       LifestyleGrid(cells: cells),
-    ];
-  }
-
-  List<Widget> _preferencesSection(
-    AppLocalizations locale,
-    Map<String, dynamic> profile,
-  ) {
-    final rows = <(IconData, String, String)>[];
-
-    final genderPref = profile['gender_preference'] as String?;
-    if (genderPref != null && genderPref.trim().isNotEmpty) {
-      final pref = genderPref.trim().toLowerCase();
-      rows.add((
-        Icons.person_outline_rounded,
-        locale.genderPreferenceLabel,
-        pref == 'any'
-            ? locale.genderAny
-            : localizedFlatmatesGenderLabel(locale, pref),
-      ));
-    }
-
-    // Only show pets row when the value is explicitly a boolean so we never
-    // present "No pets" for an unknown/null state.
-    final hasPets = profile['has_pets'];
-    if (hasPets is bool) {
-      rows.add((
-        Icons.pets_outlined,
-        locale.petsLabel,
-        hasPets ? locale.quizHavePets : locale.quizNoPets,
-      ));
-    }
-
-    if (rows.isEmpty) return [];
-
-    return [
-      const SizedBox(height: AppSpacing.lg),
-      SectionHeader(label: locale.preferencesLabel),
-      const SizedBox(height: AppSpacing.sm),
-      PreferencesCard(
-        rows: rows.map((r) => (icon: r.$1, label: r.$2, value: r.$3)).toList(),
-      ),
     ];
   }
 

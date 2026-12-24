@@ -112,21 +112,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     ];
   }
 
-  List<ChatReportReason> get _reportReasons {
-    final bootstrap = ref.watch(bootstrapControllerProvider).valueOrNull;
-    final catalogOptions = bootstrap?.catalogOptions(
-      'flatmates_report_reasons',
-    );
-    if (catalogOptions != null && catalogOptions.isNotEmpty) {
-      return catalogOptions
-          .map(
-            (opt) => ChatReportReason(value: opt.id, catalogLabel: opt.label),
-          )
-          .toList();
-    }
-    return ChatReportReason.defaults();
-  }
-
   /// A new match is asked the Q&A until the user answers or dismisses it.
   bool _asksQnA(ConversationSummaryModel? conversation) =>
       conversation != null &&
@@ -227,7 +212,12 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     await ChatDialogs.showReportDialog(
       context: context,
       peerId: peerId,
-      reasons: _reportReasons,
+      reasons: ChatReportReason.fromCatalog(
+        ref
+            .read(bootstrapControllerProvider)
+            .valueOrNull
+            ?.catalogOptions('flatmates_report_reasons'),
+      ),
       controller: ref.read(chatActionsControllerProvider),
     );
   }
