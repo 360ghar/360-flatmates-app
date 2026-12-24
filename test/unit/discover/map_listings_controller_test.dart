@@ -128,6 +128,91 @@ void main() {
       3,
     ]);
   });
+
+  test('the map applies the shared filter selection unchanged', () async {
+    final container = ProviderContainer(
+      overrides: [
+        bootstrapControllerProvider.overrideWith(
+          () => FakeBootstrapController(),
+        ),
+        discoverRepositoryProvider.overrideWith(
+          (ref) => _PagedRepository(ref, []),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    const shared = DiscoverFilters(
+      furnishing: ['furnished'],
+      kitchenType: ['modular'],
+      ventilationType: ['good'],
+      amenities: ['gym'],
+      windowsMin: 2,
+      hasLift: true,
+      drinking: 'never',
+      ageMin: 21,
+      ageMax: 35,
+      latitude: 12.9,
+      longitude: 77.6,
+    );
+    container.read(discoverFiltersProvider.notifier).set(shared);
+
+    expect(container.read(mapListingsProvider).filters, same(shared));
+  });
+
+  test('a filter change during a load discards the older response', () async {
+    late _GatedFilterRepository repository;
+    final container = ProviderContainer(
+      overrides: [
+        bootstrapControllerProvider.overrideWith(
+          () => FakeBootstrapController(),
+        ),
+        discoverRepositoryProvider.overrideWith(
+          (ref) => repository = _GatedFilterRepository(ref),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(mapListingsProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(repository.requests, hasLength(1));
+
+    container
+        .read(discoverFiltersProvider.notifier)
+        .set(const DiscoverFilters(pets: 'yes'));
+    await pumpEventQueue();
+    repository.requests[0].response.complete([_listing()]);
+    await pumpEventQueue();
+
+    expect(repository.requests, hasLength(2));
+    expect(repository.requests[1].filters?.pets, 'yes');
+    repository.requests[1].response.complete([_listing().copyWith(id: 2)]);
+    await pumpEventQueue();
+    expect(container.read(mapListingsProvider).listings.map((l) => l.id), [2]);
+  });
+}
+
+/// Keeps every page request open until the test answers it.
+class _GatedFilterRepository extends DiscoverRepository {
+  _GatedFilterRepository(super.ref);
+
+  final requests =
+      <
+        ({DiscoverFilters? filters, Completer<List<PropertyListing>> response})
+      >[];
+
+  @override
+  Future<({List<PropertyListing> items, int rawCount, String? nextCursor})>
+  fetchListingsPage({
+    String? cursor,
+    int limit = 20,
+    FlatmatesProfileModel? currentUser,
+    DiscoverFilters? filters,
+  }) async {
+    final response = Completer<List<PropertyListing>>();
+    requests.add((filters: filters, response: response));
+    final items = await response.future;
+    return (items: items, rawCount: items.length, nextCursor: null);
+  }
 }
 
 /// Serves three pages of one listing each: `c1` and `c2` are the cursors.

@@ -59,27 +59,13 @@ class MapListingsController extends Notifier<MapListingsState> {
   @override
   MapListingsState build() {
     final sharedFilters = ref.watch(discoverFiltersProvider);
-    final initialFilters = sharedFilters != null
-        ? const DiscoverFilters().copyWith(
-            query: sharedFilters.query,
-            location: sharedFilters.location,
-            priceMin: sharedFilters.priceMin,
-            priceMax: sharedFilters.priceMax,
-            sharingType: sharedFilters.sharingType,
-            genderPreference: sharedFilters.genderPreference,
-            features: sharedFilters.features,
-            bedrooms: sharedFilters.bedrooms,
-            pets: sharedFilters.pets,
-            smoking: sharedFilters.smoking,
-            vibe: sharedFilters.vibe,
-            moveInTimeline: sharedFilters.moveInTimeline,
-            latitude: sharedFilters.latitude,
-            longitude: sharedFilters.longitude,
-            radiusKm: sharedFilters.radiusKm,
-          )
-        : const DiscoverFilters();
+    // A load still running for the old filters must see this and reload.
+    _filterVersion++;
     Future.microtask(() => _autoInjectLocationThenLoad());
-    return MapListingsState(filters: initialFilters, isLoading: true);
+    return MapListingsState(
+      filters: sharedFilters ?? const DiscoverFilters(),
+      isLoading: true,
+    );
   }
 
   Future<void> _autoInjectLocationThenLoad() async {
