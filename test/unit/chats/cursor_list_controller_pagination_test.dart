@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
 
 /// Plain model with no `==`/`hashCode` override — exercises the
-/// "no-value-equality" pagination path where `matchesItem` is the only
-/// equality check.
+/// key-based pagination path independently of object identity.
 class _PlainItem {
   const _PlainItem(this.id, this.label);
   final int id;
@@ -155,4 +154,37 @@ void main() {
       }
     },
   );
+
+  for (final operation in ['refresh', 'loadMore']) {
+    test(
+      '$operation cannot restore rows removed during the same request',
+      () async {
+        for (var mask = 0; mask < 16; mask++) {
+          final container = ProviderContainer();
+          addTearDown(container.dispose);
+          final initial = List.generate(4, (id) => _PlainItem(id, 'cached'));
+          final response = List.generate(5, (id) => _PlainItem(id, 'server'));
+          final controller = container.read(_provider.notifier)
+            ..addPage(initial, nextCursor: 'next', hasMore: true)
+            ..addPage(response)
+            ..addPage(response);
+          await Future<void>.delayed(Duration.zero);
+          final loading = operation == 'refresh'
+              ? controller.refresh()
+              : controller.loadMore();
+          bool removed(_PlainItem row) => (mask & (1 << row.id)) != 0;
+          controller.removeWhereOptimistically(removed);
+          await loading;
+          final rows = container.read(_provider).requireValue.items;
+          expect(
+            rows,
+            response.where((row) => !removed(row)),
+            reason: 'mask $mask',
+          );
+          await controller.refresh();
+          expect(container.read(_provider).requireValue.items, response);
+        }
+      },
+    );
+  }
 }

@@ -21,7 +21,7 @@ import '../chats_repository.dart';
 abstract class CursorListController<T>
     extends Notifier<AsyncValue<CursorListState<T>>> {
   /// Current cursor for the next page. Null means "first page" or "end of
-  /// stream" — distinguished by [hasMore].
+  /// stream" — distinguished by [CursorListState.hasMore].
   String? _nextCursor;
   bool _loadInFlight = false;
   bool _refreshAfterCurrentLoad = false;
@@ -66,7 +66,9 @@ abstract class CursorListController<T>
         _nextCursor = page.nextCursor;
         state = AsyncValue.data(
           CursorListState<T>(
-            items: _mergeOptimisticItems(page.items),
+            items: _mergeOptimisticItems(
+              _pageByKey(page.items, current?.items),
+            ),
             hasMore: page.hasMore,
           ),
         );
@@ -110,7 +112,7 @@ abstract class CursorListController<T>
       final latest = state.valueOrNull ?? current;
       // Replace confirmed rows in place and append unseen keys in server
       // order. One index over the page avoids scanning both lists per row.
-      final incoming = {for (final row in page.items) itemKey(row): row};
+      final incoming = _pageByKey(page.items, current.items);
       _optimisticItems.removeWhere((row) => incoming.containsKey(itemKey(row)));
       final mergedItems = [
         for (final row in latest.items) incoming.remove(itemKey(row)) ?? row,
@@ -139,7 +141,7 @@ abstract class CursorListController<T>
     }
   }
 
-  /// Drops the cache and reloads the first page.
+  /// Reloads the first page while keeping the previous rows usable.
   ///
   /// If a [load]/[loadMore] is already in flight, the reload is coalesced and
   /// run after it; refresh() awaits that deferred reload rather than resolving
@@ -207,8 +209,22 @@ abstract class CursorListController<T>
 
   bool matchesItem(T a, T b) => itemKey(a) == itemKey(b);
 
-  List<T> _mergeOptimisticItems(List<T> serverItems) {
-    final byKey = {for (final row in serverItems) itemKey(row): row};
+  Map<Object, T> _pageByKey(List<T> rows, List<T>? atRequest) {
+    final incoming = {for (final row in rows) itemKey(row): row};
+    final latest = state.valueOrNull?.items;
+    if (atRequest != null && latest != null && !identical(atRequest, latest)) {
+      // An older response can overlap a row removed while it was in flight.
+      // A later refresh is authoritative again, including after a rollback.
+      final retained = latest.map(itemKey).toSet();
+      for (final row in atRequest) {
+        final key = itemKey(row);
+        if (!retained.contains(key)) incoming.remove(key);
+      }
+    }
+    return incoming;
+  }
+
+  List<T> _mergeOptimisticItems(Map<Object, T> byKey) {
     final confirmed = <T>[];
     _optimisticItems.removeWhere((item) {
       final server = byKey.remove(itemKey(item));
