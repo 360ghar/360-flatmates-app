@@ -3062,6 +3062,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorPhoneExists => 'यह फ़ोन नंबर किसी दूसरे खाते से जुड़ा है।';
 
   @override
+  String get errorAccountNotFound =>
+      'इस ईमेल या फ़ोन से कोई खाता नहीं मिला। पता जाँचें या साइन अप करें।';
+
+  @override
   String get errorAuthSessionMissing => 'सत्यापन विफल। कृपया पुनः प्रयास करें।';
 
   @override

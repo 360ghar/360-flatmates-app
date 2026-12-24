@@ -1,10 +1,7 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../core/errors/app_failure.dart';
-import '../../core/errors/error_presenter.dart';
 import 'auth_controller.dart';
 import 'data/auth_repository.dart';
 import 'identifier.dart';
@@ -19,44 +16,48 @@ class PasswordResetState {
 
   /// Whether the reset is running over the phone (SMS) or email channel.
   final AuthChannel channel;
-  final AppFailure? failure;
+
+  /// Set on [PasswordResetStep.error]: a key for `resolveAuthError`.
+  final String? errorMessage;
 
   const PasswordResetState({
     this.step = PasswordResetStep.idle,
     this.identifier,
     this.channel = AuthChannel.phone,
-    this.failure,
+    this.errorMessage,
   });
 
-  /// Back-compat alias used by the phone reset UI.
-  String? get phone => identifier;
-
-  PasswordResetState copyWith({
-    PasswordResetStep? step,
-    String? identifier,
-    AuthChannel? channel,
-    AppFailure? failure,
-    bool clearFailure = false,
-  }) => PasswordResetState(
-    step: step ?? this.step,
-    identifier: identifier ?? this.identifier,
-    channel: channel ?? this.channel,
-    failure: clearFailure ? null : (failure ?? this.failure),
-  );
+  PasswordResetState _to(PasswordResetStep step, {String? errorMessage}) =>
+      PasswordResetState(
+        step: step,
+        identifier: identifier,
+        channel: channel,
+        errorMessage: errorMessage,
+      );
 }
 
-class PasswordResetController extends Notifier<PasswordResetState> {
+class PasswordResetController extends AutoDisposeNotifier<PasswordResetState> {
+  /// The identifier whose code the server accepted. A code works once, so a
+  /// retry (the new password was refused, the connection dropped) goes on with
+  /// the session that code opened instead of sending it again.
+  String? _acceptedFor;
+
+  late final AuthRepository _repository = ref.read(authRepositoryProvider);
+
   @override
-  PasswordResetState build() => const PasswordResetState();
+  PasswordResetState build() {
+    // Leaving with the password unchanged must not leave a session behind.
+    ref.onDispose(_dropSession);
+    return const PasswordResetState();
+  }
 
-  AuthRepository get _repository => ref.read(authRepositoryProvider);
-
-  void clearError() {
-    if (state.step == PasswordResetStep.error) {
-      state = state.copyWith(
-        step: PasswordResetStep.otpSent,
-        clearFailure: true,
-      );
+  Future<void> _dropSession() async {
+    if (_acceptedFor == null) return;
+    _acceptedFor = null;
+    try {
+      await _repository.signOut();
+    } catch (e) {
+      debugPrint('PasswordResetController._dropSession: $e');
     }
   }
 
@@ -86,17 +87,13 @@ class PasswordResetController extends Notifier<PasswordResetState> {
       identifier: normalized,
       channel: channel,
     );
+    final running = ref.keepAlive();
     try {
       final status = await _repository.checkIdentifierStatus(normalized);
       if (!status.exists) {
-        state = PasswordResetState(
-          step: PasswordResetStep.error,
-          identifier: normalized,
-          channel: channel,
-          failure: const NotFoundFailure(
-            serverMessage:
-                'No account found with this email or phone. Check the address or sign up.',
-          ),
+        state = state._to(
+          PasswordResetStep.error,
+          errorMessage: 'failure:account_not_found',
         );
         return;
       }
@@ -106,20 +103,15 @@ class PasswordResetController extends Notifier<PasswordResetState> {
       } else {
         await _repository.requestOtp(normalized);
       }
-      state = PasswordResetState(
-        step: PasswordResetStep.otpSent,
-        identifier: normalized,
-        channel: channel,
+      await _dropSession();
+      state = state._to(PasswordResetStep.otpSent);
+    } catch (e) {
+      state = state._to(
+        PasswordResetStep.error,
+        errorMessage: authErrorKey(e, authOp: 'resetSend'),
       );
-    } catch (e, st) {
-      final failure = _toFailure(e, st);
-      debugPrint('PasswordResetController.sendOtp failed: ${failure.label}');
-      state = PasswordResetState(
-        step: PasswordResetStep.error,
-        identifier: normalized,
-        channel: channel,
-        failure: failure,
-      );
+    } finally {
+      running.close();
     }
   }
 
@@ -130,63 +122,55 @@ class PasswordResetController extends Notifier<PasswordResetState> {
     final identifier = state.identifier;
     if (identifier == null) return false;
 
-    state = state.copyWith(step: PasswordResetStep.verifying);
+    state = state._to(PasswordResetStep.verifying);
+    final running = ref.keepAlive();
     try {
-      if (state.channel == AuthChannel.email) {
-        await _repository.verifyEmailOtp(email: identifier, otp: otp);
-      } else {
-        await _repository.verifyOtp(phone: identifier, otp: otp);
+      if (_acceptedFor != identifier) {
+        await _verify(identifier, otp);
+        _acceptedFor = identifier;
       }
       await _repository.changePassword(newPassword);
       // The reset OTP already proved identity and created a session — keep
       // the user signed in and hand over to the authenticated redirect chain.
+      _acceptedFor = null;
       await ref
           .read(authControllerProvider.notifier)
           .completePasswordReset(
             identifier: identifier,
             channel: state.channel,
           );
-      state = state.copyWith(step: PasswordResetStep.success);
+      state = state._to(PasswordResetStep.success);
       return true;
-    } catch (e, st) {
-      final failure = _toFailure(e, st);
-      debugPrint(
-        'PasswordResetController.verifyOtpAndSetPassword failed: ${failure.label}',
+    } catch (e) {
+      state = state._to(
+        PasswordResetStep.error,
+        errorMessage: authErrorKey(
+          e,
+          authOp: _acceptedFor == null ? 'verify' : 'resetPassword',
+        ),
       );
-      // Clean up the temporary session if it was created
-      try {
-        await _repository.signOut();
-      } catch (cleanupErr) {
-        debugPrint(
-          'PasswordResetController.verifyOtpAndSetPassword signOut cleanup failed: $cleanupErr',
-        );
-      }
-      state = state.copyWith(step: PasswordResetStep.error, failure: failure);
       return false;
+    } finally {
+      running.close();
     }
   }
 
-  AppFailure _toFailure(Object e, StackTrace st) {
-    if (e is AppFailure) return e;
-    if (e is DioException) return ErrorPresenter.fromDio(e, st);
-    // Reset OTP send/verify goes through Supabase, which throws AuthException
-    // (not DioException). Map the common cases to typed failures so the user
-    // sees a meaningful message instead of the generic "Something went wrong".
-    if (e is AuthException) {
-      if (e.statusCode == '429' || e.code == 'too_many_requests') {
-        return RateLimitFailure(underlyingError: e, stackTrace: st);
+  Future<void> _verify(String identifier, String otp) async {
+    try {
+      if (state.channel == AuthChannel.email) {
+        await _repository.verifyEmailOtp(email: identifier, otp: otp);
+      } else {
+        await _repository.verifyOtp(phone: identifier, otp: otp);
       }
-      return AuthFailure(
-        serverMessage: e.message,
-        underlyingError: e,
-        stackTrace: st,
-      );
+    } on AppFailure {
+      // Supabase took the code; only our backend did not answer.
+      _acceptedFor = identifier;
+      rethrow;
     }
-    return UnknownFailure(underlyingError: e, stackTrace: st);
   }
 }
 
 final passwordResetControllerProvider =
-    NotifierProvider<PasswordResetController, PasswordResetState>(
+    NotifierProvider.autoDispose<PasswordResetController, PasswordResetState>(
       PasswordResetController.new,
     );

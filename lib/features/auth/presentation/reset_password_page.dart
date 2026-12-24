@@ -296,13 +296,10 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
                     const SizedBox(height: AppSpacing.md),
                     FlatmatesInlineError(locale.passwordsDoNotMatch),
                   ],
-                  if (resetState.step == PasswordResetStep.error &&
-                      resetState.failure != null) ...[
+                  if (resetState.step == PasswordResetStep.error) ...[
                     const SizedBox(height: AppSpacing.md),
                     FlatmatesInlineError(
-                      resetState.failure!.userMessage(
-                        locale.toUserMessageL10n(),
-                      ),
+                      resolveAuthError(resetState.errorMessage, locale),
                     ),
                   ],
                 ],

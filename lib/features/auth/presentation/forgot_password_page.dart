@@ -87,13 +87,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           : locale.identifierLabel,
                     ),
                   ),
-                  if (resetState.step == PasswordResetStep.error &&
-                      resetState.failure != null) ...[
+                  if (resetState.step == PasswordResetStep.error) ...[
                     const SizedBox(height: AppSpacing.md),
                     FlatmatesInlineError(
-                      resetState.failure!.userMessage(
-                        locale.toUserMessageL10n(),
-                      ),
+                      resolveAuthError(resetState.errorMessage, locale),
                     ),
                   ],
                 ],

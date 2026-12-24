@@ -79,6 +79,7 @@ String resolveAuthError(String? errorMessage, AppLocalizations l10n) {
     'otp_invalid' => l10n.errorOtpInvalid,
     'weak_password' => l10n.errorWeakPassword,
     'same_password' => l10n.errorSamePassword,
+    'account_not_found' => l10n.errorAccountNotFound,
     'phone_exists' => l10n.errorPhoneExists,
     'auth_session_missing' => l10n.errorAuthSessionMissing,
     _ => l10n.errorUnknown,

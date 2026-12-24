@@ -1358,6 +1358,7 @@
   "errorWeakPassword": "This password is too weak. Choose a stronger one.",
   "errorSamePassword": "This is your current password. Choose a different one.",
   "errorPhoneExists": "This phone number belongs to another account.",
+  "errorAccountNotFound": "No account found with this email or phone. Check the address or sign up.",
   "errorAuthSessionMissing": "Verification failed. Please try again.",
   "errorUnknown": "Something went wrong. Please try again.",
   "icebreakerTellMeRoom": "Tell me about the room!",

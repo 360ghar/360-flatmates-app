@@ -5702,6 +5702,12 @@ abstract class AppLocalizations {
   /// **'This phone number belongs to another account.'**
   String get errorPhoneExists;
 
+  /// No description provided for @errorAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found with this email or phone. Check the address or sign up.'**
+  String get errorAccountNotFound;
+
   /// No description provided for @errorAuthSessionMissing.
   ///
   /// In en, this message translates to:

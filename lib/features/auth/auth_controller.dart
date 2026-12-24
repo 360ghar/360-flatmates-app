@@ -44,6 +44,70 @@ final supabaseAuthEventsProvider = Provider<Stream<AuthChangeEvent>>(
   (ref) => ref.watch(authRepositoryProvider).authEvents,
 );
 
+/// Returns a resolvable key for [resolveAuthError] in the presentation layer.
+///
+/// Prefixes AppFailure labels with `failure:` so the UI can map them back
+/// to localized user messages. Maps Supabase [AuthException] (OTP errors)
+/// and [StateError] (missing session) to specific keys so the user sees a
+/// meaningful message instead of the generic "Something went wrong".
+///
+/// Pass [authOp] to disambiguate Supabase [AuthException]s by operation:
+/// `'password'` (wrong password on sign-in) → `invalid_credentials`,
+/// `'verify'` (OTP verify) → `otp_invalid`, any other → `auth`. For
+/// `'social'` (Google, Apple) every unexpected error is an `auth` failure.
+String authErrorKey(Object error, {String? authOp}) {
+  // Every auth catch routes through here, so this one log covers them all.
+  debugPrint('authErrorKey${authOp == null ? '' : ' $authOp'}: $error');
+  if (error is AppFailure) {
+    // 5xx detail is never shown (English-only, may leak internals); the
+    // label below resolves to the localized server error.
+    final detail = switch (error) {
+      AuthExpiredFailure(:final serverMessage) ||
+      PermissionFailure(:final serverMessage) ||
+      NotFoundFailure(:final serverMessage) ||
+      ConflictFailure(:final serverMessage) ||
+      RateLimitFailure(:final serverMessage) ||
+      UnknownFailure(:final serverMessage) => serverMessage,
+      _ => null,
+    };
+    if (detail != null) return 'failure:${error.label}|$detail';
+    return 'failure:${error.label}';
+  }
+  if (error is AuthException) {
+    if (error.statusCode == '429' || error.code == 'too_many_requests') {
+      return 'failure:rate_limit';
+    }
+    if (error is AuthRetryableFetchException) {
+      // No status: the request never reached the server.
+      return error.statusCode == null ? 'failure:network' : 'failure:server';
+    }
+    if (error is AuthSessionMissingException) {
+      return 'failure:auth_session_missing';
+    }
+    return switch (error.code) {
+      'weak_password' ||
+      'same_password' ||
+      'phone_exists' => 'failure:${error.code}',
+      // Only a sign-in can have a wrong password, and only a verify can
+      // have a wrong code.
+      _ when authOp == 'password' => 'failure:invalid_credentials',
+      _ when authOp == 'verify' => 'failure:otp_invalid',
+      _ => 'failure:auth',
+    };
+  }
+
+  if (error is StateError) {
+    final msg = error.message.toLowerCase();
+    if (msg.contains('session missing') || msg.contains('no current user')) {
+      return 'failure:auth_session_missing';
+    }
+    return 'failure:unknown';
+  }
+  if (authOp == 'social') return 'failure:auth';
+  debugPrint('authErrorKey: unhandled ${error.runtimeType}: $error');
+  return 'failure:unknown';
+}
+
 class AuthController extends Notifier<AuthState> {
   StreamSubscription<String?>? _tokenSubscription;
 
@@ -202,72 +266,6 @@ class AuthController extends Notifier<AuthState> {
     state = next;
   }
 
-  /// Returns a resolvable key for [resolveAuthError] in the presentation layer.
-  ///
-  /// Prefixes AppFailure labels with `failure:` so the UI can map them back
-  /// to localized user messages. Maps Supabase [AuthException] (OTP errors)
-  /// and [StateError] (missing session) to specific keys so the user sees a
-  /// meaningful message instead of the generic "Something went wrong".
-  ///
-  /// Pass [authOp] to disambiguate Supabase [AuthException]s by operation:
-  /// `'password'` (wrong password on sign-in) → `invalid_credentials`,
-  /// `'verify'` (OTP verify) → `otp_invalid`, any other → `auth`. For
-  /// `'social'` (Google, Apple) every unexpected error is an `auth` failure.
-  String _userSafeMessage(Object error, {String? authOp}) {
-    // Every auth catch routes through here, so this one log covers them all.
-    debugPrint('AuthController${authOp == null ? '' : '.$authOp'}: $error');
-    if (error is AppFailure) {
-      // 5xx detail is never shown (English-only, may leak internals); the
-      // label below resolves to the localized server error.
-      final detail = switch (error) {
-        AuthExpiredFailure(:final serverMessage) ||
-        PermissionFailure(:final serverMessage) ||
-        NotFoundFailure(:final serverMessage) ||
-        ConflictFailure(:final serverMessage) ||
-        RateLimitFailure(:final serverMessage) ||
-        UnknownFailure(:final serverMessage) => serverMessage,
-        _ => null,
-      };
-      if (detail != null) return 'failure:${error.label}|$detail';
-      return 'failure:${error.label}';
-    }
-    if (error is AuthException) {
-      if (error.statusCode == '429' || error.code == 'too_many_requests') {
-        return 'failure:rate_limit';
-      }
-      if (error is AuthRetryableFetchException) {
-        // No status: the request never reached the server.
-        return error.statusCode == null ? 'failure:network' : 'failure:server';
-      }
-      if (error is AuthSessionMissingException) {
-        return 'failure:auth_session_missing';
-      }
-      return switch (error.code) {
-        'weak_password' ||
-        'same_password' ||
-        'phone_exists' => 'failure:${error.code}',
-        // Only a sign-in can have a wrong password, and only a verify can
-        // have a wrong code.
-        _ when authOp == 'password' => 'failure:invalid_credentials',
-        _ when authOp == 'verify' => 'failure:otp_invalid',
-        _ => 'failure:auth',
-      };
-    }
-
-    if (error is StateError) {
-      final msg = error.message.toLowerCase();
-      if (msg.contains('session missing') || msg.contains('no current user')) {
-        return 'failure:auth_session_missing';
-      }
-      return 'failure:unknown';
-    }
-    if (authOp == 'social') return 'failure:auth';
-    debugPrint(
-      'AuthController._userSafeMessage: unhandled ${error.runtimeType}: $error',
-    );
-    return 'failure:unknown';
-  }
-
   /// Runs one auth step: shows it as submitting, then lets [step] do the work
   /// and set the next state. Returns false when it failed (the message is on
   /// the state) or when the user closed the Google or Apple sheet.
@@ -297,7 +295,7 @@ class AuthController extends Notifier<AuthState> {
           ? state.copyWith(status: AuthStatus.unauthenticated)
           : state.copyWith(
               status: AuthStatus.error,
-              errorMessage: _userSafeMessage(error, authOp: authOp),
+              errorMessage: authErrorKey(error, authOp: authOp),
             );
       return false;
     }

@@ -3049,6 +3049,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone number belongs to another account.';
 
   @override
+  String get errorAccountNotFound =>
+      'No account found with this email or phone. Check the address or sign up.';
+
+  @override
   String get errorAuthSessionMissing =>
       'Verification failed. Please try again.';
 
