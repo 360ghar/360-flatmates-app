@@ -292,6 +292,10 @@ class ConversationsListController
   int itemKey(ConversationSummaryModel item) => item.id;
 }
 
+// A missing target cannot identify a like. Keep row IDs distinct from
+// target IDs. If both are absent, avoid merging unrelated wire rows.
+Object _likeRowKey(int id, Object row) => id > 0 ? (likeId: id) : row;
+
 class IncomingLikesController extends CursorListController<IncomingLikeModel> {
   @override
   Future<({List<IncomingLikeModel> items, String? nextCursor, bool hasMore})>
@@ -306,7 +310,8 @@ class IncomingLikesController extends CursorListController<IncomingLikeModel> {
   }
 
   @override
-  int itemKey(IncomingLikeModel item) => item.peer.id;
+  Object itemKey(IncomingLikeModel item) =>
+      item.peer.id > 0 ? item.peer.id : _likeRowKey(item.id, item);
 }
 
 class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
@@ -323,12 +328,16 @@ class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
   }
 
   @override
-  Object itemKey(OutgoingLikeModel item) => (
-    item.targetType,
-    item.targetType == SwipeTargetType.property
-        ? item.property?.id
-        : item.peer?.id,
-  );
+  Object itemKey(OutgoingLikeModel item) {
+    final targetId = switch (item.targetType) {
+      SwipeTargetType.property => item.property?.id,
+      SwipeTargetType.user => item.peer?.id,
+      null => null,
+    };
+    return targetId != null && targetId > 0
+        ? (item.targetType, targetId)
+        : _likeRowKey(item.id, item);
+  }
 }
 
 final conversationsListControllerProvider =

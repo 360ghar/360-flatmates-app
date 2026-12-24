@@ -65,6 +65,76 @@ OutgoingLikeModel _peerLike(int peerId, {int id = -1}) {
 }
 
 void main() {
+  test(
+    'incoming likes without peer IDs retain distinct rows and cannot shadow a real peer',
+    () async {
+      final container = _containerWithAdapter(
+        (options) => Response<dynamic>(
+          requestOptions: options,
+          data: {
+            'items': [
+              for (final id in [1, 2, 1, 3, 4])
+                {
+                  'id': id,
+                  'created_at': '2026-01-01T00:00:00Z',
+                  if (id > 2) 'peer': {'id': 1},
+                },
+            ],
+            'has_more': false,
+          },
+        ),
+      );
+      await container.read(incomingLikesListControllerProvider.notifier).load();
+      final items = container
+          .read(incomingLikesListControllerProvider)
+          .requireValue
+          .items;
+      expect(items.map((row) => row.id), [1, 2, 4]);
+    },
+  );
+
+  test(
+    'outgoing likes with unknown or incomplete targets deduplicate only by row ID',
+    () async {
+      final container = _containerWithAdapter(
+        (options) => Response<dynamic>(
+          requestOptions: options,
+          data: {
+            'items': [
+              for (final (index, kind) in [
+                'future',
+                'user',
+                'property',
+              ].indexed)
+                for (final id in [1, 2, 1])
+                  {
+                    'id': id + index * 2,
+                    'created_at': '2026-01-01T00:00:00Z',
+                    'target_type': kind,
+                    'peer': <String, dynamic>{},
+                    'property': <String, dynamic>{},
+                  },
+              for (final id in [7, 8])
+                {
+                  'id': id,
+                  'created_at': '2026-01-01T00:00:00Z',
+                  'target_type': 'user',
+                  'peer': {'id': 1},
+                },
+            ],
+            'has_more': false,
+          },
+        ),
+      );
+      await container.read(outgoingLikesListControllerProvider.notifier).load();
+      final items = container
+          .read(outgoingLikesListControllerProvider)
+          .requireValue
+          .items;
+      expect(items.map((row) => row.id), [1, 2, 3, 4, 5, 6, 8]);
+    },
+  );
+
   group('OutgoingLikesController optimistic liked peers', () {
     test(
       'upsertOutgoingLike replaces by peer id without duplicating',
