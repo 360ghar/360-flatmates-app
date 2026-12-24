@@ -145,8 +145,11 @@ class _OwnerProfileBody extends StatelessWidget {
     final ageBucket = (peerData?['age_bucket'] as String?)?.trim();
     final profession = peerData?['profession'] as String?;
     final bio = peerData?['bio'] as String?;
+    // No score next to a profile that did not load.
     final matchPercentage =
-        (peerData?['match_percentage'] as num?)?.toDouble() ?? 0;
+        (showError ? null : compatResult?.percentage) ??
+        (peerData?['match_percentage'] as num?)?.toDouble() ??
+        0;
     final budgetMin = (peerData?['budget_min'] as num?)?.toDouble();
     final budgetMax = (peerData?['budget_max'] as num?)?.toDouble();
     final moveIn = peerData?['move_in_timeline'] as String?;
