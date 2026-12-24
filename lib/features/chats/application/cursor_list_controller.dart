@@ -31,7 +31,7 @@ abstract class CursorListController<T>
   final List<T> _optimisticItems = <T>[];
   // An older response must not restore rows removed during this request,
   // even if the row was also inserted while the request was in flight.
-  final Set<Object> _removedDuringLoad = {};
+  final Set<T> _removedDuringLoad = <T>{};
 
   /// Override to call the concrete repository's cursor-paginated endpoint.
   Future<({List<T> items, String? nextCursor, bool hasMore})> fetchPage({
@@ -69,7 +69,7 @@ abstract class CursorListController<T>
         _nextCursor = page.nextCursor;
         state = AsyncValue.data(
           CursorListState<T>(
-            items: _mergeOptimisticItems(_pageByKey(page.items)),
+            items: _mergePage(page.items),
             hasMore: page.hasMore,
           ),
         );
@@ -112,17 +112,9 @@ abstract class CursorListController<T>
       // snapshot, so concurrent mutations during the request (e.g. an
       // optimistic removal via removeOptimistically) are not clobbered.
       final latest = state.valueOrNull ?? current;
-      // Replace confirmed rows in place and append unseen keys in server
-      // order. One index over the page avoids scanning both lists per row.
-      final incoming = _pageByKey(page.items);
-      _optimisticItems.removeWhere((row) => incoming.containsKey(itemKey(row)));
-      final mergedItems = [
-        for (final row in latest.items) incoming.remove(itemKey(row)) ?? row,
-        ...incoming.values,
-      ];
       state = AsyncValue.data(
         latest.copyWith(
-          items: mergedItems,
+          items: _mergePage(page.items, appendTo: latest.items),
           isLoadingMore: false,
           hasMore: page.hasMore,
         ),
@@ -163,7 +155,7 @@ abstract class CursorListController<T>
   /// Inserts or promotes [item] immediately while a background refresh
   /// reconciles the real server id/order.
   void upsertOptimistically(T item) {
-    _removedDuringLoad.remove(itemKey(item));
+    _removedDuringLoad.removeWhere((existing) => matchesItem(existing, item));
     _optimisticItems.removeWhere((existing) => matchesItem(existing, item));
     _optimisticItems.insert(0, item);
     final current = state.valueOrNull ?? CursorListState<T>();
@@ -200,7 +192,7 @@ abstract class CursorListController<T>
   void removeWhereOptimistically(bool Function(T item) test) {
     bool shouldRemove(T item) {
       if (!test(item)) return false;
-      if (_loadInFlight) _removedDuringLoad.add(itemKey(item));
+      if (_loadInFlight) _removedDuringLoad.add(item);
       return true;
     }
 
@@ -216,24 +208,42 @@ abstract class CursorListController<T>
 
   bool matchesItem(T a, T b) => itemKey(a) == itemKey(b);
 
-  Map<Object, T> _pageByKey(List<T> rows) {
-    final incoming = {for (final row in rows) itemKey(row): row};
-    for (final key in _removedDuringLoad) {
-      incoming.remove(key);
-    }
-    return incoming;
-  }
+  Object Function(T)? _pageAliases(List<T> rows) => null;
 
-  List<T> _mergeOptimisticItems(Map<Object, T> byKey) {
-    final confirmed = <T>[];
+  List<T> _mergePage(List<T> rows, {List<T>? appendTo}) {
+    final aliases = _pageAliases(rows);
+    final key = aliases ?? itemKey;
+    final incoming = {for (final row in rows) key(row): row};
+    for (final removed in _removedDuringLoad) {
+      incoming.remove(key(removed));
+    }
+    if (appendTo != null) {
+      _optimisticItems.removeWhere((row) => incoming.containsKey(key(row)));
+      // A server confirmation may link two previously distinct rows.
+      // Keep the first position and replace its contents in server order.
+      final current = aliases == null
+          ? appendTo
+          : {for (final row in appendTo) key(row): row}.values;
+      return [
+        for (final row in current) incoming.remove(key(row)) ?? row,
+        ...incoming.values,
+      ];
+    }
+
+    final confirmed = <Object, T>{};
     _optimisticItems.removeWhere((item) {
-      final server = byKey.remove(itemKey(item));
-      if (server == null) return false;
-      confirmed.add(server);
+      final id = key(item);
+      final server = incoming.remove(id);
+      if (server == null) return confirmed.containsKey(id);
+      confirmed[id] = server;
       return true;
     });
     // Preserve the existing priority of pending and promoted confirmations.
-    return [..._optimisticItems, ...confirmed.reversed, ...byKey.values];
+    return [
+      ..._optimisticItems,
+      ...confirmed.values.toList().reversed,
+      ...incoming.values,
+    ];
   }
 }
 
@@ -292,11 +302,39 @@ class ConversationsListController
   int itemKey(ConversationSummaryModel item) => item.id;
 }
 
-// A missing target cannot identify a like. Keep row IDs distinct from
-// target IDs. If both are absent, avoid merging unrelated wire rows.
-Object _likeRowKey(int id, Object row) => id > 0 ? (likeId: id) : row;
+abstract class _LikesController<T extends Object>
+    extends CursorListController<T> {
+  int _likeId(T item);
+  Object? _target(T item);
 
-class IncomingLikesController extends CursorListController<IncomingLikeModel> {
+  @override
+  Object itemKey(T item) {
+    final id = _likeId(item);
+    return _target(item) ?? (id > 0 ? (likeId: id) : item);
+  }
+
+  @override
+  bool matchesItem(T a, T b) =>
+      (_likeId(a) > 0 && _likeId(a) == _likeId(b)) || super.matchesItem(a, b);
+
+  @override
+  Object Function(T) _pageAliases(List<T> rows) {
+    // A like can arrive without a target, then overlap with a complete row.
+    // Resolve aliases for this merge only. Temporary optimistic IDs are local.
+    final targets = <int, Object>{};
+    final current = state.valueOrNull?.items ?? <T>[];
+    for (final item
+        in current.followedBy(_removedDuringLoad).followedBy(rows)) {
+      final id = _likeId(item);
+      if (id <= 0) continue;
+      final target = _target(item);
+      if (target != null) targets[id] = target;
+    }
+    return (item) => targets[_likeId(item)] ?? itemKey(item);
+  }
+}
+
+class IncomingLikesController extends _LikesController<IncomingLikeModel> {
   @override
   Future<({List<IncomingLikeModel> items, String? nextCursor, bool hasMore})>
   fetchPage({String? cursor}) async {
@@ -310,11 +348,14 @@ class IncomingLikesController extends CursorListController<IncomingLikeModel> {
   }
 
   @override
-  Object itemKey(IncomingLikeModel item) =>
-      item.peer.id > 0 ? item.peer.id : _likeRowKey(item.id, item);
+  int _likeId(IncomingLikeModel item) => item.id;
+
+  @override
+  int? _target(IncomingLikeModel item) =>
+      item.peer.id > 0 ? item.peer.id : null;
 }
 
-class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
+class OutgoingLikesController extends _LikesController<OutgoingLikeModel> {
   @override
   Future<({List<OutgoingLikeModel> items, String? nextCursor, bool hasMore})>
   fetchPage({String? cursor}) async {
@@ -328,7 +369,10 @@ class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
   }
 
   @override
-  Object itemKey(OutgoingLikeModel item) {
+  int _likeId(OutgoingLikeModel item) => item.id;
+
+  @override
+  Object? _target(OutgoingLikeModel item) {
     final targetId = switch (item.targetType) {
       SwipeTargetType.property => item.property?.id,
       SwipeTargetType.user => item.peer?.id,
@@ -336,7 +380,7 @@ class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
     };
     return targetId != null && targetId > 0
         ? (item.targetType, targetId)
-        : _likeRowKey(item.id, item);
+        : null;
   }
 }
 
