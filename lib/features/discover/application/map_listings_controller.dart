@@ -55,6 +55,10 @@ class MapListingsController extends Notifier<MapListingsState> {
   int _filterVersion = 0;
   bool _isLoadingActive = false;
 
+  /// The likes made since the running load started. They are newer than its
+  /// answer.
+  final _likesSinceRequest = <int, bool?>{};
+
   @override
   MapListingsState build() {
     final sharedFilters = ref.watch(discoverFiltersProvider);
@@ -88,6 +92,7 @@ class MapListingsController extends Notifier<MapListingsState> {
   Future<void> load() async {
     if (_isLoadingActive) return;
     _isLoadingActive = true;
+    _likesSinceRequest.clear();
     state = state.copyWith(isLoading: true, clearError: true);
 
     final myVersion = _filterVersion;
@@ -128,7 +133,10 @@ class MapListingsController extends Notifier<MapListingsState> {
       if (myVersion != _filterVersion) {
         // Stale result — filters changed during the request.
       } else {
-        state = state.copyWith(listings: newListings, isLoading: false);
+        state = state.copyWith(
+          listings: withLikes(newListings, _likesSinceRequest),
+          isLoading: false,
+        );
       }
     } catch (e) {
       debugPrint('MapListingsController.load failed: $e');
@@ -147,12 +155,8 @@ class MapListingsController extends Notifier<MapListingsState> {
   /// Shows [liked] on the row of listing [id] without a network call (null:
   /// not known). The request is made by `ListingLikes`.
   void applyLikedLocally(int id, bool? liked) {
-    state = state.copyWith(
-      listings: [
-        for (final l in state.listings)
-          l.id == id ? l.copyWith(liked: liked, clearLiked: liked == null) : l,
-      ],
-    );
+    _likesSinceRequest[id] = liked;
+    state = state.copyWith(listings: withLikes(state.listings, {id: liked}));
   }
 
   /// Filters by [location]: by distance when it has coordinates, by name when

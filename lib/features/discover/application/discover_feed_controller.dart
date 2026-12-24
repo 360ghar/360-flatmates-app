@@ -94,6 +94,10 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   /// The first-page load that is running, if any.
   Future<void>? _firstPageLoad;
 
+  /// The likes made since the running request started. They are newer than its
+  /// answer.
+  final _likesSinceRequest = <int, bool?>{};
+
   /// Filters actually used for the last successful first-page fetch when
   /// radius was broadened (or geo dropped). Pagination must reuse these so
   /// the cursor stays coherent with the page that produced it.
@@ -145,7 +149,7 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
         if (version != _version) continue;
         _activeFetchFilters = page.filters;
         state = state.copyWith(
-          listings: page.items,
+          listings: withLikes(page.items, _likesSinceRequest),
           nextCursor: page.nextCursor,
           setNextCursorNull: page.nextCursor == null,
           isLoading: false,
@@ -197,6 +201,7 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   ) async {
     final profile = ref.read(bootstrapControllerProvider).valueOrNull?.profile;
     final items = <PropertyListing>[];
+    _likesSinceRequest.clear();
     for (var pages = 1; ; pages++) {
       final page = await ref
           .read(discoverRepositoryProvider)
@@ -235,7 +240,10 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
       );
       if (version != _version) return;
       state = state.copyWith(
-        listings: [...state.listings, ...page.items],
+        listings: [
+          ...state.listings,
+          ...withLikes(page.items, _likesSinceRequest),
+        ],
         nextCursor: page.nextCursor,
         setNextCursorNull: page.nextCursor == null,
         isLoadingMore: false,
@@ -251,12 +259,8 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
   /// Shows [liked] on the row of listing [id] without a network call (null:
   /// not known). The request is made by `ListingLikes`.
   void applyLikedLocally(int id, bool? liked) {
-    state = state.copyWith(
-      listings: [
-        for (final l in state.listings)
-          l.id == id ? l.copyWith(liked: liked, clearLiked: liked == null) : l,
-      ],
-    );
+    _likesSinceRequest[id] = liked;
+    state = state.copyWith(listings: withLikes(state.listings, {id: liked}));
   }
 
   void updateFilters(DiscoverFilters filters) {
@@ -447,6 +451,18 @@ final filteredListingsProvider = Provider<List<PropertyListing>>((ref) {
     profile: profile,
   );
 });
+
+/// [listings] with the hearts of [likes] (listing id to liked; null: not
+/// known).
+List<PropertyListing> withLikes(
+  List<PropertyListing> listings,
+  Map<int, bool?> likes,
+) => [
+  for (final l in listings)
+    likes.containsKey(l.id)
+        ? l.copyWith(liked: likes[l.id], clearLiked: likes[l.id] == null)
+        : l,
+];
 
 List<PropertyListing> applyDiscoverListingFilters({
   required List<PropertyListing> items,

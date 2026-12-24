@@ -24,6 +24,8 @@ class _Server extends DiscoverRepository {
   final liked = <int, bool>{1: false, 2: false};
   final requests = <_Request>[];
   Completer<void>? listingGate;
+  Completer<void>? listGate;
+  String? nextCursor;
 
   PropertyListing _listing(int id) {
     final isLiked = liked[id] ?? false;
@@ -39,7 +41,13 @@ class _Server extends DiscoverRepository {
     DiscoverFilters? filters,
   }) async {
     final items = [for (final id in liked.keys) _listing(id)];
-    return (items: items, rawCount: items.length, nextCursor: null);
+    final answer = (
+      items: items,
+      rawCount: items.length,
+      nextCursor: cursor == null ? nextCursor : null,
+    );
+    await listGate?.future;
+    return answer;
   }
 
   @override
@@ -205,6 +213,30 @@ void main() {
     expect(inFeed(1), isFalse);
   });
 
+  test('a like made while the lists load wins over their answer', () async {
+    for (final action in ['reload', 'load more']) {
+      start();
+      server.nextCursor = 'page 2';
+      await openAll();
+      final feed = container.read(discoverFeedControllerProvider.notifier);
+      server.listGate = Completer<void>();
+      unawaited(action == 'reload' ? feed.refresh() : feed.loadMore());
+      unawaited(container.read(mapListingsProvider.notifier).load());
+      final tap = container.read(listingLikesProvider).toggle(details(1)!);
+      server.requests.single.answer.complete();
+      await tap;
+      server.listGate!.complete();
+      await pumpEventQueue();
+
+      final rows = [
+        ...container.read(discoverFeedControllerProvider).listings,
+        ...container.read(mapListingsProvider).listings,
+      ].where((l) => l.id == 1);
+      expect(rows.map((l) => l.liked), everyElement(isTrue), reason: action);
+      expect(inFeed(2), isFalse);
+    }
+  });
+
   test('an answer after sign-out stays out of the next account', () async {
     start();
     container.read(outgoingLikesListControllerProvider);
@@ -272,13 +304,25 @@ void main() {
               await pumpEventQueue();
             }
           case 5:
-            await container
-                .read(discoverFeedControllerProvider.notifier)
-                .refresh();
+            if (server.listGate == null) {
+              server.listGate = Completer<void>();
+              unawaited(
+                container
+                    .read(discoverFeedControllerProvider.notifier)
+                    .refresh(),
+              );
+              unawaited(container.read(mapListingsProvider.notifier).load());
+            } else {
+              server.listGate!.complete();
+              server.listGate = null;
+              await pumpEventQueue();
+            }
         }
       }
       server.listingGate?.complete();
       server.listingGate = null;
+      server.listGate?.complete();
+      server.listGate = null;
       await pumpEventQueue();
       while (open.isNotEmpty || seen < server.requests.length) {
         await answerOne();
