@@ -5,6 +5,7 @@ import 'package:flatmates_app/features/chats/application/cursor_list_controller.
 import 'package:flatmates_app/features/notifications/notifications_list_controller.dart';
 import 'package:flatmates_app/features/settings/data/blocked_users_list_controller.dart';
 import 'package:flatmates_app/features/settings/settings_controller.dart';
+import 'package:flatmates_app/features/swipe/application/swipe_deck_controller.dart';
 import 'package:flatmates_app/features/visits/application/visits_list_controller.dart';
 import 'package:flatmates_app/features/visits/visits_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,4 +106,32 @@ void main() {
       expect(settings.notifPromotions, isFalse);
     },
   );
+
+  test('the next account sees people the previous one swiped', () async {
+    final api = RecordingApi(
+      (options) => ok({
+        'items': [
+          if (options.path == '/flatmates/profiles')
+            {'id': 5, 'full_name': 'User 5', 'mode': 'co_hunter'},
+        ],
+        'next_cursor': null,
+        'has_more': false,
+      }),
+    );
+    final container = api.container;
+    container.read(swipeDeckControllerProvider);
+    await pumpEventQueue();
+    final swiped = container.read(swipeDeckControllerProvider).profiles.single;
+    container
+        .read(swipeDeckControllerProvider.notifier)
+        .advanceAfterSwipe(swiped);
+
+    resetAccountScopedProviders(container);
+    container.read(swipeDeckControllerProvider);
+    await pumpEventQueue();
+
+    final deck = container.read(swipeDeckControllerProvider);
+    expect(deck.profiles.map((p) => p.id), [5]);
+    expect(deck.hasSwiped, isFalse);
+  });
 }

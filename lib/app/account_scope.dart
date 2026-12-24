@@ -62,6 +62,9 @@ Future<void> clearAccountScopedState(ProviderContainer container) async {
 /// apart from [clearAccountScopedState] so a test can check the list alone.
 @visibleForTesting
 void resetAccountScopedProviders(ProviderContainer container) {
+  if (container.exists(swipeDeckControllerProvider)) {
+    container.read(swipeDeckControllerProvider.notifier).forgetSwipes();
+  }
   // Chats, likes, matches.
   container
     ..invalidate(conversationsListControllerProvider)

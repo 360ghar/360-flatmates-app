@@ -30,6 +30,9 @@ abstract class CursorListController<T>
   // so callers awaiting [refresh] don't resolve before fresh data is in state.
   Completer<void>? _refreshCompleter;
   final List<T> _optimisticItems = <T>[];
+  // Bumped by build(): a response requested before an invalidate belongs to
+  // the state that was dropped and must not land.
+  int _generation = 0;
 
   /// Override to call the concrete repository's cursor-paginated endpoint.
   Future<({List<T> items, String? nextCursor, bool hasMore})> fetchPage({
@@ -38,10 +41,14 @@ abstract class CursorListController<T>
 
   @override
   AsyncValue<CursorListState<T>> build() {
+    // Riverpod keeps this instance across an invalidate, so everything that
+    // belongs to the dropped state (another account's, after a sign-out) is
+    // reset here.
+    _generation++;
+    _optimisticItems.clear();
+    if (_loadInFlight) _refreshAfterCurrentLoad = true;
     Future<void>.microtask(() {
-      if (!_loadInFlight && state.isLoading) {
-        unawaited(load());
-      }
+      if (!_loadInFlight) unawaited(load());
     });
     return const AsyncValue.loading();
   }
@@ -56,9 +63,12 @@ abstract class CursorListController<T>
     }
 
     do {
+      // Read first: after an invalidate this runs build(), which must not see
+      // the load below as an older one.
+      final current = state.valueOrNull;
+      final generation = _generation;
       _refreshAfterCurrentLoad = false;
       _loadInFlight = true;
-      final current = state.valueOrNull;
       state = current == null
           ? const AsyncValue.loading()
           : AsyncValue.data(current.copyWith(clearError: true));
@@ -66,6 +76,7 @@ abstract class CursorListController<T>
       _hasMore = true;
       try {
         final page = await fetchPage(cursor: null);
+        if (generation != _generation) continue;
         _nextCursor = page.nextCursor;
         _hasMore = page.hasMore;
         state = AsyncValue.data(
@@ -76,11 +87,13 @@ abstract class CursorListController<T>
         );
       } catch (e, st) {
         debugPrint('CursorListController.load failed: $e');
-        if (current == null) {
-          state = AsyncValue.error(e, st);
-        } else {
-          state = AsyncValue.data(current.copyWith(error: e));
-        }
+        if (generation != _generation) continue;
+        // The latest state, not the pre-await snapshot: a row added or removed
+        // while the request ran stays that way.
+        final latest = state.valueOrNull;
+        state = latest == null
+            ? AsyncValue.error(e, st)
+            : AsyncValue.data(latest.copyWith(error: e));
       } finally {
         _loadInFlight = false;
       }
@@ -101,11 +114,13 @@ abstract class CursorListController<T>
     final current = state.valueOrNull;
     if (current == null) return;
     _loadInFlight = true;
+    final generation = _generation;
     state = AsyncValue.data(
       current.copyWith(isLoadingMore: true, clearError: true),
     );
     try {
       final page = await fetchPage(cursor: _nextCursor);
+      if (generation != _generation) return;
       _nextCursor = page.nextCursor;
       _hasMore = page.hasMore;
       // Read the latest state at write time rather than the pre-await
@@ -138,6 +153,7 @@ abstract class CursorListController<T>
         ),
       );
     } catch (e, st) {
+      if (generation != _generation) return;
       // Preserve the existing items so a transient error on a load-more
       // request doesn't blow away the list the user is browsing.
       final latest = state.valueOrNull ?? current;
@@ -196,9 +212,9 @@ abstract class CursorListController<T>
 
   /// Optimistically remove [item] from the rendered list (e.g. after the
   /// user blocks or unmatches a conversation). The caller is still
-  /// responsible for the corresponding API mutation + provider
-  /// invalidation; this just keeps the UI in sync with the mutation
-  /// result without waiting for a network round-trip.
+  /// responsible for the corresponding API mutation + refresh; this just
+  /// keeps the UI in sync with the mutation result without waiting for a
+  /// network round-trip.
   void removeOptimistically(T item) {
     removeWhereOptimistically((existing) => matchesItem(existing, item));
   }

@@ -334,8 +334,12 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
         );
   }
 
+  /// Forgets who this session swiped. They belong to the account, and an
+  /// invalidate keeps them so that a filter change does not bring them back.
+  void forgetSwipes() => _swipedUserIds.clear();
+
   Future<void> refresh() async {
-    _swipedUserIds.clear();
+    forgetSwipes();
     await _load();
   }
 }
