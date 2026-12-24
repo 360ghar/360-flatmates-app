@@ -24,16 +24,20 @@ class _PlainListController extends CursorListController<_PlainItem> {
   }
 
   int _callIndex = 0;
+  final cursors = <String?>[];
+  bool offline = false;
 
   @override
   Future<({List<_PlainItem> items, String? nextCursor, bool hasMore})>
   fetchPage({String? cursor}) async {
+    cursors.add(cursor);
+    if (offline) throw StateError('offline');
     final page = _pages[_callIndex++];
     return page;
   }
 
   @override
-  bool matchesItem(_PlainItem a, _PlainItem b) => a.id == b.id;
+  int itemKey(_PlainItem item) => item.id;
 }
 
 final _provider =
@@ -76,6 +80,79 @@ void main() {
       final secondState = container.read(_provider).valueOrNull!;
       expect(secondState.items.map((e) => e.id), [1, 2, 3, 4]);
       expect(secondState.hasMore, isFalse);
+    },
+  );
+
+  test(
+    'failed refresh preserves pagination, local edits and end of list',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final controller = container.read(_provider.notifier)
+        ..addPage(
+          const [_PlainItem(1, 'first')],
+          nextCursor: 'second',
+          hasMore: true,
+        )
+        ..addPage(const [_PlainItem(2, 'second')]);
+      await Future<void>.delayed(Duration.zero);
+      controller.offline = true;
+      final refresh = controller.refresh();
+      controller.upsertOptimistically(const _PlainItem(3, 'pending'));
+      await refresh;
+      expect(container.read(_provider).requireValue.items.map((e) => e.id), [
+        3,
+        1,
+      ]);
+      controller.offline = false;
+      await controller.loadMore();
+      expect(controller.cursors, [null, null, 'second']);
+      expect(container.read(_provider).requireValue.items.map((e) => e.id), [
+        3,
+        1,
+        2,
+      ]);
+      controller.offline = true;
+      await controller.refresh();
+      await controller.loadMore();
+      expect(controller.cursors, [null, null, 'second', null]);
+    },
+  );
+
+  test(
+    'overlapping pages preserve order, replace stale rows and confirm each key once',
+    () async {
+      for (var overlap = 0; overlap <= 8; overlap++) {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final first = List.generate(8, (i) => _PlainItem(i, 'cached'));
+        final next = List.generate(
+          8,
+          (i) => _PlainItem(8 - overlap + i, 'server'),
+        );
+        final controller = container.read(_provider.notifier)
+          ..addPage(first, nextCursor: 'next', hasMore: true)
+          ..addPage([...next, ...next]);
+        await Future<void>.delayed(Duration.zero);
+        controller.upsertOptimistically(_PlainItem(next.last.id, 'pending'));
+        await controller.loadMore();
+        final rows = container.read(_provider).requireValue.items;
+        expect(
+          rows.map((e) => e.id),
+          {
+            next.last.id,
+            ...first.map((e) => e.id),
+            ...next.map((e) => e.id),
+          }.toList(),
+        );
+        expect(
+          rows.where((e) => e.id >= 8 - overlap).map((e) => e.label),
+          everyElement('server'),
+        );
+        controller.addPage([]);
+        await controller.refresh();
+        expect(container.read(_provider).requireValue.items, isEmpty);
+      }
     },
   );
 }

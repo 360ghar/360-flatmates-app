@@ -23,7 +23,6 @@ abstract class CursorListController<T>
   /// Current cursor for the next page. Null means "first page" or "end of
   /// stream" — distinguished by [hasMore].
   String? _nextCursor;
-  bool _hasMore = true;
   bool _loadInFlight = false;
   bool _refreshAfterCurrentLoad = false;
   // Resolved once the coalesced reload triggered by [refresh] actually lands,
@@ -62,12 +61,9 @@ abstract class CursorListController<T>
       state = current == null
           ? const AsyncValue.loading()
           : AsyncValue.data(current.copyWith(clearError: true));
-      _nextCursor = null;
-      _hasMore = true;
       try {
         final page = await fetchPage(cursor: null);
         _nextCursor = page.nextCursor;
-        _hasMore = page.hasMore;
         state = AsyncValue.data(
           CursorListState<T>(
             items: _mergeOptimisticItems(page.items),
@@ -76,10 +72,12 @@ abstract class CursorListController<T>
         );
       } catch (e, st) {
         debugPrint('CursorListController.load failed: $e');
-        if (current == null) {
+        // A failed refresh cannot rewind pagination or undo local changes.
+        final latest = state.valueOrNull;
+        if (latest == null) {
           state = AsyncValue.error(e, st);
         } else {
-          state = AsyncValue.data(current.copyWith(error: e));
+          state = AsyncValue.data(latest.copyWith(error: e));
         }
       } finally {
         _loadInFlight = false;
@@ -97,9 +95,8 @@ abstract class CursorListController<T>
 
   /// Appends the next page if more pages exist. Drops re-entrant calls.
   Future<void> loadMore() async {
-    if (_loadInFlight || !_hasMore) return;
     final current = state.valueOrNull;
-    if (current == null) return;
+    if (_loadInFlight || current == null || !current.hasMore) return;
     _loadInFlight = true;
     state = AsyncValue.data(
       current.copyWith(isLoadingMore: true, clearError: true),
@@ -107,29 +104,18 @@ abstract class CursorListController<T>
     try {
       final page = await fetchPage(cursor: _nextCursor);
       _nextCursor = page.nextCursor;
-      _hasMore = page.hasMore;
       // Read the latest state at write time rather than the pre-await
       // snapshot, so concurrent mutations during the request (e.g. an
       // optimistic removal via removeOptimistically) are not clobbered.
       final latest = state.valueOrNull ?? current;
-      // Replace existing items (including optimistic placeholders) with their
-      // canonical server version when the new page confirms them, so stale
-      // fields or temporary ids don't linger after backend confirmation.
-      final substituted = latest.items.map((existing) {
-        for (final pageItem in page.items) {
-          if (matchesItem(existing, pageItem)) return pageItem;
-        }
-        return existing;
-      }).toList();
-      // Append only genuinely-new server items, dropping optimistics the new
-      // page actually confirms.
-      final newItems = page.items
-          .where((p) => !latest.items.any((e) => matchesItem(e, p)))
-          .toList();
-      _optimisticItems.removeWhere(
-        (opt) => page.items.any((pg) => matchesItem(pg, opt)),
-      );
-      final mergedItems = [...substituted, ...newItems];
+      // Replace confirmed rows in place and append unseen keys in server
+      // order. One index over the page avoids scanning both lists per row.
+      final incoming = {for (final row in page.items) itemKey(row): row};
+      _optimisticItems.removeWhere((row) => incoming.containsKey(itemKey(row)));
+      final mergedItems = [
+        for (final row in latest.items) incoming.remove(itemKey(row)) ?? row,
+        ...incoming.values,
+      ];
       state = AsyncValue.data(
         latest.copyWith(
           items: mergedItems,
@@ -216,40 +202,22 @@ abstract class CursorListController<T>
     );
   }
 
-  /// Equality semantics for optimistic updates and pagination dedup.
-  /// Subclasses must define this by a stable identifier (e.g. `a.id == b.id`).
-  ///
-  /// The default object `toString()` fallback is intentionally absent: a plain
-  /// model class with no `==`/`toString` override would compare equal for *any*
-  /// two instances, silently making `loadMore()` drop every page item as a
-  /// duplicate. Requiring an explicit override keeps that footgun closed.
-  bool matchesItem(T a, T b);
+  /// Domain identity shared by optimistic edits and server pagination.
+  Object itemKey(T item);
+
+  bool matchesItem(T a, T b) => itemKey(a) == itemKey(b);
 
   List<T> _mergeOptimisticItems(List<T> serverItems) {
-    if (_optimisticItems.isEmpty) return serverItems;
-
-    final merged = [...serverItems];
-    final pending = <T>[];
-    for (final optimistic in _optimisticItems) {
-      final serverIndex = merged.indexWhere(
-        (server) => matchesItem(server, optimistic),
-      );
-      if (serverIndex == -1) {
-        pending.add(optimistic);
-      } else {
-        final serverItem = merged.removeAt(serverIndex);
-        merged.insert(0, serverItem);
-      }
-    }
-    _optimisticItems
-      ..clear()
-      ..addAll(pending);
-
-    for (final optimistic in pending.reversed) {
-      merged.removeWhere((server) => matchesItem(server, optimistic));
-      merged.insert(0, optimistic);
-    }
-    return merged;
+    final byKey = {for (final row in serverItems) itemKey(row): row};
+    final confirmed = <T>[];
+    _optimisticItems.removeWhere((item) {
+      final server = byKey.remove(itemKey(item));
+      if (server == null) return false;
+      confirmed.add(server);
+      return true;
+    });
+    // Preserve the existing priority of pending and promoted confirmations.
+    return [..._optimisticItems, ...confirmed.reversed, ...byKey.values];
   }
 }
 
@@ -305,9 +273,7 @@ class ConversationsListController
   }
 
   @override
-  bool matchesItem(ConversationSummaryModel a, ConversationSummaryModel b) {
-    return a.id == b.id;
-  }
+  int itemKey(ConversationSummaryModel item) => item.id;
 }
 
 class IncomingLikesController extends CursorListController<IncomingLikeModel> {
@@ -324,9 +290,7 @@ class IncomingLikesController extends CursorListController<IncomingLikeModel> {
   }
 
   @override
-  bool matchesItem(IncomingLikeModel a, IncomingLikeModel b) {
-    return a.peer.id == b.peer.id;
-  }
+  int itemKey(IncomingLikeModel item) => item.peer.id;
 }
 
 class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
@@ -343,13 +307,12 @@ class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
   }
 
   @override
-  bool matchesItem(OutgoingLikeModel a, OutgoingLikeModel b) {
-    if (a.targetType != b.targetType) return false;
-    if (a.targetType == SwipeTargetType.property) {
-      return a.property?.id == b.property?.id;
-    }
-    return a.peer?.id == b.peer?.id;
-  }
+  Object itemKey(OutgoingLikeModel item) => (
+    item.targetType,
+    item.targetType == SwipeTargetType.property
+        ? item.property?.id
+        : item.peer?.id,
+  );
 }
 
 final conversationsListControllerProvider =
