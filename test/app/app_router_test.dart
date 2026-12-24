@@ -1,9 +1,19 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flatmates_app/app/router/app_router.dart';
-import 'package:flatmates_app/features/auth/domain/auth_state.dart';
-import 'package:flatmates_app/features/bootstrap/domain/bootstrap_models.dart';
+import 'package:flatmates_app/core/providers.dart';
+import 'package:flatmates_app/features/auth/auth_controller.dart';
+import 'package:flatmates_app/features/auth/presentation/enter_phone_page.dart';
+import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
+import 'package:flatmates_app/features/profile/legal_content_page.dart';
+import 'package:flatmates_app/l10n/gen/app_localizations.dart';
+
+import '../helpers/test_helpers.dart';
 
 void main() {
   group('shouldForceSplashForBootstrap', () {
@@ -373,5 +383,45 @@ void main() {
     test('does not block notifications', () {
       expect(isOnboardingBlockedRoute('/notifications'), isFalse);
     });
+  });
+
+  group('legal pages while logged out', () {
+    for (final path in ['/terms-of-service', '/privacy-policy']) {
+      testWidgets('$path opens from the sign-in page', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        resetTestAppPreferences();
+        final prefs = await testAppPreferences;
+        final container = ProviderContainer(
+          overrides: [
+            appConfigProvider.overrideWithValue(fakeAppConfig()),
+            appPreferencesProvider.overrideWithValue(prefs),
+            authControllerProvider.overrideWith(FakeAuthController.new),
+            bootstrapControllerProvider.overrideWith(
+              FakeBootstrapController.new,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final router = container.read(appRouterProvider);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              routerConfig: router,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(EnterPhonePage), findsOneWidget);
+
+        unawaited(router.push(path));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.byType(LegalContentPage), findsOneWidget);
+      });
+    }
   });
 }

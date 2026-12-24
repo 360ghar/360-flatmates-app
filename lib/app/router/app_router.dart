@@ -139,6 +139,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location == '/otp' ||
           location == '/forgot-password' ||
           location == '/reset-password';
+      // The sign-in page links to these. Not auth routes: a signed-in user who
+      // opens one stays on it.
+      final isLegalPage =
+          location == '/terms-of-service' || location == '/privacy-policy';
       final isAddPhone = location == '/add-phone';
       final isSetPassword = location == '/set-password';
       final isOnboarding = location == '/onboarding';
@@ -149,7 +153,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       if (!auth.isLoggedIn) {
-        return isAuthRoute ? null : '/enter-phone';
+        return isAuthRoute || isLegalPage ? null : '/enter-phone';
       }
 
       // Requirement 6: mandatory set-password after an OTP verify or backend
@@ -194,7 +198,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (auth.authStage == AuthStage.identifierVerification) {
         if (!auth.sessionAuthenticated) {
-          return isAuthRoute ? null : '/enter-phone';
+          return isAuthRoute || isLegalPage ? null : '/enter-phone';
         }
         final localRedirect = authenticatedIdentifierVerificationRedirect(
           location: location,
