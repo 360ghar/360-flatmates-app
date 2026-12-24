@@ -408,32 +408,6 @@ class DiscoverRepository {
     return const [];
   }
 
-  /// Resolves a listing's smoking value, preferring the split field and
-  /// falling back to the legacy combined [smoking_drinking] value.
-  String? _listingSmoking(Map<String, dynamic>? preferences) {
-    final direct = preferences?['smoking'];
-    if (direct is String && direct.trim().isNotEmpty) return direct.trim();
-    return switch (preferences?['smoking_drinking']) {
-      'smoke_outside' || 'both_fine' => 'regularly',
-      _ => null,
-    };
-  }
-
-  /// Resolves a listing's drinking value, preferring the split field and
-  /// falling back to the legacy combined [smoking_drinking] value.
-  String? _listingDrinking(Map<String, dynamic>? preferences) {
-    final direct = preferences?['drinking'];
-    if (direct is String && direct.trim().isNotEmpty) return direct.trim();
-    return switch (preferences?['smoking_drinking']) {
-      'drink_occasionally' => 'occasionally',
-      // 'both_fine' resolves to occasional drinking, matching the web
-      // onboarding-store migration (smoking 'regularly' + drinking
-      // 'occasionally') so both surfaces agree on the legacy value.
-      'both_fine' => 'occasionally',
-      _ => null,
-    };
-  }
-
   List<PropertyListing> _applyDealBreakerFilter(
     List<PropertyListing> listings,
     List<String> userNonNegotiables,
@@ -453,14 +427,14 @@ class DiscoverRepository {
             }
             break;
           case 'no_smoking':
-            final listingSmoking = _listingSmoking(listing.preferences);
+            final listingSmoking = lifestyleSmoking(listing.preferences);
             if (listingSmoking == 'occasionally' ||
                 listingSmoking == 'regularly') {
               return false;
             }
             break;
           case 'no_drinking':
-            final listingDrinking = _listingDrinking(listing.preferences);
+            final listingDrinking = lifestyleDrinking(listing.preferences);
             if (listingDrinking == 'occasionally' ||
                 listingDrinking == 'regularly') {
               return false;

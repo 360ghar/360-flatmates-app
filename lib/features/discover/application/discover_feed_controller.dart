@@ -571,14 +571,13 @@ final filteredListingsProvider = Provider<List<PropertyListing>>((ref) {
   );
   final items = feedState.$1;
   final filters = feedState.$2;
-  final profile = ref.watch(
-    bootstrapControllerProvider.select((s) => s.valueOrNull?.profile),
+  final currentUserId = ref.watch(
+    bootstrapControllerProvider.select((s) => s.valueOrNull?.profile.id),
   );
   return applyDiscoverListingFilters(
     items: items,
     filters: filters,
-    currentUserId: profile?.id,
-    profile: profile,
+    currentUserId: currentUserId,
   );
 });
 
@@ -586,7 +585,6 @@ List<PropertyListing> applyDiscoverListingFilters({
   required List<PropertyListing> items,
   required DiscoverFilters filters,
   required int? currentUserId,
-  dynamic profile,
 }) {
   final query = filters.query?.trim().toLowerCase() ?? '';
 
@@ -601,8 +599,8 @@ List<PropertyListing> applyDiscoverListingFilters({
         filters.bedrooms == null || item.bedrooms == filters.bedrooms;
 
     final prefs = item.preferences ?? const <String, dynamic>{};
-    final smokingValue = _smokingValue(prefs);
-    final drinkingValue = _drinkingValue(prefs);
+    final smokingValue = lifestyleSmoking(prefs);
+    final drinkingValue = lifestyleDrinking(prefs);
     final hasPets = listingHasPets(prefs);
 
     final matchesPets = switch (filters.pets) {
@@ -667,20 +665,25 @@ List<PropertyListing> applyDiscoverListingFilters({
                 )),
     };
 
-    final searchable = [
-      item.title,
-      item.locality,
-      item.subLocality,
-      item.city,
-      item.description,
-      item.ownerName,
-      ...item.tags,
-      ...item.features,
-    ].whereType<String>().join(' ').toLowerCase();
+    final matchesQuery =
+        query.isEmpty ||
+        [
+          item.title,
+          item.locality,
+          item.subLocality,
+          item.city,
+          item.description,
+          item.ownerName,
+          ...item.tags,
+          ...item.features,
+        ].whereType<String>().join(' ').toLowerCase().contains(query);
 
-    final matchesQuery = query.isEmpty || searchable.contains(query);
-
-    final matchesVibe = _matchesVibe(filters.vibe, item, profile);
+    final matchesVibe = _matchesVibe(
+      filters.vibe,
+      prefs,
+      smokingValue ?? '',
+      hasPets,
+    );
     final matchesMoveIn = listingMatchesMoveInFilter(
       item.availableFrom,
       filters.moveInTimeline,
@@ -715,39 +718,18 @@ bool _matchesFurnishing(PropertyListing item, List<String> furnishing) {
   return furnishing.any((f) => item.features.contains(f));
 }
 
-/// Listing-side smoking value with legacy [smoking_drinking] fallback.
-String? _smokingValue(Map<String, dynamic> prefs) {
-  final direct = prefs['smoking'];
-  if (direct is String && direct.trim().isNotEmpty) return direct.trim();
-  return switch (prefs['smoking_drinking']) {
-    'smoke_outside' || 'both_fine' => 'regularly',
-    _ => null,
-  };
-}
-
-/// Listing-side drinking value with legacy [smoking_drinking] fallback.
-String? _drinkingValue(Map<String, dynamic> prefs) {
-  final direct = prefs['drinking'];
-  if (direct is String && direct.trim().isNotEmpty) return direct.trim();
-  return switch (prefs['smoking_drinking']) {
-    'drink_occasionally' => 'occasionally',
-    // 'both_fine' resolves to occasional drinking, matching the web
-    // onboarding-store migration (smoking 'regularly' + drinking
-    // 'occasionally') so both surfaces agree on the legacy value.
-    'both_fine' => 'occasionally',
-    _ => null,
-  };
-}
-
-bool _matchesVibe(String? vibe, PropertyListing listing, dynamic profile) {
+bool _matchesVibe(
+  String? vibe,
+  Map<String, dynamic> prefs,
+  String smoking,
+  bool hasPets,
+) {
   if (vibe == null) return true;
 
-  final prefs = listing.preferences ?? const {};
-  final smoking = _smokingValue(prefs) ?? '';
-  final guests = prefs['guests_policy'] as String? ?? '';
-  final parties = prefs['parties_at_home'] as String? ?? '';
-  final workStyle = prefs['work_style'] as String? ?? '';
-  final pets = prefs['pets'] as String? ?? '';
+  final guestsValue = prefs['guests_policy'];
+  final guests = guestsValue is String ? guestsValue : '';
+  final parties = listingPartiesAtHome(prefs) ?? '';
+  final workStyle = prefs['work_style'];
 
   switch (vibe) {
     case 'quiet':
@@ -766,7 +748,7 @@ bool _matchesVibe(String? vibe, PropertyListing listing, dynamic profile) {
     case 'student':
       return true;
     case 'pet':
-      return pets == 'have_pets' || pets == 'pet_friendly';
+      return hasPets;
     default:
       return true;
   }
