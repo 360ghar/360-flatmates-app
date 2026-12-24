@@ -303,7 +303,8 @@ void main() {
       final recorder = api();
       final chats = recorder.container.read(chatsRepositoryProvider);
 
-      await chats.sendMessage(conversationId: 10, body: 'Hello');
+      // The thread needs the id of the stored message (MessageOut).
+      expect(await chats.sendMessage(conversationId: 10, body: 'Hello'), 1);
       expectBodyMatchesContract(recorder.lastBody, 'MessageCreate');
       expect(recorder.lastBody['message_type'], 'text');
 

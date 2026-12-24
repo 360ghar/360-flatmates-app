@@ -202,14 +202,15 @@ class ChatsRepository {
     );
   }
 
-  Future<void> sendMessage({
+  /// Returns the id of the stored message, or null when the answer has none.
+  Future<int?> sendMessage({
     required int conversationId,
     String? body,
     String? attachmentUrl,
     MessageType messageType = MessageType.text,
     Map<String, dynamic>? metadata,
   }) async {
-    await _ref
+    final response = await _ref
         .read(apiClientProvider)
         .post(
           FlatmatesEndpoints.conversationMessages(conversationId),
@@ -220,6 +221,8 @@ class ChatsRepository {
             'metadata': ?metadata,
           },
         );
+    final data = response.data;
+    return data is Map ? (data['id'] as num?)?.toInt() : null;
   }
 
   /// One page of `GET /flatmates/matches`.

@@ -25,7 +25,8 @@ class MessagesState {
   /// refetch on each Broadcast event, older pages on scroll back).
   final List<ChatMessage> messages;
 
-  /// Optimistic messages (negative ids) not yet confirmed by the backend.
+  /// Optimistic messages not yet seen in a page from the backend. The id is
+  /// negative until the send returns the real one.
   final List<ChatMessage> pendingMessages;
 
   final bool isLoading;
@@ -71,7 +72,9 @@ class MessagesState {
 
 /// Removes pending messages that the backend has confirmed, greedily
 /// consuming one real row per pending message so a double-send of identical
-/// text keeps the second bubble until its own row arrives.
+/// text keeps the second bubble until its own row arrives. Sender, content and
+/// time decide only while the send is in flight; after that the id does, so a
+/// wrong device clock cannot leave a second copy.
 @visibleForTesting
 List<ChatMessage> pruneConfirmedPending(
   List<ChatMessage> real,
@@ -109,6 +112,7 @@ List<ChatMessage> mergeMessages(
 }
 
 bool _confirms(ChatMessage real, ChatMessage pending) {
+  if (pending.id > 0) return real.id == pending.id;
   return real.senderId == pending.senderId &&
       real.messageType == pending.messageType &&
       (real.body ?? '') == (pending.body ?? '') &&
@@ -282,8 +286,9 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     );
 
     final repo = ref.read(chatsRepositoryProvider);
+    final int? sentId;
     try {
-      await repo.sendMessage(
+      sentId = await repo.sendMessage(
         conversationId: conversationId,
         body: body,
         attachmentUrl: attachmentUrl,
@@ -299,7 +304,13 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
       rethrow;
     }
 
-    state = state.copyWith(isSending: false);
+    state = state.copyWith(
+      isSending: false,
+      pendingMessages: pruneConfirmedPending(state.messages, [
+        for (final m in state.pendingMessages)
+          m.id == optimistic.id ? m.copyWith(id: sentId ?? m.id) : m,
+      ]),
+    );
     unawaited(refreshKeepingList(ref, conversationsListControllerProvider));
 
     // The POST succeeded; keep the optimistic bubble even if this refetch

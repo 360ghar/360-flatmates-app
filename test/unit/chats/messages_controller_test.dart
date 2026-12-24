@@ -1,7 +1,13 @@
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
+import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/chats/application/messages_controller.dart';
-import 'package:flatmates_app/features/chats/domain/chat_models.dart';
+import 'package:flatmates_app/features/chats/chats_repository.dart';
+
+import '../../helpers/test_helpers.dart';
 
 ChatMessage _msg({
   required int id,
@@ -22,7 +28,98 @@ ChatMessage _msg({
   );
 }
 
+/// A server whose clock is [skew] away from the device's. A Broadcast refetch
+/// may land while a send is still in flight ([onStored]).
+class _SkewedServer extends ChatsRepository {
+  _SkewedServer(super.ref, this.skew);
+
+  final Duration skew;
+  final rows = <ChatMessage>[];
+  bool readFails = false;
+  Future<void> Function()? onStored;
+
+  @override
+  Future<MessagesPage> fetchMessages(
+    int conversationId, {
+    String? cursor,
+    int limit = 50,
+  }) async {
+    if (readFails) throw StateError('offline');
+    return MessagesPage(messages: [...rows], hasMore: false);
+  }
+
+  @override
+  Future<int?> sendMessage({
+    required int conversationId,
+    String? body,
+    String? attachmentUrl,
+    MessageType messageType = MessageType.text,
+    Map<String, dynamic>? metadata,
+  }) async {
+    final id = 100 + rows.length;
+    rows.add(
+      _msg(
+        id: id,
+        senderId: fakeBootstrapData().profile.id,
+        body: body,
+        createdAt: DateTime.now().add(skew),
+      ),
+    );
+    await onStored?.call();
+    return id;
+  }
+
+  @override
+  Future<
+    ({List<ConversationSummaryModel> items, String? nextCursor, bool hasMore})
+  >
+  fetchConversationsPage({String? cursor, int limit = 20}) async => (
+    items: const <ConversationSummaryModel>[],
+    nextCursor: null,
+    hasMore: false,
+  );
+}
+
 void main() {
+  test(
+    'a sent message is shown once, whatever the device clock says',
+    () async {
+      final seed = DateTime.now().microsecondsSinceEpoch;
+      final random = Random(seed);
+      for (var run = 0; run < 60; run++) {
+        final skew = Duration(minutes: random.nextInt(241) - 120);
+        late _SkewedServer server;
+        final container = ProviderContainer(
+          overrides: [
+            bootstrapControllerProvider.overrideWith(
+              FakeBootstrapController.new,
+            ),
+            chatsRepositoryProvider.overrideWith(
+              (ref) => server = _SkewedServer(ref, skew),
+            ),
+          ],
+        );
+        final provider = messagesControllerProvider(10);
+        container.listen(provider, (_, _) {});
+        final messages = container.read(provider.notifier);
+        await container.read(bootstrapControllerProvider.future);
+        await pumpEventQueue();
+
+        for (var send = 0; send < 4; send++) {
+          server.onStored = random.nextBool() ? messages.refetchLatest : null;
+          server.readFails = random.nextInt(3) == 0;
+          await messages.sendMessage(body: random.nextBool() ? 'ok' : 'yes');
+          expect(
+            container.read(provider).displayMessages.map((m) => m.body),
+            server.rows.map((m) => m.body),
+            reason: 'seed $seed, run $run, send $send, skew $skew',
+          );
+        }
+        container.dispose();
+      }
+    },
+  );
+
   group('pruneConfirmedPending', () {
     test('removes a pending message confirmed by a matching real row', () {
       final now = DateTime(2025, 5, 15, 14, 30);
