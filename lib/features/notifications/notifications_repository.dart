@@ -57,25 +57,17 @@ class NotificationsRepository {
   /// Fetches a single page of the user's notifications using cursor pagination.
   /// The backend wraps all list endpoints in
   /// `{ items, next_cursor, has_more, limit }`.
-  Future<({List<NotificationModel> items, String? nextCursor, bool hasMore})>
-  fetchNotificationsPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(
-          FlatmatesEndpoints.notifications,
-          queryParameters: queryParameters,
-        );
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(
-      data,
-      NotificationModel.fromJson,
-      label: 'notifications',
-    );
-  }
+  Future<CursorPage<NotificationModel>> fetchNotificationsPage({
+    String? cursor,
+    int limit = 20,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.notifications,
+    NotificationModel.fromJson,
+    label: 'notifications',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// `GET /flatmates/notifications/unread-count`: the number of unread
   /// notifications across every page, not only the pages loaded.

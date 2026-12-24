@@ -16,108 +16,60 @@ class ChatsRepository {
 
   final Ref _ref;
 
-  /// Largest page the API serves (`limit` above 100 is a 422).
-  static const _maxPageSize = 100;
-
-  /// Reads every page of a cursor list. Used where the whole list is needed.
-  Future<List<T>> _readAll<T>(
-    Future<({List<T> items, String? nextCursor, bool hasMore})> Function(
-      String? cursor,
-    )
-    fetchPage,
-  ) async {
-    final all = <T>[];
-    String? cursor;
-    while (true) {
-      final page = await fetchPage(cursor);
-      all.addAll(page.items);
-      final next = page.nextCursor;
-      if (!page.hasMore || next == null || next.isEmpty) break;
-      cursor = next;
-    }
-    return all;
-  }
-
   /// Fetches a single page of conversations using cursor pagination. The
   /// backend wraps all list endpoints in
   /// `{ items, next_cursor, has_more, limit }`.
-  Future<
-    ({List<ConversationSummaryModel> items, String? nextCursor, bool hasMore})
-  >
-  fetchConversationsPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(
-          FlatmatesEndpoints.conversations,
-          queryParameters: queryParameters,
-        );
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(
-      data,
-      ConversationSummaryModel.fromJson,
-      label: 'conversations',
-    );
-  }
+  Future<CursorPage<ConversationSummaryModel>> fetchConversationsPage({
+    String? cursor,
+    int limit = 20,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.conversations,
+    ConversationSummaryModel.fromJson,
+    label: 'conversations',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// Every conversation: follows `next_cursor` until the list ends.
-  Future<List<ConversationSummaryModel>> fetchConversations() => _readAll(
-    (cursor) => fetchConversationsPage(cursor: cursor, limit: _maxPageSize),
+  Future<List<ConversationSummaryModel>> fetchConversations() => readAllPages(
+    (cursor) => fetchConversationsPage(cursor: cursor, limit: kMaxPageSize),
   );
 
   /// Fetches a single page of incoming likes using cursor pagination.
-  Future<({List<IncomingLikeModel> items, String? nextCursor, bool hasMore})>
-  fetchIncomingLikesPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(
-          FlatmatesEndpoints.incomingLikes,
-          queryParameters: queryParameters,
-        );
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(
-      data,
-      IncomingLikeModel.fromJson,
-      label: 'incomingLikes',
-    );
-  }
+  Future<CursorPage<IncomingLikeModel>> fetchIncomingLikesPage({
+    String? cursor,
+    int limit = 20,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.incomingLikes,
+    IncomingLikeModel.fromJson,
+    label: 'incomingLikes',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// Every incoming like: follows `next_cursor` until the list ends.
-  Future<List<IncomingLikeModel>> fetchIncomingLikes() => _readAll(
-    (cursor) => fetchIncomingLikesPage(cursor: cursor, limit: _maxPageSize),
+  Future<List<IncomingLikeModel>> fetchIncomingLikes() => readAllPages(
+    (cursor) => fetchIncomingLikesPage(cursor: cursor, limit: kMaxPageSize),
   );
 
   /// Fetches a single page of outgoing likes using cursor pagination.
-  Future<({List<OutgoingLikeModel> items, String? nextCursor, bool hasMore})>
-  fetchOutgoingLikesPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(
-          FlatmatesEndpoints.outgoingLikes,
-          queryParameters: queryParameters,
-        );
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(
-      data,
-      OutgoingLikeModel.fromJson,
-      label: 'outgoingLikes',
-    );
-  }
+  Future<CursorPage<OutgoingLikeModel>> fetchOutgoingLikesPage({
+    String? cursor,
+    int limit = 20,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.outgoingLikes,
+    OutgoingLikeModel.fromJson,
+    label: 'outgoingLikes',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// Every outgoing like: follows `next_cursor` until the list ends.
-  Future<List<OutgoingLikeModel>> fetchOutgoingLikes() => _readAll(
-    (cursor) => fetchOutgoingLikesPage(cursor: cursor, limit: _maxPageSize),
+  Future<List<OutgoingLikeModel>> fetchOutgoingLikes() => readAllPages(
+    (cursor) => fetchOutgoingLikesPage(cursor: cursor, limit: kMaxPageSize),
   );
 
   Future<int?> matchIncomingLike({
@@ -179,21 +131,13 @@ class ChatsRepository {
     String? cursor,
     int limit = 50,
   }) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(
-          FlatmatesEndpoints.conversationMessages(conversationId),
-          queryParameters: queryParameters,
-        );
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    final page = parsePagedEnvelope(
-      data,
+    final page = await fetchCursorPage(
+      _ref.read(apiClientProvider),
+      FlatmatesEndpoints.conversationMessages(conversationId),
       ChatMessage.fromJson,
       label: 'messages',
+      limit: limit,
+      cursor: cursor,
     );
     return MessagesPage(
       messages: page.items,
@@ -226,22 +170,17 @@ class ChatsRepository {
   }
 
   /// One page of `GET /flatmates/matches`.
-  Future<({List<MatchSummaryModel> items, String? nextCursor, bool hasMore})>
-  fetchMatchesPage({String? cursor, int limit = _maxPageSize}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(FlatmatesEndpoints.matches, queryParameters: queryParameters);
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(
-      data,
-      MatchSummaryModel.fromJson,
-      label: 'matches',
-    );
-  }
+  Future<CursorPage<MatchSummaryModel>> fetchMatchesPage({
+    String? cursor,
+    int limit = kMaxPageSize,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.matches,
+    MatchSummaryModel.fromJson,
+    label: 'matches',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// The phone of [peerId], from the match contact route
   /// (`GET /flatmates/matches/{match_id}/contact`), or null when there is no
@@ -250,7 +189,7 @@ class ChatsRepository {
   /// This is the only way the app learns a peer phone: the peer payloads carry
   /// none. The match id is found in the user's matches.
   Future<String?> fetchMatchPhone(int peerId) async {
-    final matches = await _readAll(
+    final matches = await readAllPages(
       (cursor) => fetchMatchesPage(cursor: cursor),
     );
     final match = matches

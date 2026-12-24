@@ -123,35 +123,22 @@ class VisitsRepository {
   /// Returns the parsed items plus the cursor metadata callers need to fetch
   /// the next page. The backend wraps all list endpoints in
   /// `{ items, next_cursor, has_more, limit }`.
-  Future<({List<VisitItem> items, String? nextCursor, bool hasMore})>
-  fetchVisitsPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(FlatmatesEndpoints.visits, queryParameters: queryParameters);
-    final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-    return parsePagedEnvelope(data, VisitItem.fromJson, label: 'visits');
-  }
+  Future<CursorPage<VisitItem>> fetchVisitsPage({
+    String? cursor,
+    int limit = 20,
+  }) => fetchCursorPage(
+    _ref.read(apiClientProvider),
+    FlatmatesEndpoints.visits,
+    VisitItem.fromJson,
+    label: 'visits',
+    limit: limit,
+    cursor: cursor,
+  );
 
   /// The full list: follows `next_cursor` until the list ends.
-  Future<List<VisitItem>> fetchVisits() async {
-    final items = <VisitItem>[];
-    String? cursor;
-    while (true) {
-      final page = await fetchVisitsPage(cursor: cursor, limit: 100);
-      items.addAll(page.items);
-      if (!page.hasMore ||
-          page.nextCursor == null ||
-          page.nextCursor!.isEmpty) {
-        break;
-      }
-      cursor = page.nextCursor;
-    }
-    return items;
-  }
+  Future<List<VisitItem>> fetchVisits() => readAllPages(
+    (cursor) => fetchVisitsPage(cursor: cursor, limit: kMaxPageSize),
+  );
 
   /// `POST /visits` for a flatmate meet. Returns the created visit.
   ///

@@ -375,25 +375,18 @@ class ListingsRepository {
   /// First page is **merged** with the durable owner cache so:
   /// - just-created pending listings never disappear if the server page lags
   /// - cold start still shows recently created rows when bootstrap is slow
-  Future<({List<PropertyListing> items, String? nextCursor, bool hasMore})>
-  fetchMyListingsPage({String? cursor, int limit = 20}) async {
-    final queryParameters = <String, dynamic>{'limit': limit};
-    if (cursor != null && cursor.isNotEmpty) {
-      queryParameters['cursor'] = cursor;
-    }
-
+  Future<CursorPage<PropertyListing>> fetchMyListingsPage({
+    String? cursor,
+    int limit = 20,
+  }) async {
     try {
-      final response = await _ref
-          .watch(apiClientProvider)
-          .get(
-            FlatmatesEndpoints.myProperties,
-            queryParameters: queryParameters,
-          );
-      final data = Map<String, dynamic>.from(response.data as Map? ?? const {});
-      final page = parsePagedEnvelope(
-        data,
+      final page = await fetchCursorPage(
+        _ref.watch(apiClientProvider),
+        FlatmatesEndpoints.myProperties,
         PropertyListingDto.fromJson,
         label: 'myListings',
+        limit: limit,
+        cursor: cursor,
       );
 
       final isFirstPage = cursor == null || cursor.isEmpty;
