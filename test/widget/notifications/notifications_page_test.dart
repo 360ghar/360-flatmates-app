@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
+import 'package:flatmates_app/core/utils/cursor_list_controller.dart';
 import 'package:flatmates_app/features/notifications/notifications_list_controller.dart';
 import 'package:flatmates_app/features/notifications/notifications_page.dart';
 import 'package:flatmates_app/features/notifications/notifications_repository.dart';

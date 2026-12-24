@@ -1,7 +1,7 @@
 import 'package:flatmates_app/app/account_scope.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/core/storage/app_preferences.dart';
-import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
+import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
 import 'package:flatmates_app/features/notifications/notifications_list_controller.dart';
 import 'package:flatmates_app/features/settings/data/blocked_users_list_controller.dart';
 import 'package:flatmates_app/features/settings/settings_controller.dart';

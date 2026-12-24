@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../chats/application/cursor_list_controller.dart';
+import '../../core/utils/cursor_list_controller.dart';
 import '../discover/domain/property_listing.dart';
 import 'listings_repository.dart';
 

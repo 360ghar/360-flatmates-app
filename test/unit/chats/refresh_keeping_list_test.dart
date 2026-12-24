@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/network/api_client.dart';
 import 'package:flatmates_app/core/providers.dart';
-import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
+import 'package:flatmates_app/core/utils/cursor_list_controller.dart';
+import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
 
 import '../../helpers/test_helpers.dart';
 

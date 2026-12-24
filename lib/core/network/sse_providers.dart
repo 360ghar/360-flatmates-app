@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/chats/application/cursor_list_controller.dart';
+import '../utils/cursor_list_controller.dart';
+import '../../features/chats/application/chat_list_controllers.dart';
 import '../../features/chats/application/messages_controller.dart';
 import '../../features/notifications/notifications_list_controller.dart';
 import '../../features/notifications/notifications_repository.dart';
@@ -31,7 +32,7 @@ final flatmatesRealtimeEventProvider = StreamProvider<FlatmatesRealtimeEvent>((
 });
 
 // -- Event router ------------------------------------------------------------
-// Watches the event stream and invalidates the relevant Riverpod providers
+// Watches the event stream and refreshes the relevant Riverpod providers
 // so the UI refreshes in real-time without manual pull-to-refresh.
 //
 // Contract matches backend FLATMATES_REALTIME_EVENTS:
@@ -52,18 +53,18 @@ final flatmatesRealtimeEventRouterProvider = Provider<void>((ref) {
 void routeFlatmatesRealtimeEvent(Ref ref, FlatmatesRealtimeEvent event) {
   switch (event.type) {
     case 'new_match':
-      _invalidateMatchState(ref);
+      unawaited(refreshChatListControllers(ref));
       break;
     case 'new_notification':
       _routeNotificationEvent(ref, event.data);
       break;
     case 'visit_updated':
       ref.invalidate(visitsProvider);
-      ref.invalidate(visitsListControllerProvider);
+      unawaited(refreshKeepingList(ref, visitsListControllerProvider));
       break;
     case 'new_message':
     case 'conversation_updated':
-      _invalidateConversationState(ref);
+      _refreshConversations(ref);
       final conversationId =
           _intAt(event.data, const ['conversation_id']) ??
           _intAt(event.data, const ['data', 'conversation_id']);
@@ -80,7 +81,7 @@ void routeFlatmatesRealtimeEvent(Ref ref, FlatmatesRealtimeEvent event) {
 }
 
 void _routeNotificationEvent(Ref ref, Map<String, dynamic> data) {
-  ref.invalidate(notificationsListControllerProvider);
+  unawaited(refreshKeepingList(ref, notificationsListControllerProvider));
   ref.invalidate(notificationsUnreadCountProvider);
 
   final typeKey =
@@ -93,7 +94,7 @@ void _routeNotificationEvent(Ref ref, Map<String, dynamic> data) {
   switch (typeKey) {
     case 'flatmate_new_message':
     case 'new_message':
-      _invalidateConversationState(ref);
+      _refreshConversations(ref);
       final route =
           _stringAt(data, const ['route']) ??
           _stringAt(data, const ['data', 'route']);
@@ -104,20 +105,15 @@ void _routeNotificationEvent(Ref ref, Map<String, dynamic> data) {
       break;
     case 'flatmate_new_match':
     case 'new_match':
-      _invalidateMatchState(ref);
+      unawaited(refreshChatListControllers(ref));
       break;
     default:
       debugPrint('RealtimeRouter: unhandled notification typeKey=$typeKey');
   }
 }
 
-void _invalidateMatchState(Ref ref) {
-  _invalidateConversationState(ref);
-  _invalidateLikeState(ref);
-}
-
-void _invalidateConversationState(Ref ref) {
-  ref.invalidate(conversationsListControllerProvider);
+void _refreshConversations(Ref ref) {
+  unawaited(refreshKeepingList(ref, conversationsListControllerProvider));
 }
 
 /// Refreshes an open thread over HTTP when the user channel broadcasts a
@@ -131,11 +127,6 @@ void _refreshConversationThread(Ref ref, int conversationId) {
           .refetchLatest(),
     );
   }
-}
-
-void _invalidateLikeState(Ref ref) {
-  ref.invalidate(incomingLikesListControllerProvider);
-  ref.invalidate(outgoingLikesListControllerProvider);
 }
 
 /// The conversation id of an in-app route (`/chats/{id}`) or a push route

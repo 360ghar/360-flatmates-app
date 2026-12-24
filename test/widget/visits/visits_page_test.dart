@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
-import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
+import 'package:flatmates_app/core/utils/cursor_list_controller.dart';
 import 'package:flatmates_app/features/visits/application/visits_list_controller.dart';
 import 'package:flatmates_app/features/shared/presentation/flatmates_button.dart';
 import 'package:flatmates_app/features/visits/visits_page.dart';

@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../settings/data/blocked_users_list_controller.dart';
 import '../chats_repository.dart';
-import 'cursor_list_controller.dart';
+import '../../../core/utils/cursor_list_controller.dart';
+import 'chat_list_controllers.dart';
 
 class ChatActionsController {
   ChatActionsController(this._ref);
@@ -15,12 +16,12 @@ class ChatActionsController {
 
   Future<void> blockUser(int peerId) async {
     await _repository.blockUser(peerId);
-    // Blocking removes the conversation and any pending likes from the peer,
-    // so refresh the lists the user returns to after blocking. The blocked
-    // list gains the peer: refresh it in place so a failed refetch keeps the
-    // rows Settings already shows.
+    // Blocking removes the conversation and any pending likes from the peer.
+    // The blocked list gains the peer: refresh it in place so a failed refetch
+    // keeps the rows Settings already shows.
     unawaited(refreshKeepingList(_ref, blockedUsersListControllerProvider));
-    await invalidateChatListControllers(_ref);
+    _dropPeerRows(peerId);
+    await refreshChatListControllers(_ref);
   }
 
   Future<void> reportUser(int peerId, String reason) async {
@@ -33,8 +34,23 @@ class ChatActionsController {
 
   Future<void> unmatchConversation(int conversationId, int peerId) async {
     await _repository.unmatchConversation(conversationId, peerId);
-    // Unmatching drops the conversation; refresh so the stale row disappears.
-    await invalidateChatListControllers(_ref);
+    _dropPeerRows(peerId);
+    await refreshChatListControllers(_ref);
+  }
+
+  /// Takes the peer's conversation and like off the lists that are loaded, so
+  /// the rows are gone even when the reload that follows fails.
+  void _dropPeerRows(int peerId) {
+    if (_ref.exists(conversationsListControllerProvider)) {
+      _ref
+          .read(conversationsListControllerProvider.notifier)
+          .removeWhereOptimistically((c) => c.peer.id == peerId);
+    }
+    if (_ref.exists(incomingLikesListControllerProvider)) {
+      _ref
+          .read(incomingLikesListControllerProvider.notifier)
+          .removePeerOptimistically(peerId);
+    }
   }
 
   /// Submits QnA answers and returns the refreshed conversation, or null
@@ -63,7 +79,7 @@ class ChatActionsController {
       peerId: peerId,
       contextPropertyId: contextPropertyId,
     );
-    await invalidateChatListControllers(_ref);
+    await refreshChatListControllers(_ref);
     return conversationId;
   }
 
@@ -78,7 +94,7 @@ class ChatActionsController {
       peerId: peerId,
       initialMessage: initialMessage,
     );
-    await invalidateChatListControllers(_ref);
+    await refreshChatListControllers(_ref);
     return conversationId;
   }
 }

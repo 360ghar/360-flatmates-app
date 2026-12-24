@@ -15,7 +15,7 @@ import 'data/property_listing_dto.dart';
 import 'domain/listing_lifestyle.dart';
 import 'domain/property_listing.dart';
 import 'domain/society_tag_vote.dart';
-import '../chats/application/cursor_list_controller.dart';
+import '../chats/application/chat_list_controllers.dart';
 import '../chats/chats_repository.dart';
 
 export 'domain/property_listing.dart';

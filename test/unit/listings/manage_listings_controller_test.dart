@@ -4,12 +4,14 @@ import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/discover/domain/property_listing.dart';
 import 'package:flatmates_app/features/listings/application/manage_listings_actions_controller.dart';
 import 'package:flatmates_app/features/listings/listings_repository.dart';
+import 'package:flatmates_app/features/listings/my_listings_controller.dart';
 
 import '../../helpers/test_helpers.dart';
 
 class _FakeListingsRepository implements ListingsRepository {
   _FakeListingsRepository(this._shouldFail);
   final bool _shouldFail;
+  bool failList = false;
   int togglePauseCalls = 0;
   int? lastListingId;
   bool? lastPaused;
@@ -36,6 +38,7 @@ class _FakeListingsRepository implements ListingsRepository {
   @override
   Future<({List<PropertyListing> items, String? nextCursor, bool hasMore})>
   fetchMyListingsPage({String? cursor, int limit = 20}) async {
+    if (failList) throw Exception('Network error');
     return (items: <PropertyListing>[], nextCursor: null, hasMore: false);
   }
 
@@ -145,6 +148,30 @@ void main() {
       expect(fakeRepo.togglePauseCalls, 1);
       expect(fakeRepo.lastListingId, 7);
       expect(fakeRepo.lastPaused, true);
+    });
+
+    test('stays paused when the list cannot be read again', () async {
+      final fakeRepo = _FakeListingsRepository(false);
+      final container = ProviderContainer(
+        overrides: [
+          appConfigProvider.overrideWithValue(fakeAppConfig()),
+          listingsRepositoryProvider.overrideWithValue(fakeRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(myListingsListControllerProvider);
+      await pumpEventQueue();
+
+      fakeRepo.failList = true;
+      await container
+          .read(manageListingsActionsControllerProvider.notifier)
+          .togglePause(5, currentlyPaused: false);
+
+      final list = container.read(myListingsListControllerProvider);
+      expect(list.hasValue, isTrue, reason: 'the rows stay on screen');
+      final state = container.read(manageListingsActionsControllerProvider);
+      expect(state.optimisticPaused[5], isTrue);
+      expect(state.pausingIds, isEmpty);
     });
 
     test('rolls back on failure', () async {

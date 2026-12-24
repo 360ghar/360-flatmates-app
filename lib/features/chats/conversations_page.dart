@@ -17,7 +17,8 @@ import '../discover/presentation/widgets/flatmate_profile_sheet.dart';
 import '../shared/presentation/components.dart';
 import '../swipe/match_qna_nudge.dart';
 import 'application/chat_actions_controller.dart';
-import 'application/cursor_list_controller.dart';
+import '../../core/utils/cursor_list_controller.dart';
+import 'application/chat_list_controllers.dart';
 import 'chats_repository.dart';
 import 'presentation/widgets/conversation_card.dart';
 

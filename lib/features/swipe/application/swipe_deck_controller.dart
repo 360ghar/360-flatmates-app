@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/wire_enums.dart';
-import '../../chats/application/cursor_list_controller.dart';
+import '../../chats/application/chat_list_controllers.dart';
 import '../../chats/chats_repository.dart';
 import '../../discover/discover_repository.dart';
 import '../swipe_repository.dart';

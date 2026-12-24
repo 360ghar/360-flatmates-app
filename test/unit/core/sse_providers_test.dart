@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flatmates_app/core/network/flatmates_realtime_service.dart';
 import 'package:flatmates_app/core/network/sse_providers.dart';
+import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
+
+import '../../helpers/recording_api.dart';
 
 /// A test-only provider that exposes its [Ref] so tests can call
 /// [routeFlatmatesRealtimeEvent] with a real ref.
@@ -97,6 +100,38 @@ void main() {
       );
       expect(() => routeFlatmatesRealtimeEvent(ref, event), returnsNormally);
     });
+  });
+
+  test('an event keeps the rows on screen while the list reloads', () async {
+    final api = RecordingApi(
+      (_) => ok({
+        'items': [
+          {
+            'id': 1,
+            'peer': {'id': 2, 'full_name': 'Priya'},
+          },
+        ],
+        'next_cursor': null,
+        'has_more': false,
+      }),
+    );
+    api.container.read(conversationsListControllerProvider);
+    await pumpEventQueue();
+
+    routeFlatmatesRealtimeEvent(
+      api.container.read(_testRefProvider),
+      const FlatmatesRealtimeEvent(type: 'new_message', data: {}),
+    );
+
+    expect(
+      api.container
+          .read(conversationsListControllerProvider)
+          .valueOrNull
+          ?.items,
+      hasLength(1),
+    );
+    await pumpEventQueue();
+    expect(api.to('GET', '/flatmates/conversations'), hasLength(2));
   });
 
   group('conversationIdFromRoute', () {

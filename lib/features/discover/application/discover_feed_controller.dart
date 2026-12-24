@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/location_data.dart';
 import '../../bootstrap/bootstrap_controller.dart';
-import '../../chats/application/cursor_list_controller.dart';
+import '../../chats/application/chat_list_controllers.dart';
 import '../../chats/chats_repository.dart';
 import '../discover_repository.dart';
 import '../domain/listing_lifestyle.dart';

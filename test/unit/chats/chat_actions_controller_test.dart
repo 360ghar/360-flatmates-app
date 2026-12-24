@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/network/api_client.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/chats/application/chat_actions_controller.dart';
-import 'package:flatmates_app/features/chats/application/cursor_list_controller.dart';
+import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -90,16 +90,19 @@ void main() {
         );
       });
 
+      // The list the user returns to is loaded.
+      container.read(conversationsListControllerProvider);
+      await pumpEventQueue();
       final controller = container.read(chatActionsControllerProvider);
       await controller.blockUser(5);
 
       expect(blockPaths, contains('/flatmates/blocks'));
-      // The conversation list controller was invalidated + reloaded.
+      // The loaded conversation list was fetched again.
       final conversationsState = container.read(
         conversationsListControllerProvider,
       );
       expect(conversationsState.hasValue, isTrue);
-      expect(conversationFetchCount['count']! >= 1, isTrue);
+      expect(conversationFetchCount['count'], 2);
     });
 
     test('unmatchConversation refreshes the conversation list', () async {
@@ -140,6 +143,9 @@ void main() {
         );
       });
 
+      // The list the user returns to is loaded.
+      container.read(conversationsListControllerProvider);
+      await pumpEventQueue();
       final controller = container.read(chatActionsControllerProvider);
       await controller.unmatchConversation(10, 5);
 
@@ -153,7 +159,39 @@ void main() {
         conversationsListControllerProvider,
       );
       expect(conversationsState.hasValue, isTrue);
-      expect(conversationFetchCount['count']! >= 1, isTrue);
+      expect(conversationFetchCount['count'], 2);
+    });
+
+    test('a blocked peer leaves the list even when the reload fails', () async {
+      var failLists = false;
+      final container = _containerWithAdapter((options) {
+        final isList = options.path == '/flatmates/conversations';
+        return Response<dynamic>(
+          data: isList && !failLists
+              ? {
+                  'items': [
+                    for (final peer in [5, 6])
+                      {
+                        'id': peer * 10,
+                        'peer': {'id': peer, 'full_name': 'Peer $peer'},
+                      },
+                  ],
+                  'next_cursor': null,
+                  'has_more': false,
+                }
+              : <String, dynamic>{},
+          statusCode: isList && failLists ? 500 : 200,
+          requestOptions: options,
+        );
+      });
+      container.read(conversationsListControllerProvider);
+      await pumpEventQueue();
+
+      failLists = true;
+      await container.read(chatActionsControllerProvider).blockUser(5);
+
+      final list = container.read(conversationsListControllerProvider);
+      expect(list.valueOrNull?.items.map((c) => c.peer.id), [6]);
     });
   });
 }

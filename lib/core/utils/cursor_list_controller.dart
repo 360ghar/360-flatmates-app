@@ -3,9 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/wire_enums.dart';
-import '../chats_repository.dart';
-
 /// Generic controller base for cursor-paginated list endpoints.
 ///
 /// Subclasses override [fetchPage] to call their repository's
@@ -304,104 +301,6 @@ class CursorListState<T> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Conversation / like controllers
-// ---------------------------------------------------------------------------
-
-class ConversationsListController
-    extends CursorListController<ConversationSummaryModel> {
-  @override
-  Future<
-    ({List<ConversationSummaryModel> items, String? nextCursor, bool hasMore})
-  >
-  fetchPage({String? cursor}) async {
-    return ref
-        .read(chatsRepositoryProvider)
-        .fetchConversationsPage(cursor: cursor);
-  }
-
-  @override
-  bool matchesItem(ConversationSummaryModel a, ConversationSummaryModel b) {
-    return a.id == b.id;
-  }
-}
-
-class IncomingLikesController extends CursorListController<IncomingLikeModel> {
-  @override
-  Future<({List<IncomingLikeModel> items, String? nextCursor, bool hasMore})>
-  fetchPage({String? cursor}) async {
-    return ref
-        .read(chatsRepositoryProvider)
-        .fetchIncomingLikesPage(cursor: cursor);
-  }
-
-  void removePeerOptimistically(int peerId) {
-    removeWhereOptimistically((like) => like.peer.id == peerId);
-  }
-
-  @override
-  bool matchesItem(IncomingLikeModel a, IncomingLikeModel b) {
-    return a.peer.id == b.peer.id;
-  }
-}
-
-class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
-  @override
-  Future<({List<OutgoingLikeModel> items, String? nextCursor, bool hasMore})>
-  fetchPage({String? cursor}) async {
-    return ref
-        .read(chatsRepositoryProvider)
-        .fetchOutgoingLikesPage(cursor: cursor);
-  }
-
-  void upsertOutgoingLike(OutgoingLikeModel like) {
-    upsertOptimistically(like);
-  }
-
-  @override
-  bool matchesItem(OutgoingLikeModel a, OutgoingLikeModel b) {
-    if (a.targetType != b.targetType) return false;
-    if (a.targetType == SwipeTargetType.property) {
-      return a.property?.id == b.property?.id;
-    }
-    return a.peer?.id == b.peer?.id;
-  }
-}
-
-final conversationsListControllerProvider =
-    NotifierProvider<
-      ConversationsListController,
-      AsyncValue<CursorListState<ConversationSummaryModel>>
-    >(ConversationsListController.new);
-
-final incomingLikesListControllerProvider =
-    NotifierProvider<
-      IncomingLikesController,
-      AsyncValue<CursorListState<IncomingLikeModel>>
-    >(IncomingLikesController.new);
-
-final outgoingLikesListControllerProvider =
-    NotifierProvider<
-      OutgoingLikesController,
-      AsyncValue<CursorListState<OutgoingLikeModel>>
-    >(OutgoingLikesController.new);
-
-/// After a block/unmatch, the conversation list + like tabs must drop the
-/// affected entries without a full reload. This helper invalidates the
-/// shared cursor controllers and immediately reloads them so the tabs do
-/// not stay stuck in [AsyncLoading].
-///
-/// Accepts a Riverpod [Ref] so it can be called from controllers (where
-/// only `ref` is available, not `WidgetRef`).
-Future<void> invalidateChatListControllers(Ref ref) async {
-  ref.invalidate(conversationsListControllerProvider);
-  ref.invalidate(incomingLikesListControllerProvider);
-  ref.invalidate(outgoingLikesListControllerProvider);
-  await ref.read(conversationsListControllerProvider.notifier).load();
-  await ref.read(incomingLikesListControllerProvider.notifier).load();
-  await ref.read(outgoingLikesListControllerProvider.notifier).load();
-}
-
 /// A cursor list provider: a [CursorListController] and its [AsyncValue] state.
 ///
 /// Every `*ListControllerProvider` in the app (conversations, likes,
@@ -448,18 +347,4 @@ Future<void> refreshKeepingListFromWidget<T>(
 ) async {
   if (!ref.exists(provider)) return;
   await ref.read(provider.notifier).refresh();
-}
-
-/// Re-fetches the conversation + like lists in place (see
-/// [refreshKeepingList]).
-///
-/// Use this instead of [invalidateChatListControllers] when the goal is "make
-/// these fresh" rather than "drop these entries": nothing is cleared up front,
-/// so a failed refresh leaves the current rows on screen.
-Future<void> refreshChatListControllers(Ref ref) async {
-  await Future.wait<void>([
-    refreshKeepingList(ref, conversationsListControllerProvider),
-    refreshKeepingList(ref, incomingLikesListControllerProvider),
-    refreshKeepingList(ref, outgoingLikesListControllerProvider),
-  ]);
 }

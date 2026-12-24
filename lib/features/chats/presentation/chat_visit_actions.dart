@@ -7,7 +7,6 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../shared/presentation/flatmates_toast.dart';
 import '../../shared/presentation/visit_date_picker_bounds.dart';
 import '../../visits/application/visits_actions_controller.dart';
-import '../../visits/application/visits_list_controller.dart';
 import '../../visits/visits_repository.dart';
 
 /// Visit ids currently mutating from chat so double-taps cannot fire twice.
@@ -22,10 +21,6 @@ Future<void> confirmVisitFromChat({
   final locale = AppLocalizations.of(context);
   try {
     await ref.read(visitsActionsControllerProvider).confirm(visit);
-    // Actions controller already invalidates both providers; keep explicit
-    // invalidation so chat-origin updates stay resilient if controller changes.
-    ref.invalidate(visitsProvider);
-    ref.invalidate(visitsListControllerProvider);
     if (!context.mounted) return;
     FlatmatesToast.success(context, locale.visitConfirmed);
   } catch (e) {
@@ -87,8 +82,6 @@ Future<void> rescheduleVisitFromChat({
   if (!_pendingChatVisitActions.add(visit.id)) return;
   try {
     await ref.read(visitsActionsControllerProvider).reschedule(visit, newDate);
-    ref.invalidate(visitsProvider);
-    ref.invalidate(visitsListControllerProvider);
     if (!context.mounted) return;
     FlatmatesToast.success(context, locale.visitRescheduled);
   } catch (e) {

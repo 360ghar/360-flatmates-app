@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/cursor_list_controller.dart';
 import '../../discover/application/discover_feed_controller.dart';
 import '../../discover/application/map_listings_controller.dart';
 import '../listings_repository.dart';
@@ -51,8 +52,8 @@ class ManageListingsActionsController
   /// paused state (true → resume, false → pause).
   ///
   /// Applies an optimistic paused override immediately and rolls it back on
-  /// failure. On success, invalidates the listings list so the server state
-  /// becomes authoritative.
+  /// failure. On success, refreshes the listings list in place so the server
+  /// state becomes authoritative.
   Future<void> togglePause(
     int listingId, {
     required bool currentlyPaused,
@@ -69,7 +70,6 @@ class ManageListingsActionsController
       await ref
           .read(listingsRepositoryProvider)
           .togglePause(listingId, paused: currentlyPaused);
-      ref.invalidate(myListingsListControllerProvider);
       ref.invalidate(myListingsProvider);
       // A paused listing must drop out of the discover feed and the map pins;
       // a resumed one must reappear. Invalidate both so the change propagates
@@ -82,8 +82,14 @@ class ManageListingsActionsController
       // providers that aren't currently watched and is identical for active ones.
       ref.container.invalidate(discoverFeedControllerProvider);
       ref.container.invalidate(mapListingsProvider);
-      // Drop the optimistic override after a successful mutate so the refreshed
-      // list is the source of truth.
+      await refreshKeepingList(ref, myListingsListControllerProvider);
+      // Drop the optimistic override once the refreshed row is in. A list that
+      // could not be read again still holds the old status, so keep it then.
+      if (ref.exists(myListingsListControllerProvider) &&
+          (ref.read(myListingsListControllerProvider).valueOrNull?.hasError ??
+              false)) {
+        return;
+      }
       final clearedOptimistic = Map<int, bool>.of(state.optimisticPaused)
         ..remove(listingId);
       state = state.copyWith(optimisticPaused: clearedOptimistic);

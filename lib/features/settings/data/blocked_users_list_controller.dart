@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../chats/application/cursor_list_controller.dart';
+import '../../../core/utils/cursor_list_controller.dart';
+import '../../chats/application/chat_list_controllers.dart';
 import 'blocked_user_model.dart';
 import 'blocked_users_repository.dart';
 

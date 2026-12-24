@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/domain/wire_enums.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../chats_repository.dart';
-import 'cursor_list_controller.dart';
+import '../../../core/utils/cursor_list_controller.dart';
+import 'chat_list_controllers.dart';
 
 class MessagesState {
   const MessagesState({
@@ -299,7 +300,7 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     }
 
     state = state.copyWith(isSending: false);
-    ref.invalidate(conversationsListControllerProvider);
+    unawaited(refreshKeepingList(ref, conversationsListControllerProvider));
 
     // The POST succeeded; keep the optimistic bubble even if this refetch
     // fails: a Broadcast or a later refetch will confirm it.
@@ -310,7 +311,7 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     try {
       await ref.read(chatsRepositoryProvider).markMessagesAsRead(arg);
       // Refresh list unread badges without waiting for Broadcast.
-      ref.invalidate(conversationsListControllerProvider);
+      unawaited(refreshKeepingList(ref, conversationsListControllerProvider));
     } catch (e) {
       debugPrint(
         'MessagesController.markAsRead failed for conversation $arg: $e',

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../chats/application/cursor_list_controller.dart';
+import '../../../core/utils/cursor_list_controller.dart';
+import '../../chats/application/chat_list_controllers.dart';
 import '../visits_repository.dart';
 import 'visits_list_controller.dart';
 

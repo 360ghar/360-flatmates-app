@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../chats/chats_repository.dart' show peerProfileProvider;
-import '../chats/application/cursor_list_controller.dart';
+import '../chats/application/chat_list_controllers.dart';
 import '../../core/errors/l10n_bridge.dart';
 import '../../core/theme/theme.dart';
 import '../../l10n/gen/app_localizations.dart';

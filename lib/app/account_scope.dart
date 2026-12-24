@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/notifications/notification_service.dart';
 import '../core/providers.dart';
-import '../features/chats/application/cursor_list_controller.dart';
+import '../features/chats/application/chat_list_controllers.dart';
 import '../features/discover/application/map_listings_controller.dart';
 import '../features/discover/application/property_listing_seed_store.dart';
 import '../features/discover/application/discover_feed_controller.dart';

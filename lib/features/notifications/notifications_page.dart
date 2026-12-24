@@ -9,7 +9,7 @@ import '../../core/errors/l10n_bridge.dart';
 import '../../core/theme/app_semantic_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../chats/application/cursor_list_controller.dart';
+import '../../core/utils/cursor_list_controller.dart';
 import '../shared/presentation/flatmates_async_view.dart';
 import '../shared/presentation/flatmates_chrome_icon_button.dart';
 import '../shared/presentation/flatmates_empty_state.dart';
