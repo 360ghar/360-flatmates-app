@@ -17,6 +17,7 @@ import '../../../shared/presentation/lifestyle_labels.dart';
 import '../../../chats/presentation/widgets/peer_profile_action_button.dart';
 import '../../../shared/presentation/components.dart';
 import '../../../shared/presentation/profile_sections.dart';
+import '../../domain/listing_lifestyle.dart';
 
 class OwnerProfileSheet extends ConsumerWidget {
   const OwnerProfileSheet({
@@ -185,8 +186,8 @@ class _OwnerProfileBody extends StatelessWidget {
           Icons.restaurant_outlined,
           'food_habits',
         ),
-        (_resolvedSmoking(peerData), Icons.smoking_rooms_outlined, 'smoking'),
-        (_resolvedDrinking(peerData), Icons.local_bar_outlined, 'drinking'),
+        (lifestyleSmoking(peerData), Icons.smoking_rooms_outlined, 'smoking'),
+        (lifestyleDrinking(peerData), Icons.local_bar_outlined, 'drinking'),
         (
           peerData?['guests_policy'] as String?,
           Icons.groups_outlined,
@@ -509,32 +510,6 @@ class _OwnerProfileBody extends StatelessWidget {
       const SizedBox(height: AppSpacing.sm),
       PreferencesCard(rows: rows),
     ];
-  }
-
-  /// Split smoking value with legacy `smoking_drinking` fallback. The legacy
-  /// `neither` value resolves to null (no cell rendered).
-  static String? _resolvedSmoking(Map<String, dynamic>? peerData) {
-    final direct = peerData?['smoking'] as String?;
-    if (direct != null && direct.trim().isNotEmpty) return direct.trim();
-    return switch (peerData?['smoking_drinking']) {
-      'smoke_outside' || 'both_fine' => 'regularly',
-      _ => null,
-    };
-  }
-
-  /// Split drinking value with legacy `smoking_drinking` fallback. The legacy
-  /// `neither` value resolves to null (no cell rendered).
-  static String? _resolvedDrinking(Map<String, dynamic>? peerData) {
-    final direct = peerData?['drinking'] as String?;
-    if (direct != null && direct.trim().isNotEmpty) return direct.trim();
-    return switch (peerData?['smoking_drinking']) {
-      'drink_occasionally' => 'occasionally',
-      // 'both_fine' resolves to occasional drinking, matching the web
-      // onboarding-store migration (smoking 'regularly' + drinking
-      // 'occasionally') so both surfaces agree on the legacy value.
-      'both_fine' => 'occasionally',
-      _ => null,
-    };
   }
 }
 

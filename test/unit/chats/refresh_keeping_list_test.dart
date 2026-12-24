@@ -40,7 +40,7 @@ class _ScriptedListController extends CursorListController<_Item> {
   }
 
   @override
-  bool matchesItem(_Item a, _Item b) => a.id == b.id;
+  int itemKey(_Item item) => item.id;
 }
 
 final _listProvider =

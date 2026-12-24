@@ -17,8 +17,7 @@ class BlockedUsersListController extends CursorListController<BlockedUser> {
   }
 
   @override
-  bool matchesItem(BlockedUser a, BlockedUser b) =>
-      a.blockedUserId == b.blockedUserId;
+  int itemKey(BlockedUser item) => item.blockedUserId;
 
   /// Unblocks [blockedUserId], then reloads this list and the chat and
   /// likes lists. An unblock does not reopen anything by itself: the earlier
