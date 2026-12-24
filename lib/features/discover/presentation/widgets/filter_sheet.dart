@@ -445,7 +445,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
       priceMax: _budgetValues.end == _budgetMax ? null : _budgetValues.end,
       sharingType: _normalizedSharingType(),
       genderPreference: _normalizedGenderPreference(),
-      features: [?_selectedFurnishing],
       furnishing: [?_selectedFurnishing],
       kitchenType: _selectedKitchenTypes.toList()..sort(),
       ventilationType: [?_selectedVentilation],
@@ -459,7 +458,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
       drinking: _selectedDrinking,
       moveInTimeline: _selectedMoveIn,
     );
-    ref.read(discoverFiltersProvider.notifier).set(filters);
     ref.read(discoverFeedControllerProvider.notifier).updateFilters(filters);
     Navigator.of(context).pop();
   }
@@ -479,9 +477,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
         'shared_room' => 'shared',
         _ => existing.sharingType,
       };
-      _selectedFurnishing = existing.features.isNotEmpty
-          ? existing.features.first
-          : null;
+      _selectedFurnishing = existing.furnishing.firstOrNull;
       _selectedGender = existing.genderPreference;
       _selectedMoveIn = existing.moveInTimeline;
       _selectedPets = existing.pets;
