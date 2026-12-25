@@ -51,6 +51,9 @@ void main() {
   };
   const legal = {'/terms-of-service', '/privacy-policy'};
 
+  /// Pages of the app that wait until the questions of the start are answered.
+  const needOnboarding = {'/swipe', '/post', '/post/new', '/chats'};
+
   /// Every path of the route table, with a value for each parameter.
   List<String> allPaths(List<RouteBase> routes, [String parent = '']) => [
     for (final route in routes)
@@ -117,48 +120,114 @@ void main() {
     return (path: path, hops: hops);
   }
 
-  test('a link opened before sign-in waits for the missing fields', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('com.llfbandit.app_links/messages'),
-          (call) async => 'https://the360ghar.com/flatmates/listing/7',
-        );
-    final links = DeepLinkService(router: container.read(appRouterProvider));
-    addTearDown(links.dispose);
-
-    final data = fakeBootstrapData();
-    for (final (stage, name, page) in [
-      (AuthStage.passwordSetup, 'Test User', '/set-password'),
-      (AuthStage.profileCompletion, 'Test User', '/complete-profile'),
-      (AuthStage.identifierVerification, '', '/complete-profile'),
-    ]) {
-      auth.show(
-        AuthState(
-          status: AuthStatus.authenticated,
-          sessionAuthenticated: true,
-          authStage: stage,
-        ),
-      );
-      bootstrap.show(
-        data.copyWith(profile: data.profile.copyWith(fullName: name)),
-      );
-      links.init();
-      await pumpEventQueue();
-      expect(follow('/splash').path, page);
-
-      auth.show(
-        const AuthState(
-          status: AuthStatus.authenticated,
-          authStage: AuthStage.active,
-        ),
-      );
-      bootstrap.show(data);
-      expect(follow('/splash').path, '/flat-details/7', reason: '$stage');
-      links.dispose();
+  /// The page [start] has to end on, from the account alone. [data] is null
+  /// while nothing is loaded.
+  String expectedPage(
+    String start,
+    AuthState account,
+    BootstrapData? data, {
+    required bool doneHere,
+    required bool wantsPhone,
+  }) {
+    final stage = account.authStage;
+    final open = signIn.contains(start) || legal.contains(start);
+    final signInPage = open ? start : '/enter-phone';
+    if (account.status == AuthStatus.checking) return '/splash';
+    if (!account.isLoggedIn) return signInPage;
+    if (account.needsPassword || stage == AuthStage.passwordSetup) {
+      return '/set-password';
     }
-  });
+    if (data == null || stage == AuthStage.unknown) return '/splash';
+    final profile = data.profile;
+    if (stage == AuthStage.profileCompletion) {
+      return start == '/profile/edit' ? start : '/complete-profile';
+    }
+    // The server has not seen the check of the phone or email yet, so the
+    // profile itself says what is missing. That page is left with its own
+    // button only.
+    final unverified = stage == AuthStage.identifierVerification;
+    if (unverified && !account.sessionAuthenticated) return signInPage;
+    if (unverified &&
+        ((profile.fullName ?? '').isEmpty || start == '/complete-profile')) {
+      return '/complete-profile';
+    }
+    if (doneHere || stage == AuthStage.active) {
+      if (wantsPhone && profile.phone == null) return '/add-phone';
+    } else if (!unverified || !profile.onboardingCompleted) {
+      // Looking around is allowed, the rest waits.
+      if (start == '/onboarding' ||
+          needOnboarding.contains(start) ||
+          (start == '/tab2' && profile.mode == 'room_poster')) {
+        return '/onboarding';
+      }
+    }
+    return gates.contains(start) ? '/discover' : start;
+  }
 
-  test('no account state sends any page around in circles', () async {
+  test(
+    'a link opened early waits until the account lets the user in',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('com.llfbandit.app_links/messages'),
+            (call) async => 'https://the360ghar.com/flatmates/listing/7',
+          );
+      final links = DeepLinkService(router: container.read(appRouterProvider));
+      addTearDown(links.dispose);
+
+      AuthState signedIn(AuthStage stage) => AuthState(
+        status: AuthStatus.authenticated,
+        sessionAuthenticated: true,
+        authStage: stage,
+      );
+      final data = fakeBootstrapData();
+      // Null: the link opens at once.
+      for (final (account, name, page) in [
+        (const AuthState(status: AuthStatus.checking), '', '/splash'),
+        (
+          const AuthState(status: AuthStatus.unauthenticated),
+          '',
+          '/enter-phone',
+        ),
+        for (final stage in AuthStage.values)
+          for (final name in ['', 'Test User'])
+            (
+              signedIn(stage),
+              name,
+              switch (stage) {
+                AuthStage.passwordSetup => '/set-password',
+                AuthStage.profileCompletion => '/complete-profile',
+                AuthStage.unknown => '/splash',
+                AuthStage.identifierVerification when name.isEmpty =>
+                  '/complete-profile',
+                AuthStage.identifierVerification ||
+                AuthStage.appOnboarding ||
+                AuthStage.active => null,
+              },
+            ),
+      ]) {
+        auth.show(account);
+        bootstrap.show(
+          data.copyWith(profile: data.profile.copyWith(fullName: name)),
+        );
+        links.init();
+        await pumpEventQueue();
+        if (page != null) {
+          expect(follow('/splash').path, page, reason: '$account, "$name"');
+          auth.show(signedIn(AuthStage.active));
+          bootstrap.show(data);
+        }
+        expect(
+          follow('/splash').path,
+          '/flat-details/7',
+          reason: '$account, "$name"',
+        );
+        links.dispose();
+      }
+    },
+  );
+
+  test('every page ends on the right one in every account state', () async {
     final paths = allPaths(configuration.routes);
     expect(paths, containsAll(['/splash', '/chats/7', '/profile/edit']));
 
@@ -221,35 +290,14 @@ void main() {
                       'wants phone: $wantsPhone';
                   if (hops > maxHops) fail('goes in circles: $where');
 
-                  // What the last page has to be.
-                  final open = signIn.contains(path) || legal.contains(path);
-                  if (status == AuthStatus.checking) {
-                    if (path != '/splash') fail('still checking: $where');
-                  } else if (!authState.isLoggedIn) {
-                    if (!open) fail('a page without a session: $where');
-                    if (legal.contains(start) && path != start) {
-                      fail('the sign-in page links to it: $where');
-                    }
-                  } else if (needsPassword ||
-                      stage == AuthStage.passwordSetup) {
-                    if (path != '/set-password') fail('no password: $where');
-                  } else if (data == null || stage == AuthStage.unknown) {
-                    if (path != '/splash') fail('nothing loaded: $where');
-                  } else if (path == '/splash') {
-                    fail('stuck on the splash page: $where');
-                  } else if (stage == AuthStage.profileCompletion) {
-                    if (path != '/complete-profile' &&
-                        path != '/profile/edit') {
-                      fail('skipped the missing fields: $where');
-                    }
-                  } else if (stage == AuthStage.active && !wantsPhone) {
-                    final entry = gates.contains(start) ? '/discover' : start;
-                    if (path != entry) fail('expected $entry: $where');
-                  } else if (stage == AuthStage.appOnboarding && !doneHere) {
-                    if (start == '/discover' && path != start) {
-                      fail('no way to look around: $where');
-                    }
-                  }
+                  final expected = expectedPage(
+                    start,
+                    authState,
+                    data,
+                    doneHere: doneHere,
+                    wantsPhone: wantsPhone,
+                  );
+                  if (path != expected) fail('expected $expected: $where');
                 }
               }
             }
