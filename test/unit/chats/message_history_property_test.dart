@@ -21,6 +21,8 @@ class _Server extends ChatsRepository {
   final rows = <ChatMessage>[];
   bool reliable = false;
 
+  /// Only the newest page arrives.
+  bool olderPagesFail = false;
   int readMarks = 0;
 
   void receive(int count, {int from = 1}) {
@@ -44,6 +46,7 @@ class _Server extends ChatsRepository {
     String? cursor,
     int limit = 50,
   }) async {
+    if (olderPagesFail && cursor != null) throw StateError('offline');
     final before = cursor == null ? rows.length + 1 : int.parse(cursor);
     final older = rows.where((m) => m.id < before).toList();
     final page = older.sublist(max(0, older.length - pageSize));
@@ -77,7 +80,9 @@ class _Server extends ChatsRepository {
 
 void main() {
   /// An open thread on a reliable [_Server] with [count] messages.
-  Future<(_Server, MessagesController)> openThread(int count) async {
+  Future<(_Server, MessagesController, List<int> Function())> openThread(
+    int count,
+  ) async {
     late _Server server;
     final container = ProviderContainer(
       overrides: [
@@ -94,11 +99,15 @@ void main() {
     final provider = messagesControllerProvider(10);
     container.listen(provider, (_, _) {});
     await pumpEventQueue();
-    return (server, container.read(provider.notifier));
+    return (
+      server,
+      container.read(provider.notifier),
+      () => container.read(provider).messages.map((m) => m.id).toList(),
+    );
   }
 
   test('only a new message from the other person marks as read', () async {
-    final (server, thread) = await openThread(2);
+    final (server, thread, _) = await openThread(2);
     Future<int> marksAfterRefetch() async {
       server.readMarks = 0;
       await thread.refetchLatest();
@@ -115,6 +124,23 @@ void main() {
     expect(await marksAfterRefetch(), 0, reason: 'already marked');
     server.receive(5, from: 2); // more than one page
     expect(await marksAfterRefetch(), 1);
+  });
+
+  test('the newest messages show when the page before them fails', () async {
+    final (server, thread, shown) = await openThread(2);
+    server
+      ..receive(8, from: 2)
+      ..olderPagesFail = true;
+    await thread.refetchLatest();
+    expect(shown(), [1, 2, 8, 9, 10]);
+
+    server.receive(1, from: 2);
+    await thread.refetchLatest();
+    expect(shown(), [1, 2, 8, 9, 10, 11]);
+
+    server.olderPagesFail = false;
+    await thread.refetchLatest();
+    expect(shown(), [for (var id = 1; id <= 11; id++) id]);
   });
 
   test('scrolling to the top shows every message once, in order', () async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,8 +128,13 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
   int _nextOptimisticId = -1;
   bool _seeding = false;
 
+  /// The newest message with nothing missing before it. It is behind the last
+  /// row only after a page between them failed to load.
+  int _completeUntil = 0;
+
   @override
   MessagesState build(int conversationId) {
+    _completeUntil = 0;
     _currentUserId = ref.watch(
       bootstrapControllerProvider.select((s) => s.valueOrNull?.profile.id ?? 0),
     );
@@ -168,19 +174,30 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
   ///
   /// When more messages arrived than one page holds, it also reads the pages
   /// back to the loaded rows. [loadOlder] continues from the oldest row, so it
-  /// would never fill that hole.
+  /// would never fill that hole. When one of those pages fails, the messages
+  /// that did arrive are shown and the next refetch fills the hole.
   Future<List<ChatMessage>> _loadNewest() async {
     final repo = ref.read(chatsRepositoryProvider);
     var page = await repo.fetchMessages(arg);
     var rows = page.messages;
     // Until the first page is in, there is nothing to connect to.
     bool unseeded() => state.olderCursor == null && state.hasMoreOlder;
+    var complete = true;
     while (!unseeded() &&
         page.nextCursor != null &&
         page.messages.isNotEmpty &&
-        page.messages.first.id > (state.messages.lastOrNull?.id ?? 0)) {
-      page = await repo.fetchMessages(arg, cursor: page.nextCursor);
+        page.messages.first.id > _completeUntil) {
+      try {
+        page = await repo.fetchMessages(arg, cursor: page.nextCursor);
+      } catch (e) {
+        debugPrint('MessagesController._loadNewest: hole in thread $arg: $e');
+        complete = false;
+        break;
+      }
       rows = [...page.messages, ...rows];
+    }
+    if (complete && rows.isNotEmpty) {
+      _completeUntil = max(_completeUntil, rows.last.id);
     }
     final known = {for (final message in state.messages) message.id};
     final merged = mergeMessages(state.messages, rows);
