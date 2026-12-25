@@ -21,13 +21,15 @@ class _Server extends ChatsRepository {
   final rows = <ChatMessage>[];
   bool reliable = false;
 
-  void receive(int count) {
+  int readMarks = 0;
+
+  void receive(int count, {int from = 1}) {
     for (var i = 0; i < count; i++) {
       rows.add(
         ChatMessage(
           id: rows.length + 1,
           conversationId: 10,
-          senderId: 1, // the user, from another device: nothing to mark read
+          senderId: from, // 1 is the user, from another device
           body: 'text',
           // Many share one second.
           createdAt: DateTime(2026).add(Duration(seconds: rows.length ~/ 4)),
@@ -58,9 +60,63 @@ class _Server extends ChatsRepository {
       nextCursor: hasMore ? '${page.first.id}' : null,
     );
   }
+
+  @override
+  Future<void> markMessagesAsRead(int conversationId) async => readMarks++;
+
+  @override
+  Future<
+    ({List<ConversationSummaryModel> items, String? nextCursor, bool hasMore})
+  >
+  fetchConversationsPage({String? cursor, int limit = 20}) async => (
+    items: const <ConversationSummaryModel>[],
+    nextCursor: null,
+    hasMore: false,
+  );
 }
 
 void main() {
+  /// An open thread on a reliable [_Server] with [count] messages.
+  Future<(_Server, MessagesController)> openThread(int count) async {
+    late _Server server;
+    final container = ProviderContainer(
+      overrides: [
+        bootstrapControllerProvider.overrideWith(FakeBootstrapController.new),
+        chatsRepositoryProvider.overrideWith(
+          (ref) => server = _Server(ref, Random(0))..reliable = true,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(bootstrapControllerProvider.future);
+    container.read(chatsRepositoryProvider);
+    server.receive(count, from: 2);
+    final provider = messagesControllerProvider(10);
+    container.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    return (server, container.read(provider.notifier));
+  }
+
+  test('only a new message from the other person marks as read', () async {
+    final (server, thread) = await openThread(2);
+    Future<int> marksAfterRefetch() async {
+      server.readMarks = 0;
+      await thread.refetchLatest();
+      await pumpEventQueue();
+      return server.readMarks;
+    }
+
+    expect(server.readMarks, 0, reason: 'the page marks the first load');
+    expect(await marksAfterRefetch(), 0, reason: 'nothing new');
+    server.receive(1);
+    expect(await marksAfterRefetch(), 0, reason: 'an own message');
+    server.receive(2, from: 2);
+    expect(await marksAfterRefetch(), 1);
+    expect(await marksAfterRefetch(), 0, reason: 'already marked');
+    server.receive(5, from: 2); // more than one page
+    expect(await marksAfterRefetch(), 1);
+  });
+
   test('scrolling to the top shows every message once, in order', () async {
     await checkRandom(150, (random) async {
       late _Server server;
