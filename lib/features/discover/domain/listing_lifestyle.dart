@@ -25,10 +25,6 @@ String? listingPartiesAtHome(Map<String, dynamic>? preferences) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-/// Whether the listing says parties are part of life in the flat.
-bool listingIsPartyFriendly(Map<String, dynamic>? preferences) =>
-    listingPartiesAtHome(preferences) == 'party_friendly';
-
 /// Listings and owner profiles can still carry the old combined preference.
 /// A non-empty split value always wins, even if it is a newer catalog ID.
 String? lifestyleSmoking(Map<String, dynamic>? prefs) {

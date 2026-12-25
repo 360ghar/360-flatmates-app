@@ -3,7 +3,6 @@ import 'dart:math' as math show pi;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../l10n/gen/app_localizations.dart';
 import '../compatibility/compatibility_engine.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_semantic_colors.dart';
@@ -184,56 +183,5 @@ class _ArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ArcPainter oldDelegate) {
     return oldDelegate.progress != progress || oldDelegate.color != color;
-  }
-}
-
-class CompatibilityBreakdown extends StatelessWidget {
-  const CompatibilityBreakdown({required this.result, super.key});
-
-  final CompatibilityResult result;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final locale = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: result.dimensions.map((dim) {
-        final icon = dim.isMatch
-            ? Icons.check_circle_rounded
-            : Icons.warning_amber_rounded;
-        final color = compatibilityScoreColor(
-          dim.isMatch ? 100 : 40,
-          brightness: Theme.of(context).brightness,
-        );
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  compatSummaryLabel(locale, dim.summary),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${dim.score.round()}%',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
   }
 }

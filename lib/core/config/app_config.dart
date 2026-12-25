@@ -38,9 +38,6 @@ final class AppConfig {
   /// the Phase 0 setup is complete.
   final String googleIosClientId;
 
-  /// Whether native Google sign-in can be attempted (web client id present).
-  bool get isGoogleSignInConfigured => googleWebClientId.trim().isNotEmpty;
-
   static AppEnvironment _parseEnvironment(String raw) {
     switch (raw.trim().toLowerCase()) {
       case 'prod':

@@ -13,18 +13,6 @@ const double kDefaultMaxZoom = 19.0;
 class FlatmatesMapController {
   MapController? _impl;
 
-  MapController? get impl => _impl;
-
-  bool get isAttached => _impl != null;
-
-  LatLng get center => _impl?.camera.center ?? const LatLng(28.4595, 77.0266);
-
-  double get zoom => _impl?.camera.zoom ?? kDefaultInitialZoom;
-
-  LatLngBounds get visibleBounds =>
-      _impl?.camera.visibleBounds ??
-      LatLngBounds(const LatLng(0, 0), const LatLng(0, 0));
-
   void attach(MapController controller) {
     _impl = controller;
   }
@@ -72,14 +60,6 @@ class FlatmatesMapController {
     ctrl.move(ctrl.camera.center, ctrl.camera.zoom - 1);
   }
 
-  Offset? pointToScreen(LatLng point) {
-    return _impl?.camera.latLngToScreenOffset(point);
-  }
-
-  LatLng? screenToPoint(Offset point) {
-    return _impl?.camera.screenOffsetToLatLng(point);
-  }
-
   void dispose() {
     _impl = null;
   }
@@ -98,34 +78,4 @@ LatLngBounds boundsFromPoints(List<LatLng> points) {
     maxLng = math.max(maxLng, p.longitude);
   }
   return LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng));
-}
-
-const double _earthRadiusMeters = 6378137.0;
-
-List<LatLng> circlePoints(LatLng center, double radiusKm, {int steps = 64}) {
-  final radiusMeters = radiusKm * 1000.0;
-  final latRad = center.latitude * math.pi / 180.0;
-  final lngRad = center.longitude * math.pi / 180.0;
-  final angularDistance = radiusMeters / _earthRadiusMeters;
-
-  final ring = <LatLng>[];
-  for (var i = 0; i <= steps; i++) {
-    final bearing = 2 * math.pi * (i / steps);
-    final destLatRad = math.asin(
-      math.sin(latRad) * math.cos(angularDistance) +
-          math.cos(latRad) * math.sin(angularDistance) * math.cos(bearing),
-    );
-    final destLngRad =
-        lngRad +
-        math.atan2(
-          math.sin(bearing) * math.sin(angularDistance) * math.cos(latRad),
-          math.cos(angularDistance) - math.sin(latRad) * math.sin(destLatRad),
-        );
-    final destLat = destLatRad * 180.0 / math.pi;
-    var destLng = destLngRad * 180.0 / math.pi;
-    destLng = (destLng + 540.0) % 360.0 - 180.0;
-    ring.add(LatLng(destLat, destLng));
-  }
-
-  return ring;
 }

@@ -1,5 +1,3 @@
-const kPrivacyPolicyUrl = 'https://360ghar.com/policies/privacy-policy';
-const kTermsOfServiceUrl = 'https://360ghar.com/policies/terms-of-service';
 const kSupportEmail = 'info@360ghar.com';
 
 /// Apple App Store ID supplied at build time once App Store Connect assigns it.

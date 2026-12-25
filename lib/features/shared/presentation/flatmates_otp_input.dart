@@ -114,24 +114,6 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
     widget.onChanged?.call(otp);
   }
 
-  void fillOtp(String otp) {
-    _isFilling = true;
-    for (var i = 0; i < widget.digitCount; i++) {
-      if (i < otp.length) {
-        _controllers[i].text = otp[i];
-      } else {
-        _controllers[i].clear();
-      }
-    }
-    _isFilling = false;
-    if (otp.length == widget.digitCount) {
-      _focusNodes[widget.digitCount - 1].unfocus();
-      widget.onCompleted(otp);
-    } else if (otp.length < widget.digitCount && otp.isNotEmpty) {
-      _focusNodes[otp.length].requestFocus();
-    }
-  }
-
   /// Fills all OTP boxes WITHOUT firing [onCompleted] or changing focus.
   /// Used by [sms_autofill]'s [codeUpdated] to populate the UI without
   /// auto-submitting — avoids errors from stale/cached codes.

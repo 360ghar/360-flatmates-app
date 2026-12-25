@@ -63,11 +63,6 @@ final class LastAuthMethodStore {
       );
     }
   }
-
-  Future<void> clear() async {
-    await _prefs.remove(PrefKeys.lastAuthMethod);
-    await _prefs.remove(PrefKeys.lastAuthIdentifier);
-  }
 }
 
 final lastAuthMethodStoreProvider = Provider<LastAuthMethodStore>(

@@ -382,9 +382,6 @@ class ListingFormData {
   String get typicalDay => typicalDayController.text.trim();
   String get floor => floorController.text.trim();
   String get totalFloors => totalFloorsController.text.trim();
-  String get windows => windowsController.text.trim();
-  String get ventilationShafts => ventilationShaftsController.text.trim();
-  String get otherCharges => otherChargesController.text.trim();
   String get otherChargesDescription =>
       otherChargesDescriptionController.text.trim();
 

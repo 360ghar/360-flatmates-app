@@ -19,12 +19,6 @@ class PropertyListingSeedStore extends Notifier<Map<int, PropertyListing>> {
 
   PropertyListing? get(int id) => state[id];
 
-  void remove(int id) {
-    if (!state.containsKey(id)) return;
-    final next = Map<int, PropertyListing>.from(state)..remove(id);
-    state = next;
-  }
-
   void clear() => state = const {};
 }
 

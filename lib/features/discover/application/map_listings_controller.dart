@@ -23,7 +23,6 @@ class MapListingsState {
   final DiscoverFilters filters;
 
   bool get hasError => error != null;
-  bool get isEmpty => listings.isEmpty && !isLoading;
 
   MapListingsState copyWith({
     List<PropertyListing>? listings,
@@ -206,22 +205,6 @@ class MapListingsController extends Notifier<MapListingsState> {
       clearError: true,
       filters: state.filters.copyWith(
         location: normalizedLocation,
-        clearLatitude: true,
-        clearLongitude: true,
-        clearRadiusKm: true,
-      ),
-    );
-    _filterVersion++;
-    unawaited(load());
-  }
-
-  void clearLocationFilter() {
-    state = state.copyWith(
-      listings: const [],
-      isLoading: true,
-      clearError: true,
-      filters: state.filters.copyWith(
-        clearLocation: true,
         clearLatitude: true,
         clearLongitude: true,
         clearRadiusKm: true,

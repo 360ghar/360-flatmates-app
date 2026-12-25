@@ -41,7 +41,6 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com \
 | `enableDebugLogs` | `bool` | `ENABLE_DEBUG_LOGS` |
 | `googleWebClientId` | `String` | `GOOGLE_WEB_CLIENT_ID` |
 | `googleIosClientId` | `String` | `GOOGLE_IOS_CLIENT_ID` |
-| `isGoogleSignInConfigured` | `bool` (computed) | `true` when `googleWebClientId` is non-empty |
 
 ### AppEnvironment enum
 

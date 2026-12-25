@@ -124,10 +124,6 @@ class FlatmatesRealtimeService {
   @visibleForTesting
   bool get hasPendingReconnect => _reconnectTimer != null;
 
-  /// Current backoff delay used for the next failure scheduling step.
-  @visibleForTesting
-  int get reconnectDelaySeconds => _reconnectDelaySeconds;
-
   /// Configured channel name, if any.
   @visibleForTesting
   String? get channelName => _channelName;

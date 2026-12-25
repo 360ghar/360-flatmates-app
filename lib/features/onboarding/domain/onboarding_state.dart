@@ -8,20 +8,6 @@ part 'onboarding_state.freezed.dart';
 /// (onboarding basic info, the profile-completion form, the date picker bounds).
 const int kMinimumAge = 18;
 
-/// Whether [dob] means the person is at least [kMinimumAge] today.
-///
-/// Month/day aware on purpose: a birthday still to come this year does not
-/// count yet, so this must not be simplified to a year subtraction.
-bool isAdult(DateTime dob) {
-  final today = DateTime.now();
-  var age = today.year - dob.year;
-  if (today.month < dob.month ||
-      (today.month == dob.month && today.day < dob.day)) {
-    age--;
-  }
-  return age >= kMinimumAge;
-}
-
 enum OnboardingPhase {
   /// Identity and location basics: mode, location, basic info, photo.
   essentials,

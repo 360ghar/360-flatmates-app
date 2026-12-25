@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 abstract final class PrefKeys {
   static const themeMode = 'theme_mode';
-  static const palette = 'theme_palette';
   static const localeLanguageCode = 'locale_language_code';
   static const localeCountryCode = 'locale_country_code';
   static const hideLastName = 'privacy_hide_last_name';

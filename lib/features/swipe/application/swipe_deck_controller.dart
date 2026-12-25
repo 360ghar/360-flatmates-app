@@ -39,7 +39,6 @@ class SwipeDeckState {
   final Object? error;
 
   bool get hasError => error != null;
-  bool get isEmpty => profiles.isEmpty && !isLoading;
 
   List<SwipeProfile> visibleProfiles(int? currentUserId) {
     return profiles.where((profile) => profile.id != currentUserId).toList();
@@ -49,13 +48,6 @@ class SwipeDeckState {
     final visible = visibleProfiles(currentUserId);
     if (currentIndex < 0 || currentIndex >= visible.length) return null;
     return visible[currentIndex];
-  }
-
-  SwipeProfile? relativeProfile(int? currentUserId, int offset) {
-    final visible = visibleProfiles(currentUserId);
-    final index = currentIndex + offset;
-    if (index < 0 || index >= visible.length) return null;
-    return visible[index];
   }
 
   SwipeDeckState copyWith({

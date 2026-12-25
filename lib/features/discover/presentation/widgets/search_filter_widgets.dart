@@ -4,7 +4,6 @@ import 'package:flatmates_app/core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/flatmates_chip.dart';
-import '../../../shared/presentation/flatmates_ui.dart';
 
 /// A compact, always-expanded filter section: a small header row
 /// (optional bare icon + title + inline selected-value) with its
@@ -138,41 +137,6 @@ IconData? smokingFilterOptionIcon(String id) {
     'regularly' => Icons.local_fire_department_outlined,
     _ => filterOptionIcon(id),
   };
-}
-
-class FilterChipWrap extends StatelessWidget {
-  const FilterChipWrap({
-    required this.values,
-    required this.selected,
-    required this.onSelected,
-    super.key,
-  });
-
-  final List<String> values;
-  final String? selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    if (values.isEmpty) {
-      return Text(
-        AppLocalizations.of(context).noFilterOptions,
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: values.map((value) {
-        return FlatmatesChip(
-          label: humanizeFlatmatesToken(value),
-          icon: filterOptionIcon(value),
-          selected: selected == value,
-          onSelected: (_) => onSelected(value),
-        );
-      }).toList(),
-    );
-  }
 }
 
 class CatalogFilterChips extends StatelessWidget {

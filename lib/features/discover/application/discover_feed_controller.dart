@@ -38,7 +38,6 @@ class DiscoverFeedState {
   final bool isBroadened;
 
   bool get hasError => error != null;
-  bool get isEmpty => listings.isEmpty && !isLoading;
 
   DiscoverFeedState copyWith({
     List<PropertyListing>? listings,
@@ -334,30 +333,6 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
         clearBedrooms: bedrooms == null,
       ),
     );
-    load();
-  }
-
-  void updateFeature(String? featureKey) {
-    if (featureKey == null) {
-      _setFilters(state.filters.copyWith(features: []));
-    } else {
-      _setFilters(state.filters.copyWith(features: [featureKey]));
-    }
-    load();
-  }
-
-  void updateMoveInTimeline(String? moveInTimeline) {
-    _setFilters(
-      state.filters.copyWith(
-        moveInTimeline: moveInTimeline,
-        clearMoveInTimeline: moveInTimeline == null,
-      ),
-    );
-    load();
-  }
-
-  void clearFilters() {
-    _setFilters(_locationOnlyFilters(state.filters));
     load();
   }
 

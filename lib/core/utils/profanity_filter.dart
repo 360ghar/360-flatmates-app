@@ -6,13 +6,6 @@
 class ProfanityFilter {
   ProfanityFilter._();
 
-  /// Checks if [text] contains profanity. Returns true if blocked content
-  /// is detected. Uses a simple substring match against a blocklist.
-  static bool containsProfanity(String text) {
-    final lower = text.toLowerCase();
-    return _blockedWords.any((word) => lower.contains(word));
-  }
-
   /// Returns a censored version of [text] where matched words are
   /// replaced with asterisks.
   static String censor(String text) {

@@ -234,17 +234,6 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  void clearError() {
-    if (state.status == AuthStatus.error) {
-      state = state.copyWith(
-        status: state.sessionAuthenticated
-            ? AuthStatus.authenticated
-            : AuthStatus.unauthenticated,
-        errorMessage: null,
-      );
-    }
-  }
-
   /// Updates the auth gate stage from the backend's `/users/me/auth-state`.
   /// Called by [BootstrapController] after bootstrap data is fetched. The
   /// router reads [AuthState.authStage] to route profile-completion and

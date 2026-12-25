@@ -592,15 +592,3 @@ class NonNegotiableOption {
   final String label;
   final IconData icon;
 }
-
-/// True when [raw] is a plausible public LinkedIn profile URL, e.g.
-/// `https://www.linkedin.com/in/<handle>`.
-bool isValidLinkedInUrl(String raw) {
-  final uri = Uri.tryParse(raw.trim());
-  if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) {
-    return false;
-  }
-  final host = uri.host.toLowerCase();
-  if (host != 'www.linkedin.com' && host != 'linkedin.com') return false;
-  return uri.path.startsWith('/in/');
-}

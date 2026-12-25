@@ -14,13 +14,6 @@ abstract final class SkeletonTokens {
   static Color boneSoft(Brightness brightness) =>
       AppSemanticColors.paper1For(brightness);
 
-  /// Shimmer base (matches typical bone).
-  static Color shimmerBase(Brightness brightness) => bone(brightness);
-
-  /// Shimmer highlight — higher contrast than bone for a visible sweep.
-  static Color shimmerHighlight(Brightness brightness) =>
-      AppSemanticColors.paper1For(brightness);
-
   /// Subtle container behind a group of bones.
   static Color surface(Brightness brightness) =>
       AppSemanticColors.paper2For(brightness);

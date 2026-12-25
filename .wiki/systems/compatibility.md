@@ -63,24 +63,20 @@ A `ConsumerStatefulWidget` that renders an animated circular progress ring:
 
 Default size: 72px, stroke width: 5px.
 
-### CompatibilityBreakdown
-
-A `StatelessWidget` that renders all 6 dimensions as a vertical list with check/warning icons, summary text, and percentage scores. Used in flat details and profile views.
-
 ## How it works
 
 1. The backend returns `user_preferences` and `peer_preferences` as `Map<String, String>` in the bootstrap/profile data
 2. The controller or widget calls `CompatibilityEngine.calculate(user:, peer:)`
 3. The engine evaluates each dimension, computes weighted scores, and returns a `CompatibilityResult`
 4. The `CompatibilityRing` widget displays the percentage with an animated arc
-5. The `CompatibilityBreakdown` widget shows the per-dimension details
+5. `CompatBreakdownSection` (`features/shared/presentation/profile_sections.dart`) shows the per-dimension details
 
 ## Integration points
 
 - **Bootstrap/profile data** -- user and peer preference maps come from the backend
 - **Discover feed** -- listing cards show `CompatibilityRing` for each property owner
 - **Swipe deck** -- swipe cards show compatibility scores
-- **Flat details** -- shows `CompatibilityBreakdown` for the property owner
+- **Flat details** -- the owner sheet shows `CompatBreakdownSection` for the property owner
 - **Profile grid** -- `ProfileGridCard` shows the ring in the top-right corner of the photo
 
 ## Key source files

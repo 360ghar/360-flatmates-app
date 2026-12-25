@@ -176,21 +176,6 @@ class DiscoverRepository {
 
   final Ref _ref;
 
-  Future<List<PropertyListing>> fetchListings({
-    String? cursor,
-    int limit = 20,
-    FlatmatesProfileModel? currentUser,
-    DiscoverFilters? filters,
-  }) async {
-    final page = await fetchListingsPage(
-      cursor: cursor,
-      limit: limit,
-      currentUser: currentUser,
-      filters: filters,
-    );
-    return page.items;
-  }
-
   /// Fetches one page of listings. [rawCount] is the number of items the
   /// server returned BEFORE client-side filtering — pagination (cursor,
   /// hasMore) must be driven by the backend cursor, not by [items].length.

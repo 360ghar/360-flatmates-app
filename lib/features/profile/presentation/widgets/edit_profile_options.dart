@@ -48,18 +48,6 @@ class EditProfileOptions {
   final AppLocalizations locale;
   final BootstrapData? bootstrap;
 
-  /// Safe selected value for a generic dropdown (exact id match only).
-  String? safeValue(String? value, List<DropdownMenuItem<String>> items) {
-    return dropdownValueInIds(value, items.map((item) => item.value));
-  }
-
-  /// Safe selected value for move-in timeline (applies legacy id aliases).
-  String? safeMoveInValue(String? value, List<DropdownMenuItem<String>> items) {
-    final ids = items.map((item) => item.value);
-    final resolved = resolveMoveInTimelineId(value, ids);
-    return dropdownValueInIds(resolved, ids);
-  }
-
   /// Maps profile fields onto ids present in the current dropdown item lists.
   EditProfileSeedValues seedFromProfile(FlatmatesProfileModel profile) {
     String? exact(String? value, List<DropdownMenuItem<String>> items) =>

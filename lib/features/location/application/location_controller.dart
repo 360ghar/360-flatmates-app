@@ -5,19 +5,8 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/location/location_data.dart';
-import '../../../l10n/gen/app_localizations.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../../profile/profile_repository.dart';
-
-/// Maps a [LocationError] to a localized user-facing string. The UI layer
-/// calls this when displaying the error from [LocationState].
-extension LocationErrorL10n on LocationError {
-  String toMessage(AppLocalizations locale) {
-    return switch (this) {
-      LocationError.couldNotDetect => locale.couldNotDetectLocation,
-    };
-  }
-}
 
 /// Typed error codes for location detection failures. The UI layer maps
 /// these to localized strings via `AppLocalizations`, keeping the controller
@@ -261,24 +250,5 @@ class LocationController extends Notifier<LocationState> {
     } catch (e) {
       debugPrint('LocationController.selectAndPersistLocation: $e');
     }
-  }
-
-  Future<void> useCurrentLocation() async {
-    await getCurrentLocation(forceRefresh: true);
-    final pos = state.currentPosition;
-    if (pos != null) {
-      final address = state.currentAddress ?? '';
-      selectLocation(
-        LocationData(
-          name: address,
-          latitude: pos.latitude,
-          longitude: pos.longitude,
-        ),
-      );
-    }
-  }
-
-  Future<void> openLocationSettings() async {
-    await Geolocator.openLocationSettings();
   }
 }

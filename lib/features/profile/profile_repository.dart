@@ -21,16 +21,6 @@ class ProfileRepository {
     );
   }
 
-  Future<FlatmatesProfileModel> fetchProfile() async {
-    final response = await _ref
-        .read(apiClientProvider)
-        .get(FlatmatesEndpoints.flatmatesProfile);
-    final responseData = response.data;
-    return FlatmatesProfileModel.fromJson(
-      Map<String, dynamic>.from(responseData is Map ? responseData : const {}),
-    );
-  }
-
   Future<void> completeFlatmatesOnboarding() async {
     await _ref
         .read(apiClientProvider)
