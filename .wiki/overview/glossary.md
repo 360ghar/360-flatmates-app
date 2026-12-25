@@ -96,15 +96,11 @@ A constants class in `lib/core/theme/app_semantic_colors.dart` providing context
 
 ### AppMotion
 
-A constants class in `lib/core/theme/app_motion.dart` defining animation durations and curves used throughout the app. Tokens include `pageTransition` (250ms), `buttonPress` (150ms), `cardAppear` (300ms), `chipSelect` (150ms), `matchCelebration` (600ms), and corresponding `Curve` values. All animations must use these tokens instead of hardcoded durations.
-
-### AppPalette
-
-A class in `lib/core/theme/app_palette.dart` defining the three available color palettes: electric indigo (default), ember coral, and monsoon teal. Users can switch palettes in settings.
+A constants class in `lib/core/theme/app_motion.dart` defining animation durations and curves used throughout the app. Tokens include `pageTransition` (250ms), `cardAppear` (300ms), `chipSelect` (150ms), `matchCelebration` (600ms), and corresponding `Curve` values. All animations must use these tokens instead of hardcoded durations.
 
 ### AppTheme
 
-A class in `lib/core/theme/app_theme.dart` with a static `build()` method that produces a complete `ThemeData` from a brightness and palette. Configures Material 3 color scheme, typography (Fraunces headlines, Inter body), card theme, dialog theme, platform-specific page transitions, and all component themes.
+A class in `lib/core/theme/app_theme.dart` with a static `build()` method that produces a complete `ThemeData` from a brightness. Configures Material 3 color scheme, typography, card theme, dialog theme, platform-specific page transitions, and all component themes.
 
 ### Flatmates*
 

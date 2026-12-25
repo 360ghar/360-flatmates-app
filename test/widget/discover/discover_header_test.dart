@@ -93,7 +93,7 @@ void main() {
 
       final nameSpan = children[1] as TextSpan;
       expect(nameSpan.text, 'PinkName');
-      expect(nameSpan.style?.color, AppSemanticColors.primary);
+      expect(nameSpan.style?.color, AppSemanticColors.clay);
     });
   });
 }

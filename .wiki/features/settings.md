@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The settings feature manages user preferences including theme mode, color palette, locale, privacy toggles, notification preferences, and account actions (change password, blocked users, account deletion). All preferences are persisted to `SharedPreferences` and applied globally via Riverpod.
+The settings feature manages user preferences including theme mode, locale, privacy toggles, notification preferences, and account actions (change password, blocked users, account deletion). All preferences are persisted to `SharedPreferences` and applied globally via Riverpod.
 
 ## Directory Layout
 
@@ -23,7 +23,7 @@ lib/features/settings/
 
 ## Key Abstractions
 
-- **`SettingsState`** -- Freezed immutable state class holding all user preferences: `themeMode`, `palette`, `locale`, `hideLastName`, `hideExactLocation`, and five notification toggles.
+- **`SettingsState`** -- Freezed immutable state class holding all user preferences: `themeMode`, `locale`, `hideLastName`, `hideExactLocation`, and five notification toggles.
 - **`SettingsController`** -- `Notifier<SettingsState>` that loads preferences from `SharedPreferences` on build and exposes named update methods for each preference.
 - **`settingsControllerProvider`** -- global Riverpod provider for the settings controller, consumed by the theme system, locale delegate, and settings page.
 
@@ -36,7 +36,6 @@ The `SettingsState` Freezed class defines:
 | Field | Default | Purpose |
 |-------|---------|---------|
 | `themeMode` | `ThemeMode.light` | Light, dark, or system theme |
-| `palette` | `AppPalette.inkOnPaper` | Color palette (ink-on-paper, electric indigo, ember coral, monsoon teal) |
 | `locale` | `Locale('en')` | App language (English or Hindi) |
 | `loaded` | `false` | Whether preferences have been loaded from storage |
 | `hideLastName` | `false` | Privacy toggle to hide last name |
@@ -55,7 +54,7 @@ The `SettingsState` Freezed class defines:
 2. **Persists** each preference change immediately to `SharedPreferences`
 3. **Updates** state via `state = state.copyWith(...)` to trigger reactive rebuilds
 
-Each preference has a dedicated update method (e.g., `updateThemeMode()`, `updatePalette()`, `updateLocale()`).
+Each preference has a dedicated update method (e.g., `updateThemeMode()`, `updateLocale()`).
 
 ### Settings Page
 
@@ -65,7 +64,7 @@ Each preference has a dedicated update method (e.g., `updateThemeMode()`, `updat
 - Edit Profile -> `/profile/edit`
 - Change Password -> `/change-password`
 - Privacy & Security -> `/privacy-security`
-- Preferences -> bottom sheet with theme, palette, locale, and privacy toggles
+- Preferences -> bottom sheet with theme, locale, and privacy toggles
 - Delete Account -> `/delete-account`
 
 **App:**
@@ -84,21 +83,18 @@ Each preference has a dedicated update method (e.g., `updateThemeMode()`, `updat
 The preferences are presented in a `FlatmatesBottomSheet` with:
 
 - **Theme mode** -- `FlatmatesSegmentedControl` with System/Light/Dark options
-- **Palette** -- `FlatmatesChip` wrap with the four available palettes
 - **Language** -- `FlatmatesSegmentedControl` with English/Hindi options
 - **Privacy toggles** -- `SwitchListTile` for hide last name and hide exact location
 
-### Theme & Palette Application
+### Theme Application
 
 The `SettingsController` state is consumed by:
 - `MaterialApp.router`'s `themeMode` property
-- `ColorScheme.fromSeed()` which uses the selected palette's seed color
 - The locale delegate which reads `settings.locale`
 
 ## Integration Points
 
 - **SharedPreferences** -- all preferences are persisted via `AppPreferences` (wrapper around `SharedPreferences`) using `PrefKeys` constants.
-- **Theme System** -- `core/theme/app_palette.dart` defines `AppPalette` enum and `AppPaletteX.fromStorage()` for deserialization.
 - **Auth** -- logout and account deletion delegate to `AuthController`.
 - **Profile** -- edit profile navigates to the profile feature's edit page.
 
@@ -113,4 +109,3 @@ The `SettingsController` state is consumed by:
 | `lib/features/settings/presentation/blocked_users_page.dart` | Blocked users list |
 | `lib/features/settings/presentation/delete_account_page.dart` | Account deletion flow |
 | `lib/core/storage/app_preferences.dart` | SharedPreferences wrapper |
-| `lib/core/theme/app_palette.dart` | Palette enum and storage helpers |

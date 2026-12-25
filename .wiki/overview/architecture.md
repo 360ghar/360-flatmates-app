@@ -184,7 +184,7 @@ features/<name>/
 | **visits** | `lib/features/visits/` | Schedule, confirm, and reschedule visits |
 | **notifications** | `lib/features/notifications/` | Notification list |
 | **profile** | `lib/features/profile/` | Profile view and edit |
-| **settings** | `lib/features/settings/` | Theme, palette, locale, privacy, blocked users |
+| **settings** | `lib/features/settings/` | Theme, locale, privacy, blocked users |
 | **shared** | `lib/features/shared/presentation/` | 18 reusable `Flatmates*` widgets |
 
 ## Routing Architecture

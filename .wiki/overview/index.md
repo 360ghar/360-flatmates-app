@@ -12,7 +12,7 @@
 - **Realtime**: one private Supabase Broadcast channel per user
 - **Push**: Firebase Cloud Messaging + local notifications
 - **Maps**: flutter_map with OpenStreetMap tiles
-- **Design system**: Material 3 with warm-editorial palette (terracotta accent, paper/ink scales)
+- **Design system**: Material 3 with Paper Diorama design system (see `DESIGN.md`)
 - **Localization**: English (template) and Hindi via ARB files
 - **Analytics**: Firebase Analytics + Crashlytics
 
@@ -53,7 +53,7 @@ lib/
     visits/                       # Schedule/confirm/reschedule visits
     notifications/                # Notification list
     profile/                      # Profile view/edit
-    settings/                     # Theme, palette, locale, privacy
+    settings/                     # Theme, locale, privacy
     shared/presentation/          # 18 Flatmates* reusable widgets
     location/                     # Location picker UI
     feedback/                     # Feedback form

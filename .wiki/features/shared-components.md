@@ -79,7 +79,7 @@ Listener(
   onPointerCancel: (_) => setState(() => _scale = 1.0),
   child: AnimatedScale(
     scale: _scale,
-    duration: AppMotion.buttonPress,  // 150ms
+    duration: AppMotion.fast,  // 150ms
     curve: AppMotion.easeOutCubic,
     child: widget.child,
   ),

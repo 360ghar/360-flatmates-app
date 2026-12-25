@@ -33,16 +33,16 @@ lib/features/notifications/
 
 ### Type-Based Styling
 
-Each notification type maps to a specific icon, background color, and accent color:
+Each notification type maps to a specific icon; colours come from the `*For(brightness)` tokens:
 
-| Type | Icon | Background | Accent |
-|------|------|------------|--------|
-| `new_match` / `flatmate_new_match` | favorite | pinkSoft | pinkMid |
-| `new_message` / `flatmate_new_message` | chat_bubble | blueSoft | blueMid |
-| `listing_approved` / `flatmate_listing_approved` | verified | greenSoft | greenMid |
-| `visit_scheduled` / `flatmate_visit_scheduled` | notifications | yellowSoft | yellowMid |
-| `visit_confirmed` / `flatmate_visit_confirmed` | calendar_month | tealSoft | tealMid |
-| default | notifications | coralSoft | accent |
+| Type | Icon |
+|------|------|
+| `new_match` / `flatmate_new_match` | favorite |
+| `new_message` / `flatmate_new_message` | chat_bubble |
+| `listing_approved` / `flatmate_listing_approved` | verified |
+| `visit_scheduled` / `flatmate_visit_scheduled` | notifications |
+| `visit_confirmed` / `flatmate_visit_confirmed` | calendar_month |
+| default | notifications |
 
 ### Unread Indicators
 

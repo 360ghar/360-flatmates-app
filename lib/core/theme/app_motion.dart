@@ -27,10 +27,8 @@ abstract final class AppMotion {
 
   // Named durations for specific use-cases
   static const Duration chipSelect = fast;
-  static const Duration segmentTransition = Duration(milliseconds: 220);
   static const Duration pageTransition = Duration(milliseconds: 250);
   static const Duration tabSwitch = Duration(milliseconds: 200);
-  static const Duration buttonPress = fast;
   static const Duration cardAppear = slow;
   static const Duration cardStagger = layerStagger;
   static const Duration compatibilityRing = slow;
@@ -39,15 +37,11 @@ abstract final class AppMotion {
   /// How long the match confetti keeps emitting.
   static const Duration confettiBurst = Duration(seconds: 2);
   static const Duration bottomSheet = Duration(milliseconds: 280);
-  static const Duration fabExpand = Duration(milliseconds: 250);
   static const Duration skeletonShimmer = Duration(milliseconds: 1200);
 
   // --- New premium durations ---
   static const Duration heroTransition = Duration(milliseconds: 300);
-  static const Duration animatedSwitcher = standard;
-  static const Duration fadeInEntry = Duration(milliseconds: 200);
   static const Duration staggerItem = layerStagger;
-  static const Duration breathing = Duration(seconds: 2);
 
   /// Delay before the chat mode/intent tooltip appears after open.
   static const Duration modeTooltipShowDelay = Duration(milliseconds: 450);
@@ -59,12 +53,6 @@ abstract final class AppMotion {
   static const Curve easeOutCubic = Cubic(0.33, 0, 0.2, 1);
   static const Curve easeOutQuart = Cubic(0.25, 0, 0, 1);
   static const Curve easeOutExpo = Cubic(0.16, 1, 0.3, 1);
-  static const Curve easeOutBack = Cubic(
-    0.34,
-    1.56,
-    0.64,
-    1,
-  ); // slight overshoot for FAB only
 
   /// Checks if the user prefers reduced motion.
   static bool reduceMotion(BuildContext context) {

@@ -36,9 +36,9 @@ percentage = (sum of dimension.score * dimension.weight) / (sum of weights) * 10
 ```
 
 **Color thresholds:**
-- >= 70% -- green (`AppSemanticColors.compatHigh` / `#5B8C44`)
-- 40-69% -- amber (`AppSemanticColors.compatMedium` / `#B57828`)
-- < 40% -- red (`AppSemanticColors.compatLow` / `#B4452C`)
+- >= 70% -- green
+- 40-69% -- amber
+- < 40% -- red
 
 **Value normalization:** The engine normalizes backend values (e.g., `veg` to `vegetarian`, `non_veg` to `non_vegetarian`, `no` to `neither`, `yes` to `smoke_outside`).
 

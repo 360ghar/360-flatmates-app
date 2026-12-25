@@ -16,7 +16,7 @@ This directory documents every feature module in the 360 FlatMates Flutter app. 
 | [Visits](visits.md) | Visit scheduling with calendar picker and time slots, visit list with status management. |
 | [Notifications](notifications.md) | In-app notification list with type-based icons, unread indicators, and real-time updates. |
 | [Profile](profile.md) | Profile view with avatar edit, personal info, menu-driven navigation, help & support, and legal pages. |
-| [Settings](settings.md) | Theme mode, palette, locale switching, notification toggles, password change, privacy, blocked users, account deletion. |
+| [Settings](settings.md) | Theme mode, locale switching, notification toggles, password change, privacy, blocked users, account deletion. |
 | [Shared components](shared-components.md) | 18+ Flatmates* reusable widget library with premium motion behaviors. |
 | [Location](location.md) | Location picker modal, location search, Google Places + Nominatim integration. |
 | [Feedback](feedback.md) | In-app bug report and feature request form. |

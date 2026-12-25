@@ -7,7 +7,7 @@ This section documents the cross-cutting infrastructure that powers 360 FlatMate
 | [Networking](networking.md) | Dio-based HTTP client, auth token management, error mapping, connectivity monitoring | `lib/core/network/` |
 | [Realtime](realtime.md) | Supabase Broadcast channel, event routing to lists and open threads | `lib/core/network/flatmates_realtime_service.dart`, `lib/app/realtime_event_router.dart` |
 | [Routing](routing.md) | GoRouter configuration, auth redirect chain, deep link handling, mode-dependent tab switching | `lib/app/router/app_router.dart` |
-| [Theme & Design](theme-and-design.md) | Material 3 theming, color palettes, typography, spacing, shadows, motion tokens | `lib/core/theme/` |
+| [Theme & Design](theme-and-design.md) | Material 3 theming, colors, typography, spacing, shadows, motion tokens | `lib/core/theme/` |
 | [Error Handling](error-handling.md) | Typed failure hierarchy, Dio-to-AppFailure mapping, localized error messages, async state views | `lib/core/errors/` |
 | [Compatibility](compatibility.md) | Client-side matching algorithm with 6 weighted dimensions, animated ring widget | `lib/core/compatibility/` |
 | [Analytics & Storage](analytics-and-storage.md) | Firebase Analytics + Crashlytics, shared preferences, secure key-value storage, image upload | `lib/core/analytics/`, `lib/core/storage/` |
@@ -30,7 +30,7 @@ lib/core/
   notifications/      NotificationService (FCM + local notifications)
   providers.dart      Global Riverpod provider graph (7 root providers)
   storage/            AppPreferences, SecureKvStore, AuthTokenStorage, image upload
-  theme/              Material 3 theme, design tokens, palette switching
+  theme/              Material 3 theme, design tokens
   utils/              ActionDebouncer
   widgets/            Shared cross-feature widgets
 ```

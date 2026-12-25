@@ -23,7 +23,6 @@ abstract final class AppSpacing {
   static const double screen = base;
 
   // Convenience EdgeInsets
-  static const EdgeInsets edgeXxs = EdgeInsets.all(xxs);
   static const EdgeInsets edgeXs = EdgeInsets.all(xs);
   static const EdgeInsets edgeSm = EdgeInsets.all(sm);
   static const EdgeInsets edgeMd = EdgeInsets.all(md);
@@ -38,14 +37,6 @@ abstract final class AppSpacing {
 
   /// Property-card meta block padding (16).
   static const EdgeInsets cardPadding = EdgeInsets.all(base);
-
-  /// Host / reservation card padding (24).
-  static const EdgeInsets hostCardPadding = EdgeInsets.all(lg);
-
-  static const EdgeInsets listItemPadding = EdgeInsets.symmetric(
-    horizontal: base,
-    vertical: md,
-  );
 
   /// [base] scaled by the user's text size, for fixed-height boxes that hold
   /// text, such as horizontal lists. Keeps text from clipping at large text

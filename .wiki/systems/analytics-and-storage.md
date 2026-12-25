@@ -66,7 +66,7 @@ Standard property keys: `city`, `mode`, `listing_id`, `conversation_id`, `visit_
 A thin wrapper around `SharedPreferences` for non-sensitive user preferences. Created asynchronously in `bootstrap.dart` and injected via `appPreferencesProvider`.
 
 **PrefKeys constants:**
-- Theme: `theme_mode`, `theme_palette`
+- Theme: `theme_mode`
 - Locale: `locale_language_code`, `locale_country_code`
 - Privacy: `privacy_hide_last_name`, `privacy_hide_exact_location`
 - Notifications: `notif_new_messages`, `notif_visit_reminders`, `notif_new_matches`, `notif_listing_updates`, `notif_promotions`, `notif_permission_requested`
