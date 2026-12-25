@@ -97,7 +97,8 @@ List<ChatMessage> pruneConfirmedPending(
 /// Merges a refetched snapshot into the current list by id, so a refetch
 /// that raced with a newer realtime emission can't drop messages that
 /// arrived in between. Refetched rows win for shared ids (fresher read
-/// receipts); ordering follows createdAt ascending like the backend.
+/// receipts); ordered by id like the backend, also when two messages share a
+/// time.
 @visibleForTesting
 List<ChatMessage> mergeMessages(
   List<ChatMessage> current,
@@ -107,8 +108,7 @@ List<ChatMessage> mergeMessages(
     for (final message in current) message.id: message,
     for (final message in refetched) message.id: message,
   };
-  return byId.values.toList()
-    ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  return byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
 }
 
 bool _confirms(ChatMessage real, ChatMessage pending) {
@@ -148,21 +148,7 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     final conversationId = arg;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final page = await ref
-          .read(chatsRepositoryProvider)
-          .fetchMessages(conversationId);
-      // Merge so a Broadcast refetch that landed first is not replaced by an
-      // older snapshot.
-      final merged = mergeMessages(state.messages, page.messages);
-      state = state.copyWith(
-        messages: merged,
-        pendingMessages: pruneConfirmedPending(merged, state.pendingMessages),
-        hasMoreOlder: page.hasMore,
-        olderCursor: page.nextCursor,
-        clearOlderCursor: page.nextCursor == null,
-        isLoading: false,
-        clearError: true,
-      );
+      await _loadNewest();
     } catch (e) {
       debugPrint(
         'MessagesController._seed failed for conversation $conversationId: $e',
@@ -177,43 +163,56 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     }
   }
 
+  /// Reads the newest page and merges it by id, so rows already on screen are
+  /// not dropped. Returns the rows that are new, none on the first load.
+  ///
+  /// When more messages arrived than one page holds, it also reads the pages
+  /// back to the loaded rows. [loadOlder] continues from the oldest row, so it
+  /// would never fill that hole.
+  Future<List<ChatMessage>> _loadNewest() async {
+    final repo = ref.read(chatsRepositoryProvider);
+    var page = await repo.fetchMessages(arg);
+    var rows = page.messages;
+    // Until the first page is in, there is nothing to connect to.
+    bool unseeded() => state.olderCursor == null && state.hasMoreOlder;
+    while (!unseeded() &&
+        page.nextCursor != null &&
+        page.messages.isNotEmpty &&
+        page.messages.first.id > (state.messages.lastOrNull?.id ?? 0)) {
+      page = await repo.fetchMessages(arg, cursor: page.nextCursor);
+      rows = [...page.messages, ...rows];
+    }
+    final known = {for (final message in state.messages) message.id};
+    final merged = mergeMessages(state.messages, rows);
+    // Do not clobber deeper history pagination: the older cursor is taken from
+    // this page only while it has not been seeded yet.
+    final isFirst = unseeded();
+    state = state.copyWith(
+      messages: merged,
+      pendingMessages: pruneConfirmedPending(merged, state.pendingMessages),
+      hasMoreOlder: isFirst ? page.hasMore : state.hasMoreOlder,
+      olderCursor: isFirst ? page.nextCursor : null,
+      isLoading: false,
+      clearError: true,
+    );
+    return known.isEmpty
+        ? const []
+        : rows.where((message) => !known.contains(message.id)).toList();
+  }
+
   /// Authoritative HTTP refetch of the newest page (Broadcast live updates,
-  /// post-send confirmation, pull to refresh). Merges by id so rows already on
-  /// screen are not dropped.
+  /// post-send confirmation, pull to refresh).
   Future<void> refetchLatest() async {
     final conversationId = arg;
     try {
-      final page = await ref
-          .read(chatsRepositoryProvider)
-          .fetchMessages(conversationId);
-      final previousIds = state.messages.map((m) => m.id).toSet();
-      final hadMessages = state.messages.isNotEmpty;
-      final merged = mergeMessages(state.messages, page.messages);
-      // Do not clobber deeper history pagination when only refreshing the
-      // newest page after send / Broadcast: the older cursor is taken from
-      // this page only while it has not been seeded yet.
-      final unseeded = state.olderCursor == null && state.hasMoreOlder;
-      state = state.copyWith(
-        messages: merged,
-        pendingMessages: pruneConfirmedPending(merged, state.pendingMessages),
-        hasMoreOlder: unseeded ? page.hasMore : state.hasMoreOlder,
-        olderCursor: unseeded ? page.nextCursor : null,
-        isLoading: false,
-        clearError: true,
-      );
+      final added = await _loadNewest();
       // While this autoDispose controller is alive the thread is open. Re-mark
       // as read only when new inbound rows arrive (not on the first load) so
       // list badges stay clear without spamming the endpoint.
-      if (hadMessages) {
-        final hasNewInbound = page.messages.any(
-          (m) =>
-              m.id > 0 &&
-              m.senderId != null &&
-              m.senderId != _currentUserId &&
-              !previousIds.contains(m.id),
-        );
-        if (hasNewInbound) unawaited(markAsRead());
-      }
+      final hasNewInbound = added.any(
+        (m) => m.id > 0 && m.senderId != null && m.senderId != _currentUserId,
+      );
+      if (hasNewInbound) unawaited(markAsRead());
     } catch (e) {
       debugPrint(
         'MessagesController.refetchLatest failed for conversation '
