@@ -243,13 +243,12 @@ final mapListingsProvider =
 
 final filteredMapListingsProvider = Provider<List<PropertyListing>>((ref) {
   final mapState = ref.watch(mapListingsProvider);
-  final profile = ref.watch(
-    bootstrapControllerProvider.select((s) => s.valueOrNull?.profile),
+  final currentUserId = ref.watch(
+    bootstrapControllerProvider.select((s) => s.valueOrNull?.profile.id),
   );
   return applyDiscoverListingFilters(
     items: mapState.listings,
     filters: mapState.filters,
-    currentUserId: profile?.id,
-    profile: profile,
+    currentUserId: currentUserId,
   );
 });

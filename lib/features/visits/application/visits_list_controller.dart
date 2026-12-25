@@ -12,7 +12,7 @@ class VisitsListController extends CursorListController<VisitItem> {
   }
 
   @override
-  bool matchesItem(VisitItem a, VisitItem b) => a.id == b.id;
+  int itemKey(VisitItem item) => item.id;
 }
 
 final visitsListControllerProvider =

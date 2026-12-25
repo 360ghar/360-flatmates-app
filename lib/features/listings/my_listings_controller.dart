@@ -15,7 +15,7 @@ class MyListingsController extends CursorListController<PropertyListing> {
   }
 
   @override
-  bool matchesItem(PropertyListing a, PropertyListing b) => a.id == b.id;
+  int itemKey(PropertyListing item) => item.id;
 }
 
 final myListingsListControllerProvider =

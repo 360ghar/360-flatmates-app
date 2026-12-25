@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Keeps every page request open until the test answers it.
 class _GatedController extends CursorListController<int> {
   final requests = <Completer<List<int>>>[];
+  final cursors = <String?>[];
+  String? nextCursor;
 
   @override
   Future<({List<int> items, String? nextCursor, bool hasMore})> fetchPage({
@@ -15,11 +17,16 @@ class _GatedController extends CursorListController<int> {
   }) async {
     final request = Completer<List<int>>();
     requests.add(request);
-    return (items: await request.future, nextCursor: null, hasMore: false);
+    cursors.add(cursor);
+    return (
+      items: await request.future,
+      nextCursor: nextCursor,
+      hasMore: nextCursor != null,
+    );
   }
 
   @override
-  bool matchesItem(int a, int b) => a == b;
+  int itemKey(int item) => item;
 }
 
 final _provider =
@@ -70,6 +77,23 @@ void main() {
     await answer(1, [2]);
 
     expect(items(), [2]);
+  });
+
+  test('an invalidate drops the cursor of the older rows', () async {
+    controller = container.read(_provider.notifier)..nextCursor = 'older';
+    await pumpEventQueue();
+    await answer(0, [1]);
+
+    container.invalidate(_provider);
+    container.read(_provider);
+    await pumpEventQueue();
+    controller.requests[1].completeError(StateError('offline'));
+    await pumpEventQueue();
+    controller.upsertOptimistically(7);
+    unawaited(controller.loadMore());
+    await pumpEventQueue();
+
+    expect(controller.cursors, [null, null, null]);
   });
 
   test('a failed refresh keeps the changes made while it ran', () async {

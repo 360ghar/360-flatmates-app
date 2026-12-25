@@ -18,9 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 abstract class CursorListController<T>
     extends Notifier<AsyncValue<CursorListState<T>>> {
   /// Current cursor for the next page. Null means "first page" or "end of
-  /// stream" — distinguished by [hasMore].
+  /// stream" — distinguished by [CursorListState.hasMore].
   String? _nextCursor;
-  bool _hasMore = true;
   bool _loadInFlight = false;
   bool _refreshAfterCurrentLoad = false;
   // Resolved once the coalesced reload triggered by [refresh] actually lands,
@@ -30,6 +29,9 @@ abstract class CursorListController<T>
   // Bumped by build(): a response requested before an invalidate belongs to
   // the state that was dropped and must not land.
   int _generation = 0;
+  // An older response must not restore rows removed during this request,
+  // even if the row was also inserted while the request was in flight.
+  final Set<T> _removedDuringLoad = <T>{};
 
   /// Override to call the concrete repository's cursor-paginated endpoint.
   Future<({List<T> items, String? nextCursor, bool hasMore})> fetchPage({
@@ -42,6 +44,7 @@ abstract class CursorListController<T>
     // belongs to the dropped state (another account's, after a sign-out) is
     // reset here.
     _generation++;
+    _nextCursor = null;
     _optimisticItems.clear();
     if (_loadInFlight) _refreshAfterCurrentLoad = true;
     Future<void>.microtask(() {
@@ -69,29 +72,26 @@ abstract class CursorListController<T>
       state = current == null
           ? const AsyncValue.loading()
           : AsyncValue.data(current.copyWith(clearError: true));
-      _nextCursor = null;
-      _hasMore = true;
       try {
         final page = await fetchPage(cursor: null);
         if (generation != _generation) continue;
         _nextCursor = page.nextCursor;
-        _hasMore = page.hasMore;
         state = AsyncValue.data(
           CursorListState<T>(
-            items: _mergeOptimisticItems(page.items),
+            items: _mergePage(page.items),
             hasMore: page.hasMore,
           ),
         );
       } catch (e, st) {
         debugPrint('CursorListController.load failed: $e');
         if (generation != _generation) continue;
-        // The latest state, not the pre-await snapshot: a row added or removed
-        // while the request ran stays that way.
+        // A failed refresh cannot rewind pagination or undo local changes.
         final latest = state.valueOrNull;
         state = latest == null
             ? AsyncValue.error(e, st)
             : AsyncValue.data(latest.copyWith(error: e));
       } finally {
+        _removedDuringLoad.clear();
         _loadInFlight = false;
       }
     } while (_refreshAfterCurrentLoad);
@@ -107,9 +107,8 @@ abstract class CursorListController<T>
 
   /// Appends the next page if more pages exist. Drops re-entrant calls.
   Future<void> loadMore() async {
-    if (_loadInFlight || !_hasMore) return;
     final current = state.valueOrNull;
-    if (current == null) return;
+    if (_loadInFlight || current == null || !current.hasMore) return;
     _loadInFlight = true;
     final generation = _generation;
     state = AsyncValue.data(
@@ -119,32 +118,13 @@ abstract class CursorListController<T>
       final page = await fetchPage(cursor: _nextCursor);
       if (generation != _generation) return;
       _nextCursor = page.nextCursor;
-      _hasMore = page.hasMore;
       // Read the latest state at write time rather than the pre-await
       // snapshot, so concurrent mutations during the request (e.g. an
       // optimistic removal via removeOptimistically) are not clobbered.
       final latest = state.valueOrNull ?? current;
-      // Replace existing items (including optimistic placeholders) with their
-      // canonical server version when the new page confirms them, so stale
-      // fields or temporary ids don't linger after backend confirmation.
-      final substituted = latest.items.map((existing) {
-        for (final pageItem in page.items) {
-          if (matchesItem(existing, pageItem)) return pageItem;
-        }
-        return existing;
-      }).toList();
-      // Append only genuinely-new server items, dropping optimistics the new
-      // page actually confirms.
-      final newItems = page.items
-          .where((p) => !latest.items.any((e) => matchesItem(e, p)))
-          .toList();
-      _optimisticItems.removeWhere(
-        (opt) => page.items.any((pg) => matchesItem(pg, opt)),
-      );
-      final mergedItems = [...substituted, ...newItems];
       state = AsyncValue.data(
         latest.copyWith(
-          items: mergedItems,
+          items: _mergePage(page.items, appendTo: latest.items),
           isLoadingMore: false,
           hasMore: page.hasMore,
         ),
@@ -159,6 +139,7 @@ abstract class CursorListController<T>
       // Restore the items + error on top so the UI keeps the list.
       state = AsyncValue.data(latest.copyWith(isLoadingMore: false, error: e));
     } finally {
+      _removedDuringLoad.clear();
       _loadInFlight = false;
       if (_refreshAfterCurrentLoad) {
         unawaited(load());
@@ -166,7 +147,7 @@ abstract class CursorListController<T>
     }
   }
 
-  /// Drops the cache and reloads the first page.
+  /// Reloads the first page while keeping the previous rows usable.
   ///
   /// If a [load]/[loadMore] is already in flight, the reload is coalesced and
   /// run after it; refresh() awaits that deferred reload rather than resolving
@@ -185,6 +166,7 @@ abstract class CursorListController<T>
   /// Inserts or promotes [item] immediately while a background refresh
   /// reconciles the real server id/order.
   void upsertOptimistically(T item) {
+    _removedDuringLoad.removeWhere((existing) => matchesItem(existing, item));
     _optimisticItems.removeWhere((existing) => matchesItem(existing, item));
     _optimisticItems.insert(0, item);
     final current = state.valueOrNull ?? CursorListState<T>();
@@ -219,50 +201,63 @@ abstract class CursorListController<T>
   /// Optimistically removes every rendered and pending optimistic item matching
   /// [test].
   void removeWhereOptimistically(bool Function(T item) test) {
-    _optimisticItems.removeWhere(test);
+    bool shouldRemove(T item) {
+      if (!test(item)) return false;
+      if (_loadInFlight) _removedDuringLoad.add(item);
+      return true;
+    }
+
+    _optimisticItems.removeWhere(shouldRemove);
     final current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncValue.data(
-      current.copyWith(
-        items: current.items.where((existing) => !test(existing)).toList(),
-      ),
-    );
+    final items = [...current.items]..removeWhere(shouldRemove);
+    state = AsyncValue.data(current.copyWith(items: items));
   }
 
-  /// Equality semantics for optimistic updates and pagination dedup.
-  /// Subclasses must define this by a stable identifier (e.g. `a.id == b.id`).
-  ///
-  /// The default object `toString()` fallback is intentionally absent: a plain
-  /// model class with no `==`/`toString` override would compare equal for *any*
-  /// two instances, silently making `loadMore()` drop every page item as a
-  /// duplicate. Requiring an explicit override keeps that footgun closed.
-  bool matchesItem(T a, T b);
+  /// Domain identity shared by optimistic edits and server pagination.
+  Object itemKey(T item);
 
-  List<T> _mergeOptimisticItems(List<T> serverItems) {
-    if (_optimisticItems.isEmpty) return serverItems;
+  bool matchesItem(T a, T b) => itemKey(a) == itemKey(b);
 
-    final merged = [...serverItems];
-    final pending = <T>[];
-    for (final optimistic in _optimisticItems) {
-      final serverIndex = merged.indexWhere(
-        (server) => matchesItem(server, optimistic),
-      );
-      if (serverIndex == -1) {
-        pending.add(optimistic);
-      } else {
-        final serverItem = merged.removeAt(serverIndex);
-        merged.insert(0, serverItem);
-      }
+  /// Overrides [itemKey] while one page of [rows] is merged, for rows whose
+  /// identity another row completes. [removed] are the rows the user removed
+  /// while that page was loading.
+  Object Function(T)? pageAliases(List<T> rows, Set<T> removed) => null;
+
+  List<T> _mergePage(List<T> rows, {List<T>? appendTo}) {
+    final aliases = pageAliases(rows, _removedDuringLoad);
+    final key = aliases ?? itemKey;
+    final incoming = {for (final row in rows) key(row): row};
+    for (final removed in _removedDuringLoad) {
+      incoming.remove(key(removed));
     }
-    _optimisticItems
-      ..clear()
-      ..addAll(pending);
-
-    for (final optimistic in pending.reversed) {
-      merged.removeWhere((server) => matchesItem(server, optimistic));
-      merged.insert(0, optimistic);
+    if (appendTo != null) {
+      _optimisticItems.removeWhere((row) => incoming.containsKey(key(row)));
+      // A server confirmation may link two previously distinct rows.
+      // Keep the first position and replace its contents in server order.
+      final current = aliases == null
+          ? appendTo
+          : {for (final row in appendTo) key(row): row}.values;
+      return [
+        for (final row in current) incoming.remove(key(row)) ?? row,
+        ...incoming.values,
+      ];
     }
-    return merged;
+
+    final confirmed = <Object, T>{};
+    _optimisticItems.removeWhere((item) {
+      final id = key(item);
+      final server = incoming.remove(id);
+      if (server == null) return confirmed.containsKey(id);
+      confirmed[id] = server;
+      return true;
+    });
+    // Preserve the existing priority of pending and promoted confirmations.
+    return [
+      ..._optimisticItems,
+      ...confirmed.values.toList().reversed,
+      ...incoming.values,
+    ];
   }
 }
 

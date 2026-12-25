@@ -15,7 +15,7 @@ class NotificationsListController
   }
 
   @override
-  bool matchesItem(NotificationModel a, NotificationModel b) => a.id == b.id;
+  String itemKey(NotificationModel item) => item.id;
 
   /// Marks every cached notification read in place.
   ///

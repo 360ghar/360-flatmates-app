@@ -147,15 +147,16 @@ The `ApiClient` (`lib/core/network/api_client.dart`) wraps a `Dio` instance with
 
 When multiple requests hit 401 simultaneously, `AuthInterceptor` uses a `Completer` pattern: the first request triggers a refresh, subsequent requests queue behind it. Once the refresh completes, queued requests replay with the new token. This prevents token-refresh storms.
 
-## Architecture Boundary Exceptions
+## Architecture boundaries
 
-The architecture enforces a strict `core` -> `features` boundary: `lib/core/` must not import from `lib/features/`. There are two intentional exceptions:
+Core supplies shared infrastructure. Two files under `lib/core/` directly
+import feature code and deserve care when changing feature boundaries:
+`app_config/optional_update_dialog.dart` and `network/connectivity_monitor.dart`
+use shared presentation components.
 
-1. **`lib/core/app_config/force_update_page.dart`** -- renders a full-screen force-update page. This lives in `core/` because it must be available before any feature code mounts (it replaces the entire app tree when a mandatory update is detected).
-
-2. **`lib/core/widgets/location_selector.dart`** -- a reusable location picker widget used by both onboarding and settings features. Placed in `core/widgets/` to avoid a circular dependency between those two features.
-
-Both exceptions are presentation-only and contain no business logic.
+The Discover, map and swipe headers all use `FlatmatesLocationChip` from
+`lib/features/shared/presentation/flatmates_location_chip.dart`. The parent
+row constrains the label so it can truncate while adjacent controls stay visible.
 
 ## Feature Structure
 

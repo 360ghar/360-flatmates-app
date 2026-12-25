@@ -17,12 +17,41 @@ class ConversationsListController
   }
 
   @override
-  bool matchesItem(ConversationSummaryModel a, ConversationSummaryModel b) {
-    return a.id == b.id;
+  int itemKey(ConversationSummaryModel item) => item.id;
+}
+
+abstract class _LikesController<T extends Object>
+    extends CursorListController<T> {
+  int _likeId(T item);
+  Object? _target(T item);
+
+  @override
+  Object itemKey(T item) {
+    final id = _likeId(item);
+    return _target(item) ?? (id > 0 ? (likeId: id) : item);
+  }
+
+  @override
+  bool matchesItem(T a, T b) =>
+      (_likeId(a) > 0 && _likeId(a) == _likeId(b)) || super.matchesItem(a, b);
+
+  @override
+  Object Function(T) pageAliases(List<T> rows, Set<T> removed) {
+    // A like can arrive without a target, then overlap with a complete row.
+    // Resolve aliases for this merge only. Temporary optimistic IDs are local.
+    final targets = <int, Object>{};
+    final current = state.valueOrNull?.items ?? <T>[];
+    for (final item in current.followedBy(removed).followedBy(rows)) {
+      final id = _likeId(item);
+      if (id <= 0) continue;
+      final target = _target(item);
+      if (target != null) targets[id] = target;
+    }
+    return (item) => targets[_likeId(item)] ?? itemKey(item);
   }
 }
 
-class IncomingLikesController extends CursorListController<IncomingLikeModel> {
+class IncomingLikesController extends _LikesController<IncomingLikeModel> {
   @override
   Future<({List<IncomingLikeModel> items, String? nextCursor, bool hasMore})>
   fetchPage({String? cursor}) async {
@@ -36,12 +65,14 @@ class IncomingLikesController extends CursorListController<IncomingLikeModel> {
   }
 
   @override
-  bool matchesItem(IncomingLikeModel a, IncomingLikeModel b) {
-    return a.peer.id == b.peer.id;
-  }
+  int _likeId(IncomingLikeModel item) => item.id;
+
+  @override
+  int? _target(IncomingLikeModel item) =>
+      item.peer.id > 0 ? item.peer.id : null;
 }
 
-class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
+class OutgoingLikesController extends _LikesController<OutgoingLikeModel> {
   @override
   Future<({List<OutgoingLikeModel> items, String? nextCursor, bool hasMore})>
   fetchPage({String? cursor}) async {
@@ -55,12 +86,18 @@ class OutgoingLikesController extends CursorListController<OutgoingLikeModel> {
   }
 
   @override
-  bool matchesItem(OutgoingLikeModel a, OutgoingLikeModel b) {
-    if (a.targetType != b.targetType) return false;
-    if (a.targetType == SwipeTargetType.property) {
-      return a.property?.id == b.property?.id;
-    }
-    return a.peer?.id == b.peer?.id;
+  int _likeId(OutgoingLikeModel item) => item.id;
+
+  @override
+  Object? _target(OutgoingLikeModel item) {
+    final targetId = switch (item.targetType) {
+      SwipeTargetType.property => item.property?.id,
+      SwipeTargetType.user => item.peer?.id,
+      null => null,
+    };
+    return targetId != null && targetId > 0
+        ? (item.targetType, targetId)
+        : null;
   }
 }
 
