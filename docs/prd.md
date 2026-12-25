@@ -739,7 +739,7 @@ The backend is an existing FastAPI monolith backed by PostgreSQL. The flatmate p
 
 - **WhatsApp share card** — Generated on-device using RepaintBoundary with three templates: original card, WhatsApp square (1080x1080), Instagram story (1080x1920). Includes QR code with deep link.
 
-- **Real-time chat** — Supabase Realtime subscription on `user_messages` table filtered by `conversation_id`. App-wide flatmates events use private Realtime Broadcast (`flatmates:user:{id}`) from bootstrap `realtime` config. No HTTP polling / SSE.
+- **Real-time chat** — The open thread reads its messages again over HTTP when an event names it. All flatmates events use one private Realtime Broadcast (`flatmates:user:{id}`) from bootstrap `realtime` config. No HTTP polling / SSE.
 
 - **Auth flow** — Supabase Phone Auth for OTP. Access token stored in FlutterSecureStorage. Dio auth interceptor handles Bearer token injection and 401 refresh with request queuing.
 

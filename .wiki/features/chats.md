@@ -2,7 +2,7 @@
 
 Active contributors: Saksham Mittal, Ravi Sahu
 
-The messaging and social feature. Provides a conversations list with Likes/Chats/Liked tabs, real-time chat threads powered by Supabase realtime with SSE fallback, optimistic message sends, incoming/outgoing likes management, match actions, block/report, and post-match Q&A nudges.
+The messaging and social feature. Provides a conversations list with Likes/Chats/Liked tabs, chat threads that refetch on realtime events, optimistic message sends, incoming/outgoing likes management, match actions, block/report, and post-match Q&A nudges.
 
 ## Directory layout
 
@@ -10,7 +10,7 @@ The messaging and social feature. Provides a conversations list with Likes/Chats
 lib/features/chats/
   conversations_page.dart       # Conversations list with segmented Likes/Chats/Liked tabs
   chat_thread_page.dart         # Individual chat thread with message bubbles
-  chats_repository.dart         # API + Supabase realtime for messages, conversations, likes
+  chats_repository.dart         # API for messages, conversations, likes
   match_qna_nudge.dart          # Post-match Q&A bottom sheet
   application/
     messages_controller.dart    # FamilyNotifier managing message state per conversation
@@ -27,10 +27,10 @@ lib/features/chats/
 
 | Abstraction | Role |
 |-------------|------|
-| `ChatsRepository` | Fetches conversations, messages, incoming/outgoing likes. Sends messages. Manages Supabase realtime subscriptions. Handles block, report, unmatch, Q&A submission. |
-| `MessagesController` | `FamilyNotifier<MessagesState, int>` (per conversation) that merges realtime stream updates with optimistic pending sends. |
+| `ChatsRepository` | Fetches conversations, messages, incoming/outgoing likes. Sends messages. Handles block, report, unmatch, Q&A submission. |
+| `MessagesController` | `FamilyNotifier<MessagesState, int>` (per conversation) that merges refetched messages with optimistic pending sends. |
 | `MessagesState` | Holds `messages` (authoritative), `pendingMessages` (optimistic, negative IDs), loading/sending flags. `displayMessages` returns the merged list. |
-| `ChatActionsController` | Stateless controller for block, report, unmatch, and match-incoming-like actions. Invalidates conversation/like providers after mutations. |
+| `ChatActionsController` | Stateless controller for block, report, unmatch, and match-incoming-like actions. Refreshes the loaded conversation and like lists in place after mutations. |
 | `ConversationSummaryModel` | Freezed model for a conversation row: id, peer info, last message, unread count. |
 | `ChatMessage` | Freezed model for a message: id, conversationId, senderId, body, messageType, attachmentUrl, createdAt, readAt. |
 | `IncomingLikeModel` | Freezed model for an incoming/outgoing like: id, peer (`ChatPeer`), context property, timestamp. |
@@ -42,24 +42,19 @@ lib/features/chats/
 
 The page uses a `FlatmatesSegmentedControl` with three tabs:
 
-- **Chats**: conversation list from `conversationsProvider` (FutureProvider).
-- **Likes**: incoming likes from `incomingLikesProvider` with a "Match" button per card.
-- **Liked**: outgoing likes from `outgoingLikesProvider`.
+- **Chats**: conversation list from `conversationsListControllerProvider`.
+- **Likes**: incoming likes from `incomingLikesListControllerProvider` with a "Match" button per card.
+- **Liked**: outgoing likes from `outgoingLikesListControllerProvider`.
 
-A Supabase realtime subscription on `user_conversations` (filtered by `user_one_id` or `user_two_id`) invalidates `conversationsProvider` on any row change.
+The realtime events `new_message`, `conversation_updated` and `new_match` refresh the loaded lists in place (`lib/app/realtime_event_router.dart`).
 
 ### Real-time messaging
 
 ```mermaid
 flowchart TD
-    A[MessagesController.build] -->|listen| B[messagesStreamProvider]
-    B --> C[ChatsRepository.watchMessages]
-    C --> D[Initial HTTP fetch: GET /conversations/:id/messages]
-    C --> E[Supabase realtime: user_messages stream]
-    E --> F{Realtime emits?}
-    F -->|yes| G[Update MessagesState.messages]
-    F -->|error| H[Backoff refetch via HTTP]
-    H --> G
+    A[MessagesController.build] --> B[GET /conversations/:id/messages]
+    E[Broadcast event for this conversation] --> B
+    B --> G[Update MessagesState.messages]
 
     I[User sends message] --> J[MessagesController.sendMessage]
     J --> K[Add optimistic bubble: negative ID]
@@ -83,11 +78,7 @@ flowchart TD
 
 ### Message merging
 
-`mergeMessages()` deduplicates by ID (refetched rows win for shared IDs) and sorts by `createdAt` ascending. This prevents a refetch that raced with a newer realtime emission from dropping messages.
-
-### SSE fallback
-
-When the Supabase realtime stream errors, `watchMessages()` applies exponential backoff (1s, 2s, 4s, ... up to 32s) and refetches via HTTP. This ensures messages arrive even when realtime is flapping.
+`mergeMessages()` deduplicates by ID (refetched rows win for shared IDs) and sorts by `createdAt` ascending. This prevents a refetch that raced with a newer one from dropping messages.
 
 ### Matching incoming likes
 
@@ -100,7 +91,7 @@ From the Likes tab, tapping "Match" on an incoming like:
 
 ### Block / report / unmatch
 
-`ChatActionsController` provides `blockUser()`, `reportUser()`, and `unmatchConversation()`. All three invalidate `conversationsProvider`, `incomingLikesProvider`, and `outgoingLikesProvider` to refresh the UI.
+`ChatActionsController` provides `blockUser()`, `reportUser()`, and `unmatchConversation()`. Block and unmatch take the peer's rows off the loaded lists, then refresh the lists in place.
 
 ### Q&A submission
 
@@ -110,9 +101,9 @@ From the Likes tab, tapping "Match" on an incoming like:
 
 - **Auth**: chat threads require authentication; the shared Dio client handles token injection.
 - **Bootstrap**: reads current user ID for message ownership and conversation filtering.
-- **Discover**: like actions on listing cards invalidate `conversationsProvider`; contact action navigates to `/chats/:id`.
+- **Discover**: like actions on listing cards refresh the chat lists; contact action navigates to `/chats/:id`.
 - **Swipe**: match celebrations create conversations and navigate to chat threads.
-- **Supabase realtime**: `user_messages` table for per-conversation streams, `user_conversations` table for conversation-list invalidation.
+- **Realtime**: events of the user's Broadcast channel trigger the refetches above. No table is streamed.
 
 ## Key source files
 
@@ -120,7 +111,7 @@ From the Likes tab, tapping "Match" on an incoming like:
 |------|---------|
 | `lib/features/chats/conversations_page.dart` | Conversations list with Likes/Chats/Liked tabs |
 | `lib/features/chats/chat_thread_page.dart` | Individual chat thread page |
-| `lib/features/chats/chats_repository.dart` | API calls, Supabase realtime, message send/receive |
+| `lib/features/chats/chats_repository.dart` | API calls for conversations, messages and likes |
 | `lib/features/chats/application/messages_controller.dart` | Per-conversation message state with optimistic sends |
 | `lib/features/chats/application/chat_actions_controller.dart` | Block, report, unmatch, match incoming like |
 | `lib/features/chats/domain/chat_models.dart` | `ChatMessage`, `ConversationSummaryModel`, `IncomingLikeModel`, `ChatPeer` |

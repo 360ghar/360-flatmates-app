@@ -26,7 +26,7 @@ graph TD
         Interceptors["AuthInterceptor + ErrorInterceptor\n(core/network/interceptors/)"]
         Dio["Dio HTTP Client"]
         Supabase["Supabase Auth"]
-        SSE["Realtime Broadcast\n(core/network/flatmates_realtime_service.dart)"]
+        Realtime["Realtime Broadcast\n(core/network/flatmates_realtime_service.dart)"]
     end
 
     Pages --> Controllers
@@ -37,7 +37,7 @@ graph TD
     ApiClient --> Interceptors
     Interceptors --> Dio
     Interceptors --> Supabase
-    Controllers --> SSE
+    Controllers --> Realtime
     Providers --> Controllers
 ```
 
@@ -178,7 +178,7 @@ features/<name>/
 | **onboarding** | `lib/features/onboarding/` | Multi-step state machine with draft persistence |
 | **discover** | `lib/features/discover/` | Listing feed, map view, search filters |
 | **swipe** | `lib/features/swipe/` | Tinder-like card deck with deal-breaker filtering |
-| **chats** | `lib/features/chats/` | Conversations and messages via Supabase realtime + SSE fallback |
+| **chats** | `lib/features/chats/` | Conversations and messages over HTTP, refetched on realtime events |
 | **listings** | `lib/features/listings/` | Multi-step listing builder and management |
 | **visits** | `lib/features/visits/` | Schedule, confirm, and reschedule visits |
 | **notifications** | `lib/features/notifications/` | Notification list |

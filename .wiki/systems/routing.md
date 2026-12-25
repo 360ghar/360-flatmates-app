@@ -84,7 +84,7 @@ A `ChangeNotifier` that the GoRouter listens to. Providers call `refreshNotifier
 - **Auth:** `authControllerProvider` drives the redirect chain and triggers router refresh
 - **Bootstrap:** `bootstrapControllerProvider` provides profile data (mode, onboarding status)
 - **Deep links:** `DeepLinkService` stores pending paths for the redirect chain
-- **SSE:** `sseEventRouterProvider` is activated in `App.build()` alongside the router
+- **Realtime:** `flatmatesRealtimeEventRouterProvider` is activated in `App.build()` alongside the router
 - **Notifications:** `NotificationService.consumePendingRoute()` provides notification-triggered navigation paths
 
 ## Key source files

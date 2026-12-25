@@ -61,7 +61,7 @@ When `listingId` is passed to `CreateListingPage`, it loads the existing listing
 After submission, the user is routed to `/listing-review/{id}` which renders `ListingUnderReviewPage`. This page:
 
 - Fetches the listing and displays its current status
-- Listens for SSE `listing_status_changed` events to auto-refresh
+- Listens for `listing_status_changed` realtime events to auto-refresh
 - Shows a progress indicator (Submitted -> Under Review -> Live)
 - Displays a rejection reason card if the listing was rejected
 - Provides CTAs to edit/resubmit or go to home feed
@@ -86,7 +86,7 @@ After submission, the user is routed to `/listing-review/{id}` which renders `Li
 
 - **Bootstrap** -- catalog options for society amenities, vibe tags, room features, furnishing, and flat config are fetched from `/flatmates/bootstrap` and resolved via `CatalogHelpers`.
 - **Discover Feed** -- after successful create/update, `DiscoverFeedController.refresh()` is called and `myListingsProvider` is invalidated.
-- **SSE** -- the under-review page subscribes to `sseEventProvider` for real-time status updates.
+- **Realtime** -- the under-review page listens to `flatmatesRealtimeEventProvider` for real-time status updates.
 - **Deep Links** -- listing URLs use the format `/flatmates/listing/{id}` for sharing.
 
 ## Key Source Files
@@ -95,7 +95,7 @@ After submission, the user is routed to `/listing-review/{id}` which renders `Li
 |------|---------|
 | `lib/features/listings/create_listing_page.dart` | 8-step listing wizard with edit mode |
 | `lib/features/listings/listings_repository.dart` | API client for listing CRUD and toggle-pause |
-| `lib/features/listings/listing_under_review_page.dart` | Post-submission review status with SSE |
+| `lib/features/listings/listing_under_review_page.dart` | Post-submission review status with realtime updates |
 | `lib/features/listings/manage_listing_page.dart` | Manage active/draft/expired listings |
 | `lib/features/listings/post_hub_page.dart` | Landing page for Post tab |
 | `lib/features/listings/presentation/widgets/listing_form_data.dart` | Form data aggregation and validation |

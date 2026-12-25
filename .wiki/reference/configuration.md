@@ -134,7 +134,6 @@ All API path constants. Repositories must use these instead of inline path strin
 |----------|------|-------------|
 | `versionCheck` | `/versions/check` | App version check |
 | `bugs` | `/bugs` | Submit bug reports |
-| `sse` | `/flatmates/sse` | SSE event stream |
 | `flatmatesProfile` | `/flatmates/profile` | Flatmates-specific profile |
 | `flatmatesProfiles` | `/flatmates/profiles` | Browse profiles |
 | `societyTagVotes(id)` | `/flatmates/listings/{id}/society-tags/votes` | Society tag voting |

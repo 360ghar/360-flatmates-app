@@ -34,7 +34,7 @@ lib/features/discover/
 | `DiscoverRepository` | Fetches listings (`GET /properties`), toggles likes (`POST /swipes`), schedules visits, and votes on society tags. |
 | `DiscoverFilters` | Immutable filter object: query, location, price range, sharing type, gender, features, bedrooms, pets, smoking, vibe, move-in timeline, geo coordinates + radius. |
 | `PropertyListing` | Freezed domain model for a listing (id, title, price, images, features, preferences, owner, etc.). |
-| `PropertyListingController` | `FamilyAsyncNotifier<PropertyListing, int>` for single-listing detail page with optimistic like toggling. |
+| `PropertyListingController` | `FamilyAsyncNotifier<PropertyListing, int>` for single-listing detail page. |
 | `filteredListingsProvider` | Derived `Provider` that applies client-side filtering (query, bedrooms, features, vibe, move-in) on top of the feed. |
 
 ## How it works
@@ -58,7 +58,7 @@ flowchart TD
     M[Scroll reaches threshold] -->|loadMore| B
 ```
 
-Pagination is driven by `rawCount` (items returned by the server before client-side filtering), not by the filtered item count. This prevents premature "end of feed" when client-side filters shrink a page.
+Pagination follows the server cursor, not the filtered item count. A load reads up to five pages until one row passes the filters that run in the app, so a page of hidden rows does not look like the end of the feed.
 
 ### Filter system
 
@@ -72,11 +72,11 @@ Filters flow through `DiscoverFeedController`:
 
 ### Stale-load protection
 
-`DiscoverFeedController` uses a monotonic `_filterVersion` counter. Each filter change bumps the version. When a `load()` completes, it checks whether the version changed during the await; if so, the result is stale and discarded, and a trailing reload fires.
+Every filter change, load and refresh of `DiscoverFeedController` bumps one version number. A request that finds another version after its await drops its answer, and a first-page load that was running starts over by itself.
 
-### Optimistic likes
+### Likes
 
-`toggleLike()` in `DiscoverFeedController` flips the `liked` flag on the listing immediately (optimistic), then calls `DiscoverRepository.setLiked()`. On failure, the original list is restored (rollback). The flat details page has its own `PropertyListingController.toggleLike()` with the same pattern.
+`ListingLikes` (`lib/features/discover/application/listing_likes.dart`) is the one way to like or unlike a listing. `toggle()` flips the heart at once on every loaded surface (feed, map, details), then calls `DiscoverRepository.setLiked()`. When the request fails, the listing flips back on all of them. A second tap while a request is in flight is dropped.
 
 ### Deal-breaker filtering
 
@@ -99,7 +99,7 @@ Both `DiscoverRepository` and `SwipeRepository` apply user non-negotiables as cl
 - **Bootstrap**: reads the current user's profile for greeting, mode, city, and non-negotiables.
 - **Location**: `LocationController` provides GPS-based location for geo-filtering.
 - **Swipe**: shares `discoverFiltersProvider` so filter changes in Discover affect the Swipe deck and vice versa.
-- **Chats**: like actions invalidate `conversationsProvider`; contact navigates to `/chats/:id`.
+- **Chats**: like actions refresh the chat lists in place; contact navigates to `/chats/:id`.
 - **Router**: flat details at `/flat-details/:id`, browse listings at `/discover/browse-listings`.
 
 ## Key source files

@@ -116,7 +116,7 @@ Centralized API path constants organized by domain. All repositories use these i
 - **Properties:** `/properties`, `/properties/{id}`, `/properties/me`
 - **Visits:** `/visits`, `/visits/{id}`
 - **Notifications:** `/flatmates/notifications`, `/flatmates/notifications/{id}`, `/notifications/devices/register`, `/notifications/devices/unregister`
-- **Other:** `/versions/check`, `/bugs`, `/flatmates/sse`, `/flatmates/profiles`, `/flatmates/listings/{id}/society-tags/votes`
+- **Other:** `/versions/check`, `/bugs`, `/flatmates/profiles`, `/flatmates/listings/{id}/society-tags/votes`
 
 ### Constants
 

@@ -76,7 +76,7 @@ Right = `like`, left = `pass`. After the fly-off animation completes:
 2. Calls `SwipeRepository.swipeProfile()` with `target_type: user`.
 3. On success, marks the profile as swiped (removes from deck).
 4. If `didMatch == true` and action was `like`, shows the match celebration.
-5. Invalidates `conversationsProvider` and `outgoingLikesProvider` on like.
+5. On a like, refreshes both like lists in place, and the conversation list on a match.
 
 ### Compatibility scoring
 
@@ -101,7 +101,7 @@ Same as Discover: client-side filtering by the user's non-negotiables (food, smo
 ## Integration points
 
 - **Discover**: shares `discoverFiltersProvider` so location/move-in filter changes propagate between Discover and Swipe.
-- **Chats**: swipe matches invalidate `conversationsProvider` and navigate to the chat thread.
+- **Chats**: swipe matches refresh the conversation list and navigate to the chat thread.
 - **Bootstrap**: reads the current user's profile for non-negotiables and compatibility scoring.
 - **Router**: match celebration pushes a route; Q&A nudge shows a bottom sheet.
 

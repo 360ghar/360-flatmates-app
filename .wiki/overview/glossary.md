@@ -28,7 +28,7 @@ An abstract interface in `lib/core/network/auth_token_provider.dart` defining `g
 
 ### FlatmatesEndpoints
 
-A constants class in `lib/core/config/endpoints.dart` centralizing all API path strings. Prevents path drift and typos across repositories. Covers auth, bootstrap, profiles, conversations, swipes, properties, visits, notifications, SSE, and feedback endpoints. Some paths are static constants; others are methods that accept IDs (e.g., `conversation(int id)` returns `/flatmates/conversations/$id`).
+A constants class in `lib/core/config/endpoints.dart` centralizing all API path strings. Prevents path drift and typos across repositories. Covers auth, bootstrap, profiles, conversations, swipes, properties, visits, notifications, and feedback endpoints. Some paths are static constants; others are methods that accept IDs (e.g., `conversation(int id)` returns `/flatmates/conversations/$id`).
 
 ### FlatmatesRealtimeService
 

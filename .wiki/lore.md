@@ -114,7 +114,7 @@ The audit added 49 new localization keys across English and Hindi, bringing the 
 
 - **No mock repositories.** The app uses real backend APIs exclusively. No hardcoded catalogs or fake payloads.
 - **Client-side compatibility scoring.** The matching algorithm runs on-device, not on the server, for instant feedback.
-- **SSE over WebSocket.** The realtime event stream uses Server-Sent Events rather than WebSocket, with Supabase realtime as a secondary channel for chat.
+- **One Broadcast channel.** Realtime was a Server-Sent Events stream plus Supabase table streams. It is now one private Supabase Broadcast channel per user that only says what changed; the app reads the data over HTTP.
 - **Single-flight token refresh.** Concurrent 401s share one Supabase refresh RPC, with a request queue that replays after the new token arrives.
 - **TransientAuthRefreshException.** A custom exception type that distinguishes "refresh failed due to network" from "no session exists", preventing forced logouts on flaky connections.
 - **Mode-dependent tab 2.** The second bottom nav tab shows different content based on user mode (Room Poster sees Post/Manage, Co-Hunter sees Map), using a stable `ModeTab2Switcher` wrapper to avoid Semantics tree assertion failures.

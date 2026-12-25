@@ -9,7 +9,7 @@
 - **Routing**: GoRouter with StatefulShellRoute.indexedStack (7 branches, 5 visible tabs)
 - **Backend**: FastAPI monolith at `../backend`
 - **Auth**: Supabase (phone + password, OTP, Google, Apple)
-- **Realtime**: SSE (Server-Sent Events) + Supabase realtime for chat
+- **Realtime**: one private Supabase Broadcast channel per user
 - **Push**: Firebase Cloud Messaging + local notifications
 - **Maps**: flutter_map with OpenStreetMap tiles
 - **Design system**: Material 3 with warm-editorial palette (terracotta accent, paper/ink scales)
@@ -29,7 +29,7 @@ lib/
   core/                           # App-wide technical plumbing
     providers.dart                # Global provider graph
     config/                       # AppConfig, FlatmatesEndpoints, env loading
-    network/                      # Dio client, auth interceptor, SSE, connectivity
+    network/                      # Dio client, auth interceptor, realtime, connectivity
     theme/                        # Material 3 theme, design tokens
     errors/                       # AppFailure sealed class, error presenter
     storage/                      # SharedPreferences, secure storage, image upload

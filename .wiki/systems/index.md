@@ -26,7 +26,7 @@ lib/core/
   errors/             AppFailure sealed class, ErrorPresenter, l10n bridge
   location/           Geolocator + geocoding helpers
   map/                Flutter map configuration
-  network/            ApiClient, AuthInterceptor, SSE service, connectivity
+  network/            ApiClient, AuthInterceptor, realtime service, connectivity
   notifications/      NotificationService (FCM + local notifications)
   providers.dart      Global Riverpod provider graph (7 root providers)
   storage/            AppPreferences, SecureKvStore, AuthTokenStorage, image upload
@@ -41,4 +41,4 @@ lib/core/
 - **Single Dio client.** All authenticated HTTP flows through `apiClientProvider` with the shared `AuthInterceptor`.
 - **Three overridden providers at root.** `appConfigProvider`, `appPreferencesProvider`, and `secureStoreProvider` are injected via `ProviderScope` overrides in `bootstrap.dart`.
 - **Typed errors everywhere.** Repositories throw `AppFailure` subclasses, never raw strings or `DioException` to the UI.
-- **Reactive invalidation.** SSE events and Supabase realtime changes invalidate Riverpod providers; the UI rebuilds automatically.
+- **Reactive invalidation.** Realtime events refresh the loaded lists in place or invalidate Riverpod providers; the UI rebuilds automatically.

@@ -18,13 +18,13 @@ lib/features/notifications/
 
 - **`NotificationModel`** -- domain model with id, title, body, type, referenceId, route, isRead, and createdAt.
 - **`NotificationsRepository`** -- Riverpod provider wrapping Dio calls for fetch, mark-as-read, and mark-all-as-read.
-- **`notificationsProvider`** -- `FutureProvider<List<NotificationModel>>` that fetches the notification list.
+- **`notificationsListControllerProvider`** -- `CursorListController<NotificationModel>` that reads the notification list page by page.
 
 ## How It Works
 
 ### Notification List
 
-`NotificationsPage` is a `ConsumerWidget` that watches `notificationsProvider` and renders via `FlatmatesAsyncView`. It shows:
+`NotificationsPage` is a `ConsumerWidget` that watches `notificationsListControllerProvider` and renders via `FlatmatesAsyncView`. It shows:
 
 - A header with a "mark all read" action button
 - A `ListView.builder` of `FlatmatesNotificationCard` widgets
@@ -69,11 +69,11 @@ Timestamps are formatted relative to now:
 
 ### Mark All Read
 
-The header action button calls `NotificationsRepository.markAllAsRead()` and invalidates `notificationsProvider` to refresh the list.
+The header action button calls `NotificationsRepository.markAllAsRead()` and marks the loaded rows read in place.
 
 ## Integration Points
 
-- **SSE** -- notification updates can arrive via the SSE event stream. The page invalidates `notificationsProvider` on relevant events.
+- **Realtime** -- a `new_notification` event refreshes the loaded list in place and the unread count (`lib/app/realtime_event_router.dart`).
 - **Firebase Messaging** -- push notifications are handled by `NotificationService` in `core/notifications/`, which triggers a refresh of the notification list.
 - **Deep Links** -- notification tap routes use the same GoRouter paths as deep links.
 
