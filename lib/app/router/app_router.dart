@@ -225,6 +225,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (profileCompletionRedirect != null) {
         return profileCompletionRedirect;
       }
+      // Still collecting mandatory fields: nothing below may move the user or
+      // use up the deep link they came with. The add-phone prompt would send
+      // them away and the gate above straight back.
+      if (isCompleteProfile || auth.authStage == AuthStage.profileCompletion) {
+        return null;
+      }
 
       // ── APP_ONBOARDING soft gate ─────────────────────────────────────────
       // Instead of hard-blocking all routes, only block core feature routes
