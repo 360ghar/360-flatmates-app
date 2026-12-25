@@ -183,6 +183,37 @@ void main() {
       expect(result.dimensions.last.isMatch, isTrue);
       expect(result.topMatchChips, ['Both tidy']);
     });
+
+    test('leaves out what one of the two people did not answer', () async {
+      Map<String, Object?> dimension(String name, String? mine, String? peer) =>
+          {
+            'name': name,
+            'user_value': mine,
+            'peer_value': peer,
+            'score': mine == null || peer == null ? 0.0 : 100.0,
+            'weight': 0.25,
+            'match': mine != null && peer != null,
+            'summary': '',
+          };
+      final api = RecordingApi(
+        (_) => ok({
+          'overall_percentage': 100.0,
+          'dimensions': [
+            dimension('sleep_schedule', 'early_bird', 'early_bird'),
+            dimension('cleanliness', 'tidy', null),
+            dimension('food_habits', null, 'vegan'),
+            dimension('smoking_drinking', null, null),
+          ],
+          'summary': <String>[],
+        }),
+      );
+
+      final result = await api.container
+          .read(chatsRepositoryProvider)
+          .fetchPeerCompatibility(2);
+
+      expect(result!.dimensions.map((d) => d.key), ['sleep_schedule']);
+    });
   });
 
   group('Conversations and messages', () {

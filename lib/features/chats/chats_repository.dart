@@ -254,7 +254,7 @@ class ChatsRepository {
           // Skip dimensions where either side has no data — the backend
           // emits these with score=0 and summary "not enough data". Showing
           // them as 0% bars would misrepresent missing data as mismatch.
-          .where((dim) => dim.userValue.isNotEmpty || dim.peerValue.isNotEmpty)
+          .where((dim) => dim.userValue.isNotEmpty && dim.peerValue.isNotEmpty)
           .toList();
 
       if (dimensions.isEmpty) return null;
