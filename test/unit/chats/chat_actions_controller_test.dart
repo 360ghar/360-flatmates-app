@@ -191,36 +191,68 @@ void main() {
       expect(conversationFetchCount['count'], 2);
     });
 
-    test('a blocked peer leaves the list even when the reload fails', () async {
-      var failLists = false;
-      final container = _containerWithAdapter((options) {
-        final isList = options.path == '/flatmates/conversations';
-        return Response<dynamic>(
-          data: isList && !failLists
-              ? {
-                  'items': [
-                    for (final peer in [5, 6])
-                      {
-                        'id': peer * 10,
-                        'peer': {'id': peer, 'full_name': 'Peer $peer'},
-                      },
-                  ],
-                  'next_cursor': null,
-                  'has_more': false,
-                }
-              : <String, dynamic>{},
-          statusCode: isList && failLists ? 500 : 200,
-          requestOptions: options,
-        );
-      });
-      container.read(conversationsListControllerProvider);
-      await pumpEventQueue();
+    test(
+      'a blocked peer leaves every list even when the reload fails',
+      () async {
+        var failLists = false;
+        final container = _containerWithAdapter((options) {
+          final isList = const {
+            '/flatmates/conversations',
+            '/flatmates/likes',
+            '/flatmates/outgoing-likes',
+          }.contains(options.path);
+          return Response<dynamic>(
+            data: isList && !failLists
+                ? {
+                    'items': [
+                      for (final peer in [5, 6])
+                        {
+                          'id': peer * 10,
+                          'target_type': 'user',
+                          'created_at': '2026-01-01T00:00:00Z',
+                          'peer': {'id': peer, 'full_name': 'Peer $peer'},
+                        },
+                    ],
+                    'next_cursor': null,
+                    'has_more': false,
+                  }
+                : <String, dynamic>{},
+            statusCode: isList && failLists ? 500 : 200,
+            requestOptions: options,
+          );
+        });
+        container.read(conversationsListControllerProvider);
+        container.read(incomingLikesListControllerProvider);
+        container.read(outgoingLikesListControllerProvider);
+        await pumpEventQueue();
 
-      failLists = true;
-      await container.read(chatActionsControllerProvider).blockUser(5);
+        List<List<int?>?> peers() => [
+          container
+              .read(conversationsListControllerProvider)
+              .valueOrNull
+              ?.items
+              .map((c) => c.peer.id)
+              .toList(),
+          container
+              .read(incomingLikesListControllerProvider)
+              .valueOrNull
+              ?.items
+              .map((l) => l.peer.id)
+              .toList(),
+          container
+              .read(outgoingLikesListControllerProvider)
+              .valueOrNull
+              ?.items
+              .map((l) => l.peer?.id)
+              .toList(),
+        ];
+        expect(peers(), everyElement([5, 6]));
 
-      final list = container.read(conversationsListControllerProvider);
-      expect(list.valueOrNull?.items.map((c) => c.peer.id), [6]);
-    });
+        failLists = true;
+        await container.read(chatActionsControllerProvider).blockUser(5);
+
+        expect(peers(), everyElement([6]));
+      },
+    );
   });
 }

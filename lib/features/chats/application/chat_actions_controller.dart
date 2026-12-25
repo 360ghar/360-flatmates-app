@@ -40,7 +40,7 @@ class ChatActionsController {
     await refreshChatListControllers(_ref);
   }
 
-  /// Takes the peer's conversation and like off the lists that are loaded, so
+  /// Takes the peer's conversation and likes off the lists that are loaded, so
   /// the rows are gone even when the reload that follows fails.
   void _dropPeerRows(int peerId) {
     if (_ref.exists(conversationsListControllerProvider)) {
@@ -52,6 +52,11 @@ class ChatActionsController {
       _ref
           .read(incomingLikesListControllerProvider.notifier)
           .removePeerOptimistically(peerId);
+    }
+    if (_ref.exists(outgoingLikesListControllerProvider)) {
+      _ref
+          .read(outgoingLikesListControllerProvider.notifier)
+          .removeWhereOptimistically((like) => like.peer?.id == peerId);
     }
   }
 
