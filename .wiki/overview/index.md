@@ -56,7 +56,6 @@ lib/
     settings/                     # Theme, palette, locale, privacy
     shared/presentation/          # 18 Flatmates* reusable widgets
     location/                     # Location picker UI
-    location_search/              # Location search page
     feedback/                     # Feedback form
   l10n/                           # Generated ARB localization
 ```

@@ -12,10 +12,10 @@ import '../application/location_helpers.dart';
 /// reports every non-success outcome to the user.
 ///
 /// This owns the Geolocator ladder + the whole result switch that used to be
-/// copy-pasted across the location-search, change-location and onboarding
-/// location screens. Each caller keeps only its own success handler (branching
-/// on [LocationDetectResult.success] and using the returned `city`) plus its
-/// own in-flight spinner state.
+/// copy-pasted across the change-location and onboarding location screens. Each
+/// caller keeps only its own success handler (branching on
+/// [LocationDetectResult.success] and using the returned `city`) plus its own
+/// in-flight spinner state.
 ///
 /// Reporting goes through [FlatmatesToast], except for the two outcomes that
 /// offer a settings shortcut (service disabled / permission denied forever):

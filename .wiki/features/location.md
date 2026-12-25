@@ -17,9 +17,6 @@ lib/features/location/
     ├── location_picker_modal.dart     # Bottom sheet location picker
     ├── location_picker_rows.dart      # Reusable row widgets
     └── map_widgets.dart               # Map-related UI widgets
-
-lib/features/location_search/
-└── location_search_page.dart          # Full-screen location search
 ```
 
 ## Key Abstractions
@@ -72,16 +69,6 @@ Both return a `PlaceDetails` with `latitude`, `longitude`, and `name`.
 
 When a suggestion is resolved, the modal checks if it matches a catalog city (within `kMaxMatchDistanceKm` via haversine distance) and uses the canonical city name if so.
 
-### Location Search Page
-
-`LocationSearchPage` is a full-screen alternative to the modal, used when a dedicated search experience is needed. It includes:
-
-- Back navigation header
-- Search bar with autofocus
-- "Use my current location" row with terracotta accent
-- Suggestions list as `FlatmatesCard` items
-- Loading and empty states
-
 ### Location Persistence
 
 `LocationController.selectAndPersistLocation()` saves the selected city to the user's profile via `ProfileRepository.updateProfile()` and refreshes the bootstrap data.
@@ -105,7 +92,6 @@ When a suggestion is resolved, the modal checks if it matches a catalog city (wi
 | `lib/features/location/presentation/location_picker_modal.dart` | Frosted-glass bottom sheet with search, radius, and cities |
 | `lib/features/location/presentation/location_picker_rows.dart` | Reusable row widgets for location picker |
 | `lib/features/location/presentation/map_widgets.dart` | Map-related UI widgets |
-| `lib/features/location_search/location_search_page.dart` | Full-screen location search page |
 | `lib/core/location/google_places_service.dart` | Google Places API wrapper |
 | `lib/core/location/nominatim_service.dart` | Nominatim (OpenStreetMap) API wrapper |
 | `lib/core/location/location_data.dart` | LocationData value object |

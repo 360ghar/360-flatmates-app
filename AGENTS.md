@@ -143,7 +143,6 @@ lib/
     profile/                    → profile view/edit
     settings/                   → theme/locale + server-driven notification & privacy settings
     feedback/                   → bug/feature feedback form
-    location_search/            → location search page
     shared/presentation/        → Flatmates* reusable widgets, barrel-exported via components.dart
 ```
 
@@ -151,7 +150,7 @@ lib/
 
 - `StatefulShellRoute.indexedStack` with **5 branches**: `/discover` (nested browse), `/tab2` (mode-dependent Explore/Map or Post hub), `/swipe`, `/chats` (nested thread), `/profile` (nested edit/settings/visits)
 - Bottom nav has 5 shape-stable slots; slot 2 swaps by mode: Room Poster sees Home|Post|Swipe|Likes&Chat|Profile; Co-Hunter/Open to Both sees Home|Explore|Swipe|Likes&Chat|Profile
-- Full-screen routes (`parentNavigatorKey`): `/post/new`, `/manage-listings`, `/listing-review/:id`, `/search-filters`, `/schedule-visit`, `/change-password`, `/blocked-users`, `/flat-details`, `/complete-profile`, `/location-search`, `/change-location`, …
+- Full-screen routes (`parentNavigatorKey`): `/post/new`, `/manage-listings`, `/listing-review/:id`, `/search-filters`, `/schedule-visit`, `/change-password`, `/blocked-users`, `/flat-details`, `/complete-profile`, `/change-location`, …
 - Soft onboarding / profile-completion gate: core feature routes can redirect to `/complete-profile` when mandatory fields are missing; not a hard block on every path
 - Auth redirect chain: checking → `/splash`, unauthenticated → `/enter-phone`, onboarding incomplete → `/onboarding`
 - Router refreshes on `authControllerProvider`, `bootstrapControllerProvider`, and auth routing signals (`addPhonePromptProvider`, onboarding override)

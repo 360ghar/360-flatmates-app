@@ -27,7 +27,6 @@ import '../../features/chats/conversations_page.dart';
 import '../../features/discover/discover_page.dart';
 import '../../features/discover/presentation/browse_listings_page.dart';
 import '../../features/discover/change_location_page.dart';
-import '../../features/location_search/location_search_page.dart';
 import '../../features/discover/flat_details_page.dart';
 import '../../features/discover/map_view_page.dart';
 import '../../features/feedback/domain/feedback_model.dart';
@@ -381,11 +380,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/change-location',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ChangeLocationPage(),
-      ),
-      GoRoute(
-        path: '/location-search',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) => const LocationSearchPage(),
       ),
       GoRoute(
         path: '/map',

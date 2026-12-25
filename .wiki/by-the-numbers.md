@@ -48,7 +48,6 @@ Codebase statistics for 360 FlatMates as of June 2026.
 | `visits` | 1,103 | Schedule, confirm, reschedule |
 | `feedback` | 821 | Bug reports, feature requests |
 | `notifications` | 339 | Notification list |
-| `location_search` | 388 | Location search page |
 
 ## Language breakdown
 
