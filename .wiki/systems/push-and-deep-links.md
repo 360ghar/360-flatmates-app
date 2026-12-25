@@ -57,7 +57,6 @@ Parses incoming HTTP deep links via the `app_links` package and routes them thro
 
 **URL builders:**
 - `DeepLinkService.listingUrl(listingId)` -- `https://the360ghar.com/flatmates/listing/{id}`
-- `DeepLinkService.chatUrl(chatId)` -- `https://the360ghar.com/flatmates/chat/{id}`
 - `DeepLinkService.flatmatesUrl({city})` -- `https://the360ghar.com/flatmates?city={city}`
 
 **Integration with router:** Deep link paths are stored in `_pendingDeepLinkPath` and consumed by the router's redirect chain via `DeepLinkService.consumePendingDeepLink()`.

@@ -54,7 +54,6 @@ The service handles both cold start (`getInitialLink()`) and warm start (`uriLin
 
 Helper methods build public URLs:
 - `DeepLinkService.listingUrl(listingId)` -- `https://the360ghar.com/flatmates/listing/{id}`
-- `DeepLinkService.chatUrl(chatId)` -- `https://the360ghar.com/flatmates/chat/{id}`
 
 ### ModeTab2Switcher
 

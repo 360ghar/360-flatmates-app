@@ -83,10 +83,6 @@ class TileLayerFactory {
     return isDark ? _darkAttribution : _lightAttribution;
   }
 
-  /// Default attribution (light / OSM). Prefer [attributionFor] when a
-  /// [BuildContext] is available.
-  static String get attribution => _lightAttribution;
-
   /// Cleanup method for tests / app shutdown.
   static void dispose() {
     _sharedClient?.close();

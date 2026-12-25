@@ -304,7 +304,7 @@ class FlatmatesRealtimeService {
         event: eventName,
         callback: (payload) {
           if (_disposed || _intentionalDisconnect) return;
-          final data = _normalizeBroadcastData(payload);
+          final data = normalizeFlatmatesBroadcastData(payload);
           final controller = _controller;
           if (controller == null || controller.isClosed) return;
           controller.add(FlatmatesRealtimeEvent(type: eventName, data: data));
@@ -438,13 +438,10 @@ class FlatmatesRealtimeService {
 }
 
 /// Backend publishes `{ type, data, sent_at }` nested under broadcast payload.
+@visibleForTesting
 Map<String, dynamic> normalizeFlatmatesBroadcastData(
   Map<String, dynamic> payload,
 ) {
-  return _normalizeBroadcastData(payload);
-}
-
-Map<String, dynamic> _normalizeBroadcastData(Map<String, dynamic> payload) {
   final inner = payload['payload'];
   final Map<String, dynamic> body;
   if (inner is Map) {

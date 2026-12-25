@@ -82,11 +82,6 @@ void main() {
       expect(url, 'https://the360ghar.com/flatmates/listing/123');
     });
 
-    test('chatUrl builds correct public URL', () {
-      final url = DeepLinkService.chatUrl(456);
-      expect(url, 'https://the360ghar.com/flatmates/chat/456');
-    });
-
     test('flatmatesUrl without city builds base URL', () {
       final url = DeepLinkService.flatmatesUrl();
       expect(url, 'https://the360ghar.com/flatmates');

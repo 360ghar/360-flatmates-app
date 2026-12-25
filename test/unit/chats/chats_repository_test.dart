@@ -361,7 +361,7 @@ void main() {
       });
 
       final repo = container.read(chatsRepositoryProvider);
-      final likes = await repo.fetchIncomingLikes();
+      final likes = (await repo.fetchIncomingLikesPage()).items;
 
       expect(likes.length, 2);
       expect(likes[0].peer.fullName, 'Priya');

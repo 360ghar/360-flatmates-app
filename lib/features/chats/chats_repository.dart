@@ -31,11 +31,6 @@ class ChatsRepository {
     cursor: cursor,
   );
 
-  /// Every conversation: follows `next_cursor` until the list ends.
-  Future<List<ConversationSummaryModel>> fetchConversations() => readAllPages(
-    (cursor) => fetchConversationsPage(cursor: cursor, limit: kMaxPageSize),
-  );
-
   /// Fetches a single page of incoming likes using cursor pagination.
   Future<CursorPage<IncomingLikeModel>> fetchIncomingLikesPage({
     String? cursor,
@@ -49,11 +44,6 @@ class ChatsRepository {
     cursor: cursor,
   );
 
-  /// Every incoming like: follows `next_cursor` until the list ends.
-  Future<List<IncomingLikeModel>> fetchIncomingLikes() => readAllPages(
-    (cursor) => fetchIncomingLikesPage(cursor: cursor, limit: kMaxPageSize),
-  );
-
   /// Fetches a single page of outgoing likes using cursor pagination.
   Future<CursorPage<OutgoingLikeModel>> fetchOutgoingLikesPage({
     String? cursor,
@@ -65,11 +55,6 @@ class ChatsRepository {
     label: 'outgoingLikes',
     limit: limit,
     cursor: cursor,
-  );
-
-  /// Every outgoing like: follows `next_cursor` until the list ends.
-  Future<List<OutgoingLikeModel>> fetchOutgoingLikes() => readAllPages(
-    (cursor) => fetchOutgoingLikesPage(cursor: cursor, limit: kMaxPageSize),
   );
 
   Future<int?> matchIncomingLike({

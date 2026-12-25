@@ -213,18 +213,3 @@ bool _isJwtExpired(
       .add(skew)
       .isAfter(DateTime.fromMillisecondsSinceEpoch(expiry * 1000));
 }
-
-/// True when [token] was issued less than [window] ago.
-///
-/// Only a non-negative age counts: a token whose `iat` is at or after [now]
-/// (device clock running behind the server) is *not* recently issued, and a
-/// missing or unreadable `iat` is not either. Treating a future `iat` as
-/// recent would make such a token look freshly minted forever.
-@visibleForTesting
-bool jwtIssuedWithin(String token, Duration window, {DateTime? now}) {
-  final issuedAt = _jwtSeconds(token, 'iat');
-  if (issuedAt == null) return false;
-  final issued = DateTime.fromMillisecondsSinceEpoch(issuedAt * 1000);
-  final age = (now ?? DateTime.now()).difference(issued);
-  return !age.isNegative && age < window;
-}

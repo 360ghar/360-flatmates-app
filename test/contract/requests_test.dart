@@ -380,9 +380,9 @@ void main() {
       final recorder = api();
       final chats = recorder.container.read(chatsRepositoryProvider);
 
-      await chats.fetchConversations();
-      await chats.fetchIncomingLikes();
-      await chats.fetchOutgoingLikes();
+      await chats.fetchConversationsPage();
+      await chats.fetchIncomingLikesPage();
+      await chats.fetchOutgoingLikesPage();
       await chats.fetchMessages(10, limit: 100);
 
       for (final request in recorder.requests) {

@@ -108,11 +108,6 @@ void main() {
       expect(text.data, isNot(contains('CARTO')));
     });
 
-    test('default attribution is the light/OSM string', () {
-      expect(TileLayerFactory.attribution, contains('OpenStreetMap'));
-      expect(TileLayerFactory.attribution, isNot(contains('CARTO')));
-    });
-
     test('styleVersion is a positive integer', () {
       expect(TileLayerFactory.styleVersion, greaterThan(0));
     });

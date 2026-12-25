@@ -177,10 +177,6 @@ class DeepLinkService {
   static String listingUrl(int listingId) =>
       'https://the360ghar.com/flatmates/listing/$listingId';
 
-  /// Builds a public deep link URL for a chat.
-  static String chatUrl(int chatId) =>
-      'https://the360ghar.com/flatmates/chat/$chatId';
-
   /// Builds the public 360 FlatMates entry URL.
   static String flatmatesUrl({String? city}) {
     final normalizedCity = city?.trim();

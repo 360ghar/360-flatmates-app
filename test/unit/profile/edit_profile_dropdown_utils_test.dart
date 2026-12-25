@@ -24,28 +24,6 @@ void main() {
     });
   });
 
-  group('dropdownValueOrFirst', () {
-    test('returns matched value when present', () {
-      expect(dropdownValueOrFirst('b', ['a', 'b', 'c']), 'b');
-    });
-
-    test('falls back to first id when missing', () {
-      expect(dropdownValueOrFirst('z', ['a', 'b', 'c']), 'a');
-    });
-
-    test('falls back to first non-null id', () {
-      expect(dropdownValueOrFirst('z', [null, 'b', 'c']), 'b');
-    });
-
-    test('returns null when all ids are null', () {
-      expect(dropdownValueOrFirst('z', [null, null]), isNull);
-    });
-
-    test('returns null when ids is empty', () {
-      expect(dropdownValueOrFirst('a', const []), isNull);
-    });
-  });
-
   group('resolveMoveInTimelineId', () {
     test('maps legacy flexible onto just_exploring', () {
       expect(

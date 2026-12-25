@@ -15,17 +15,6 @@ String? dropdownValueInIds(String? value, Iterable<String?> itemIds) {
   return count == 1 ? value : null;
 }
 
-/// Like [dropdownValueInIds], but falls back to the first non-null id when
-/// [value] is missing (required dropdowns).
-String? dropdownValueOrFirst(String? value, Iterable<String?> itemIds) {
-  final matched = dropdownValueInIds(value, itemIds);
-  if (matched != null) return matched;
-  for (final id in itemIds) {
-    if (id != null) return id;
-  }
-  return null;
-}
-
 /// Maps a move-in timeline value onto an id that exists in [itemIds].
 ///
 /// Server catalog (`flatmates_move_in_timelines`) uses ids like
