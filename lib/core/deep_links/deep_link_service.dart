@@ -99,6 +99,16 @@ class DeepLinkService {
   /// Returns `null` if the path does not match any known pattern
   /// or contains an invalid resource ID.
   static String? _mapPath(Uri uri) {
+    try {
+      return _mapDecodable(uri);
+    } on FormatException catch (e) {
+      // `Uri.parse` accepts bytes that are not UTF-8; reading them throws.
+      debugPrint('DeepLinkService._mapPath: $e');
+      return null;
+    }
+  }
+
+  static String? _mapDecodable(Uri uri) {
     if (uri.hasScheme && uri.scheme != 'https' && uri.scheme != 'http') {
       // Only this app's own schemes (AndroidManifest and Info.plist): a link
       // with any other scheme is not ours to route.
