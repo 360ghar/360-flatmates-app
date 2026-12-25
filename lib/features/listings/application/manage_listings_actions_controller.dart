@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/wire_enums.dart';
 import '../../../core/utils/cursor_list_controller.dart';
 import '../../discover/application/discover_feed_controller.dart';
 import '../../discover/application/map_listings_controller.dart';
@@ -83,13 +84,12 @@ class ManageListingsActionsController
       ref.container.invalidate(discoverFeedControllerProvider);
       ref.container.invalidate(mapListingsProvider);
       await refreshKeepingList(ref, myListingsListControllerProvider);
-      // Drop the optimistic override once the refreshed row is in. A list that
-      // could not be read again still holds the old status, so keep it then.
-      if (ref.exists(myListingsListControllerProvider) &&
-          (ref.read(myListingsListControllerProvider).valueOrNull?.hasError ??
-              false)) {
-        return;
-      }
+      _showStatusAfterFailedReload(
+        listingId,
+        nextPaused
+            ? ListingModerationStatus.paused
+            : ListingModerationStatus.live,
+      );
       final clearedOptimistic = Map<int, bool>.of(state.optimisticPaused)
         ..remove(listingId);
       state = state.copyWith(optimisticPaused: clearedOptimistic);
@@ -103,6 +103,23 @@ class ManageListingsActionsController
       state = state.copyWith(
         pausingIds: {...state.pausingIds}..remove(listingId),
       );
+    }
+  }
+
+  /// A reload that failed left the old status on the row: puts the one the
+  /// server just took there. The next reload that works replaces it.
+  void _showStatusAfterFailedReload(
+    int listingId,
+    ListingModerationStatus status,
+  ) {
+    if (!ref.exists(myListingsListControllerProvider)) return;
+    final list = ref.read(myListingsListControllerProvider).valueOrNull;
+    if (list == null || !list.hasError) return;
+    for (final row in list.items) {
+      if (row.id != listingId) continue;
+      ref
+          .read(myListingsListControllerProvider.notifier)
+          .replaceInPlace(row.copyWith(status: status.wire));
     }
   }
 }

@@ -12,6 +12,7 @@ class _FakeListingsRepository implements ListingsRepository {
   _FakeListingsRepository(this._shouldFail);
   final bool _shouldFail;
   bool failList = false;
+  List<PropertyListing> rows = const [];
   int togglePauseCalls = 0;
   int? lastListingId;
   bool? lastPaused;
@@ -39,7 +40,7 @@ class _FakeListingsRepository implements ListingsRepository {
   Future<({List<PropertyListing> items, String? nextCursor, bool hasMore})>
   fetchMyListingsPage({String? cursor, int limit = 20}) async {
     if (failList) throw Exception('Network error');
-    return (items: <PropertyListing>[], nextCursor: null, hasMore: false);
+    return (items: rows, nextCursor: null, hasMore: false);
   }
 
   @override
@@ -150,8 +151,10 @@ void main() {
       expect(fakeRepo.lastPaused, true);
     });
 
-    test('stays paused when the list cannot be read again', () async {
+    test('shows the new status until the list is read again', () async {
       final fakeRepo = _FakeListingsRepository(false);
+      final live = (await fakeRepo.confirmListing(5)).copyWith(status: 'live');
+      fakeRepo.rows = [live];
       final container = ProviderContainer(
         overrides: [
           appConfigProvider.overrideWithValue(fakeAppConfig()),
@@ -167,11 +170,28 @@ void main() {
           .read(manageListingsActionsControllerProvider.notifier)
           .togglePause(5, currentlyPaused: false);
 
-      final list = container.read(myListingsListControllerProvider);
-      expect(list.hasValue, isTrue, reason: 'the rows stay on screen');
-      final state = container.read(manageListingsActionsControllerProvider);
-      expect(state.optimisticPaused[5], isTrue);
-      expect(state.pausingIds, isEmpty);
+      // What the page shows: the override if there is one, else the row.
+      bool shownPaused() {
+        final row = container
+            .read(myListingsListControllerProvider)
+            .value!
+            .items
+            .single;
+        return container
+            .read(manageListingsActionsControllerProvider)
+            .isPaused(5, fromListing: row.isPaused);
+      }
+
+      expect(shownPaused(), isTrue);
+      expect(
+        container.read(manageListingsActionsControllerProvider).pausingIds,
+        isEmpty,
+      );
+
+      // Resumed on another device.
+      fakeRepo.failList = false;
+      await container.read(myListingsListControllerProvider.notifier).refresh();
+      expect(shownPaused(), isFalse);
     });
 
     test('rolls back on failure', () async {
