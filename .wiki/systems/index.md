@@ -9,7 +9,7 @@ This section documents the cross-cutting infrastructure that powers 360 FlatMate
 | [Routing](routing.md) | GoRouter configuration, auth redirect chain, deep link handling, mode-dependent tab switching | `lib/app/router/app_router.dart` |
 | [Theme & Design](theme-and-design.md) | Material 3 theming, colors, typography, spacing, shadows, motion tokens | `lib/core/theme/` |
 | [Error Handling](error-handling.md) | Typed failure hierarchy, Dio-to-AppFailure mapping, localized error messages, async state views | `lib/core/errors/` |
-| [Compatibility](compatibility.md) | Client-side matching algorithm with 6 weighted dimensions, animated ring widget | `lib/core/compatibility/` |
+| [Compatibility](compatibility.md) | Client-side matching algorithm with 7 weighted dimensions, animated ring widget | `lib/core/compatibility/` |
 | [Analytics & Storage](analytics-and-storage.md) | Firebase Analytics + Crashlytics, shared preferences, secure key-value storage, image upload | `lib/core/analytics/`, `lib/core/storage/` |
 | [Push & Deep Links](push-and-deep-links.md) | Firebase Cloud Messaging, local notifications, deep link routing, app config, API endpoints | `lib/core/notifications/`, `lib/core/deep_links/`, `lib/core/config/` |
 

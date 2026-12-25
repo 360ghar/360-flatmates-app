@@ -74,7 +74,7 @@ A domain enum for swipe gestures in the card deck (`lib/features/swipe/`). Repre
 
 ### CompatibilityResult
 
-The output of the client-side matching algorithm in `lib/core/compatibility/`. Contains an overall percentage score and per-dimension breakdown across 6 weighted dimensions (lifestyle, food habits, cleanliness, schedule, social, budget).
+The output of the client-side matching algorithm in `lib/core/compatibility/`. Contains an overall percentage score and per-dimension breakdown across 7 weighted dimensions (sleep schedule, cleanliness, food habits, guests policy, smoking, drinking, work style).
 
 ### UserMode
 
