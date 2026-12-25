@@ -19,11 +19,11 @@ String initialsFromName(String? name) {
     return 'FM';
   }
   if (parts.length == 1) {
-    return parts.first
-        .substring(0, (parts.first.length < 2) ? parts.first.length : 2)
-        .toUpperCase();
+    return parts.first.characters.take(2).string.toUpperCase();
   }
-  return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  // Characters, not code units: half of an emoji cannot be drawn.
+  return '${parts.first.characters.first}${parts.last.characters.first}'
+      .toUpperCase();
 }
 
 /// Deterministic soft-fill + ink pair for initials avatars.

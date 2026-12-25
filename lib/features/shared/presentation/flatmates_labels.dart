@@ -127,14 +127,11 @@ String humanizeFlatmatesToken(String value) {
 /// A whole thousand/million drops its `.0`. Case is deliberate and matches the
 /// existing manage-listings copy: lowercase `k`, uppercase `M`.
 String compactCount(int count) {
-  if (count >= 1000000) {
-    final m = count / 1000000;
-    return '${m.toStringAsFixed(m.truncateToDouble() == m ? 0 : 1)}M';
-  }
-  if (count >= 1000) {
-    final k = count / 1000;
-    return '${k.toStringAsFixed(k.truncateToDouble() == k ? 0 : 1)}k';
-  }
+  String compact(double value) =>
+      value.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+  // 999,950 and up would round to "1000k".
+  if (count >= 999950) return '${compact(count / 1000000)}M';
+  if (count >= 1000) return '${compact(count / 1000)}k';
   return count.toString();
 }
 

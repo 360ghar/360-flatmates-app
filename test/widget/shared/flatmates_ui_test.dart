@@ -903,10 +903,11 @@ void main() {
 
     test('keeps one decimal for a partial thousand', () {
       expect(compactCount(1500), '1.5k');
-      expect(compactCount(999999), '1000.0k');
+      expect(compactCount(999949), '999.9k');
     });
 
     test('compacts millions with an uppercase M', () {
+      expect(compactCount(999999), '1M');
       expect(compactCount(1000000), '1M');
       expect(compactCount(2500000), '2.5M');
     });
