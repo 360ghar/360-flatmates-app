@@ -1,45 +1,80 @@
 {
-  "version": 1,
   "skills": {
+    "dart-add-unit-test": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "3679f62a634142d81a9f5754eae20356d5fc471e5957e35e18239801bf7a471c",
+      "skillPath": "skills/dart-add-unit-test/SKILL.md",
+      "source": "flutter/skills",
+      "sourceType": "github"
+    },
     "find-skills": {
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
+      "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd"
+      "sourceType": "github"
+    },
+    "flutter-add-integration-test": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "673adab6b5c93e8e337daecd3838eabc601a3d2951e9cef5d607f81c37eea08b",
+      "skillPath": "skills/flutter-add-integration-test/SKILL.md",
+      "source": "flutter/skills",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "df34823a43c0cc527aa460db1fe3dbf4f7591a58f7833d54da2c88588c740a59",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/skills",
+      "sourceType": "github"
     },
     "flutter-animating-apps": {
+      "computedHash": "6f6fdd4667c2907c99f70460e1a54baf9744673da7eb754f7a34ed942a142760",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "85c3483e4b5da7abefc7de8ad8fb4211b6680a2ba03e727aa000ad139e0b9565"
+      "sourceType": "github"
     },
-    "flutter-architecting-apps": {
+    "flutter-apply-architecture-best-practices": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "a41b999109cc3c2dc79ddbc05b5fd5f39ed08d5c6c17dab728a6b926d3a504de",
+      "skillPath": "skills/flutter-apply-architecture-best-practices/SKILL.md",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "eb8640b807ea631973fa259880abf07d0cb0f26d327da9970e56fbfc95650ada"
+      "sourceType": "github"
     },
-    "flutter-building-layouts": {
+    "flutter-build-responsive-layout": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "a4608026ed8a5140e228cf9c1381495c648d9ada8d23444e97ecbb9352044def",
+      "skillPath": "skills/flutter-build-responsive-layout/SKILL.md",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "2fc5b3828e53902e4e61d79d2bbd5557409e27e9713ea0aa4efb307a6c9cda43"
+      "sourceType": "github"
     },
     "flutter-building-plugins": {
+      "computedHash": "579496a25f3946ef07b4ea4134a76262034a4bb59c49dbe0de4cd93fa65153ee",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "124061ae33ee43e3dda169eb240c5c040c5c0f90140db0ba16d599095ed95b4f"
+      "sourceType": "github"
     },
     "flutter-caching-data": {
+      "computedHash": "fedfec018f604dc4be3cf6ec8eb3ae3a090159bc9e44f74385daff0743cf7082",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "402048bac26e92fa8fc973a411bccda6e6ad08ee13122874bf2dd576186f6912"
+      "sourceType": "github"
     },
     "flutter-dev": {
+      "commit": "02853d885acb1abc157477ce00c4d98a8ed14a71",
+      "computedHash": "61a22844e047d482ed53512e8f4d094884fc87293b3b289b4ea97221bac8af31",
+      "skillPath": "skills/flutter-dev/SKILL.md",
       "source": "minimax-ai/skills",
-      "sourceType": "github",
-      "computedHash": "40e1256c85dd230474ce69cacbc59fdcbf18c858a7615f73ddaf776d2e900b55"
+      "sourceType": "github"
+    },
+    "flutter-fix-layout-issues": {
+      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+      "computedHash": "66c9d468f894704bfd760c9c6f60651e634fadb099f1977ab9d4e2bf73eb5fc1",
+      "skillPath": "skills/flutter-fix-layout-issues/SKILL.md",
+      "source": "flutter/skills",
+      "sourceType": "github"
     },
     "flutter-handling-concurrency": {
+      "computedHash": "e61c1f8a27114de2feee9642bdbc575711ed1aabbb447d4e029764572f09a65e",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "ee6922a9e0b4d3ffd86ce92c8cc3e1971780acb5b903de6842de6c0046598f7b"
+      "sourceType": "github"
     },
     "flutter-implementing-navigation-and-routing": {
       "source": "flutter/skills",
@@ -47,29 +82,27 @@
       "computedHash": "1ac3fdf915c37ddf8acd943c316e3119dc1436f159b3d8d7f5a4c70eaa1583bd"
     },
     "flutter-managing-state": {
+      "computedHash": "3d2ed052c80009e58e35e2f9a93004515e09202c495c7995738acb9f2518f3e8",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "4ae2c7b298e4da58029e4318efa4d009ff517021296c93b6bcc1c051a5a10085"
+      "sourceType": "github"
     },
     "flutter-reducing-app-size": {
+      "computedHash": "ffe17cd662d45d98057508ab6f35a7b1ea9e9aad5a130212a4e1a69362d883ca",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "7c67126eb9edaae1128bf77c1eaace1b5da1fb44da7b402b6ce1231757340af0"
-    },
-    "flutter-testing-apps": {
-      "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "a27066ec569ff16a1af847c8a13ef7411375d01ab9f768708822c4d993ab52ac"
+      "sourceType": "github"
     },
     "flutter-theming-apps": {
+      "computedHash": "3e5808639d34b30f3f38e8e520ad2f60d4b58a71a13e8ca9eda95808368e797f",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "06d864f1951a562f98b00b04f12ae492e3b0e7ddfbef7254f87358c57375a21a"
+      "sourceType": "github"
     },
     "impeccable": {
+      "commit": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef",
+      "computedHash": "f34f224228e2b70c9d32ea14a2ccf90363811e55936fe1f43e7b6d81b966023e",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": "60de33c55084148bae7eb49d5fcecfc274593372a73b2f82358fd6a873e9fb4c"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
