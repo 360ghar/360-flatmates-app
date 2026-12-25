@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // The windows of the backend (`move_in_window` in
-  // app/repositories/property_query_builder.py), in calendar days from today.
+  // app/repositories/property_query_builder.py), in calendar days from today
+  // in India, wherever the phone is.
   // The feed asks the server first and filters the answer again here, so a
   // narrower or wider window on this side hides rows or shows wrong ones.
   bool inWindow(String filter, DateTime today, DateTime day) {
@@ -37,17 +38,25 @@ void main() {
     'within_3_months',
   ];
 
-  // Every day of a leap year, so both clock changes of a zone with summer time
-  // are in it (CI runs with TZ=America/New_York).
+  // The first and the last minute of every day of a leap year in India, for
+  // homes free from a month ago to four months ahead. The clock changes of a
+  // phone abroad are in it (CI runs with TZ=America/New_York).
   test('every filter keeps the days the backend keeps', () {
     for (var t = 0; t < 366; t++) {
-      final now = DateTime(2028, 1, 1 + t, 21, 30);
-      for (var d = -30; d <= 120; d++) {
-        final day = DateTime(now.year, now.month, now.day + d);
-        for (final filter in filters) {
-          if (listingMatchesMoveInFilter(day, filter, now: now) !=
-              inWindow(filter, now, day)) {
-            fail('$filter on $now is wrong about a home free from $day');
+      final today = DateTime.utc(2028, 1, 1 + t);
+      final dayStart = today.subtract(const Duration(hours: 5, minutes: 30));
+      for (final now in [
+        dayStart,
+        dayStart.add(const Duration(hours: 23, minutes: 59)),
+      ]) {
+        for (var d = -30; d <= 120; d++) {
+          // A date without a time, as the server sends it.
+          final day = DateTime(today.year, today.month, today.day + d);
+          for (final filter in filters) {
+            if (listingMatchesMoveInFilter(day, filter, now: now) !=
+                inWindow(filter, today, day)) {
+              fail('$filter at $now is wrong about a home free from $day');
+            }
           }
         }
       }

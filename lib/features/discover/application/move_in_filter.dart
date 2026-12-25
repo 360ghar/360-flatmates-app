@@ -31,24 +31,28 @@ bool listingMatchesMoveInFilter(
   if (normalized == null) return true;
   if (availableFrom == null) return false;
 
-  final localNow = now?.toLocal() ?? DateTime.now();
-  final today = DateTime(localNow.year, localNow.month, localNow.day);
-  final availableDay = availableFrom.toLocal();
-
-  // Calendar days: `Duration(days: n)` is off by one hour, and so by one day,
-  // when the clocks change on the way.
+  // The backend counts calendar days in India, wherever the phone is. UTC dates
+  // here, so that no clock change makes a day shorter or longer.
+  final india = (now ?? DateTime.now()).toUtc().add(
+    const Duration(hours: 5, minutes: 30),
+  );
   DateTime inDays(int days) =>
-      DateTime(today.year, today.month, today.day + days);
+      DateTime.utc(india.year, india.month, india.day + days);
+  DateTime inMonths(int months) =>
+      DateTime.utc(india.year, india.month + months);
+  final availableDay = DateTime.utc(
+    availableFrom.year,
+    availableFrom.month,
+    availableFrom.day,
+  );
   bool before(DateTime boundary) => availableDay.isBefore(boundary);
 
   return switch (normalized) {
     'immediate' => before(inDays(8)),
     'within_1_week' => before(inDays(8)),
     'within_2_weeks' => before(inDays(15)),
-    'this_month' => before(DateTime(today.year, today.month + 1)),
-    'next_month' =>
-      !availableDay.isBefore(DateTime(today.year, today.month + 1)) &&
-          before(DateTime(today.year, today.month + 2)),
+    'this_month' => before(inMonths(1)),
+    'next_month' => !availableDay.isBefore(inMonths(1)) && before(inMonths(2)),
     'within_1_month' => before(inDays(30)),
     'within_2_months' => before(inDays(60)),
     'within_3_months' => before(inDays(90)),
