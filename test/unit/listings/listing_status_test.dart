@@ -167,4 +167,41 @@ void main() {
       expect(listingMatchesTab(listing, 'expired'), isFalse);
     });
   });
+
+  test('every listing is in exactly one manage tab', () {
+    final now = DateTime.now();
+    const words = [
+      null, '', 'live', 'paused', 'pending_review', 'rejected', 'available', //
+      'sold', 'rented', 'under_offer', 'unavailable', 'LIVE', 'something_new',
+    ];
+    for (final status in words) {
+      for (final propertyStatus in words) {
+        for (final moderation in words) {
+          for (final expiresAt in [
+            null,
+            now.subtract(const Duration(days: 1)),
+            now.add(const Duration(days: 1)),
+          ]) {
+            for (final isAvailable in [false, true]) {
+              final listing = _listing(
+                status: status,
+                propertyStatus: propertyStatus,
+                expiresAt: expiresAt,
+                isAvailable: isAvailable,
+                preferences: {'moderation_status': moderation},
+              );
+              expect(
+                [
+                  for (final tab in ['active', 'draft', 'expired'])
+                    if (listingMatchesTab(listing, tab)) tab,
+                ],
+                hasLength(1),
+                reason: '$status, $propertyStatus, $moderation, $expiresAt',
+              );
+            }
+          }
+        }
+      }
+    }
+  });
 }

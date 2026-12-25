@@ -117,6 +117,26 @@ void main() {
         2,
       );
     });
+
+    test('every wait is 1 to 60 seconds and never gets shorter', () {
+      for (var now = 0; now <= kRealtimeMaxReconnectDelaySeconds; now++) {
+        for (final isNetworkError in [false, true]) {
+          final wait = realtimeReconnectWaitSeconds(
+            currentDelaySeconds: now,
+            isNetworkError: isNetworkError,
+          );
+          final next = nextRealtimeReconnectDelaySeconds(
+            currentDelaySeconds: now,
+            isNetworkError: isNetworkError,
+          );
+          expect(wait, inInclusiveRange(1, kRealtimeMaxReconnectDelaySeconds));
+          expect(
+            next,
+            inInclusiveRange(wait, kRealtimeMaxReconnectDelaySeconds),
+          );
+        }
+      }
+    });
   });
 
   group('FlatmatesRealtimeService network pause', () {

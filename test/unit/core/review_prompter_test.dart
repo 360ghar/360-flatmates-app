@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/random_check.dart';
+
 class _FakeReview implements InAppReview {
   int requests = 0;
 
@@ -85,5 +87,33 @@ void main() {
     final p = build();
     await Future.wait([p.onSuccess(), p.onSuccess(), p.onSuccess()]);
     expect(review.requests, 1);
+  });
+
+  test('never asks early or twice within the cooldown', () async {
+    await checkRandom(100, (random) async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await AppPreferences.create();
+      review = _FakeReview();
+      var successes = 0;
+      final asked = <DateTime>[];
+      var prompter = build();
+      for (var step = 0; step < 15; step++) {
+        now = now.add(Duration(days: random.nextInt(60)));
+        review.available = random.nextInt(4) > 0;
+        if (random.nextInt(4) == 0) prompter = build(); // the app restarted
+        final before = review.requests;
+        final together = random.nextInt(3) + 1;
+        await Future.wait([
+          for (var i = 0; i < together; i++) prompter.onSuccess(),
+        ]);
+        successes += together;
+        final shown = review.requests - before;
+        final due =
+            successes >= 2 &&
+            (asked.isEmpty || now.difference(asked.last).inDays >= 120);
+        expect(shown, due && review.available ? 1 : 0);
+        if (shown == 1) asked.add(now);
+      }
+    });
   });
 }
