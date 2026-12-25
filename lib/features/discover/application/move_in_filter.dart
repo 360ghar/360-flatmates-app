@@ -35,19 +35,23 @@ bool listingMatchesMoveInFilter(
   final today = DateTime(localNow.year, localNow.month, localNow.day);
   final availableDay = availableFrom.toLocal();
 
+  // Calendar days: `Duration(days: n)` is off by one hour, and so by one day,
+  // when the clocks change on the way.
+  DateTime inDays(int days) =>
+      DateTime(today.year, today.month, today.day + days);
   bool before(DateTime boundary) => availableDay.isBefore(boundary);
 
   return switch (normalized) {
-    'immediate' => before(today.add(const Duration(days: 8))),
-    'within_1_week' => before(today.add(const Duration(days: 8))),
-    'within_2_weeks' => before(today.add(const Duration(days: 15))),
+    'immediate' => before(inDays(8)),
+    'within_1_week' => before(inDays(8)),
+    'within_2_weeks' => before(inDays(15)),
     'this_month' => before(DateTime(today.year, today.month + 1)),
     'next_month' =>
       !availableDay.isBefore(DateTime(today.year, today.month + 1)) &&
           before(DateTime(today.year, today.month + 2)),
-    'within_1_month' => before(today.add(const Duration(days: 30))),
-    'within_2_months' => before(today.add(const Duration(days: 60))),
-    'within_3_months' => before(today.add(const Duration(days: 90))),
+    'within_1_month' => before(inDays(30)),
+    'within_2_months' => before(inDays(60)),
+    'within_3_months' => before(inDays(90)),
     _ => true,
   };
 }
