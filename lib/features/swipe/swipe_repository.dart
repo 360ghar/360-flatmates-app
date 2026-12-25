@@ -11,6 +11,7 @@ import '../../core/utils/paged_envelope.dart';
 import '../bootstrap/bootstrap_controller.dart';
 import '../discover/application/move_in_filter.dart';
 import '../discover/discover_repository.dart';
+import '../discover/domain/listing_lifestyle.dart';
 
 class SwipeProfile {
   const SwipeProfile({
@@ -213,9 +214,7 @@ class SwipeRepository {
     try {
       final bootstrap = _ref.read(bootstrapControllerProvider).valueOrNull;
       final userProfile = bootstrap?.profile;
-      final userNonNegotiables = _extractUserNonNegotiables(
-        userProfile?.preferences,
-      );
+      final userNonNegotiables = nonNegotiablesOf(userProfile?.preferences);
 
       final queryParams = <String, dynamic>{'limit': limit};
       if (cursor != null && cursor.isNotEmpty) {
@@ -291,13 +290,12 @@ class SwipeRepository {
         'rows: ${moveInFiltered.length}, hasMore: ${page.hasMore}',
       );
       final lifestyleFiltered = _applyLifestyleFilters(moveInFiltered, filters);
-      final filtered = _applyDealBreakerFilter(
-        lifestyleFiltered,
-        userNonNegotiables,
-        userProfile,
-      );
       return (
-        items: filtered,
+        items: [
+          for (final peer in lifestyleFiltered)
+            if (!userNonNegotiables.any((key) => _breaksDealBreaker(peer, key)))
+              peer,
+        ],
         nextCursor: page.nextCursor,
         hasMore: page.hasMore,
       );
@@ -374,80 +372,20 @@ class SwipeRepository {
         .toList(growable: false);
   }
 
-  /// Extract non-negotiables from user preferences map stored in bootstrap.
-  List<String> _extractUserNonNegotiables(Map<String, dynamic>? preferences) {
-    if (preferences == null) return const [];
-    final raw = preferences['non_negotiables'];
-    if (raw is List) {
-      return raw.map((e) => e.toString()).toList();
-    }
-    return const [];
-  }
-
-  /// Filter out profiles that conflict with the current user's non-negotiables.
-  List<SwipeProfile> _applyDealBreakerFilter(
-    List<SwipeProfile> profiles,
-    List<String> userNonNegotiables,
-    FlatmatesProfileModel? user,
-  ) {
-    if (userNonNegotiables.isEmpty) return profiles;
-
-    return profiles.where((peer) {
-      for (final neg in userNonNegotiables) {
-        switch (neg) {
-          // Food: vegetarian/vegan user cannot match with non-vegetarian peer
-          case 'food_veg_only':
-          case 'food_vegan_only':
-            final peerFood = peer.foodHabits ?? 'no_preference';
-            if (peerFood == 'non_vegetarian' || peerFood == 'non_veg') {
-              return false;
-            }
-            break;
-          // Smoking: user requires non-smoker, peer smokes
-          case 'no_smoking':
-            final peerSmoking = peer.smoking;
-            if (peerSmoking == 'occasionally' || peerSmoking == 'regularly') {
-              return false;
-            }
-            break;
-          // Drinking: user requires no alcohol, peer drinks
-          case 'no_drinking':
-            final peerDrinking = peer.drinking;
-            if (peerDrinking == 'occasionally' || peerDrinking == 'regularly') {
-              return false;
-            }
-            break;
-          // Guests: user requires no overnight guests, peer has open house
-          case 'no_overnight_guests':
-            if (peer.guestsPolicy == 'open_house' ||
-                peer.guestsPolicy == 'comfortable') {
-              return false;
-            }
-            break;
-          // Pets: user requires no pets, peer has pets
-          case 'no_pets':
-            if (peer.hasPets) return false;
-            break;
-          // Gender: user requires specific gender
-          case 'gender_female_only':
-            if (peer.gender != null && peer.gender != 'female') return false;
-            break;
-          case 'gender_male_only':
-            if (peer.gender != null && peer.gender != 'male') return false;
-            break;
-          // Partying: user requires no parties, peer is party-friendly
-          case 'no_parties':
-            if (peer.partyHabit == 'party_friendly') return false;
-            break;
-          // Hygiene: user requires minimum tidy, peer is minimal
-          case 'min_tidy':
-            if (peer.cleanliness == 'minimal') return false;
-            break;
-        }
-      }
-      return true;
-    }).toList();
-  }
+  bool _breaksDealBreaker(SwipeProfile peer, String key) => switch (key) {
+    'gender_female_only' => peer.gender != null && peer.gender != 'female',
+    'gender_male_only' => peer.gender != null && peer.gender != 'male',
+    _ => breaksDealBreaker(
+      key,
+      food: peer.foodHabits,
+      smoking: peer.smoking,
+      drinking: peer.drinking,
+      guests: peer.guestsPolicy,
+      hasPets: peer.hasPets,
+      parties: peer.partyHabit,
+      cleanliness: peer.cleanliness,
+    ),
+  };
 
   Future<SwipeResult> swipeProfile({
     required int targetUserId,

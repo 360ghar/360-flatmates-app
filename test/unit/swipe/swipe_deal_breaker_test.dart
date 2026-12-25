@@ -219,6 +219,58 @@ void main() {
       expect(ids, isNot(contains(2)));
     });
 
+    test('each deal-breaker hides the peers that break it', () async {
+      // Per key: a peer that breaks it, and one that does not.
+      final cases = {
+        'food_vegan_only': (
+          _profileJson(1, foodHabits: 'non_veg'),
+          _profileJson(2, foodHabits: 'vegan'),
+        ),
+        'no_drinking': (
+          _profileJson(1, drinking: 'occasionally'),
+          _profileJson(2, drinking: 'never', smoking: 'regularly'),
+        ),
+        'no_overnight_guests': (
+          _profileJson(1, guestsPolicy: 'open_house'),
+          _profileJson(2, guestsPolicy: 'occasional_ok'),
+        ),
+        'no_pets': (_profileJson(1, hasPets: true), _profileJson(2)),
+        'no_parties': (
+          _profileJson(1, partyHabit: 'party_friendly'),
+          _profileJson(2, partyHabit: 'never'),
+        ),
+        'min_tidy': (
+          _profileJson(1, cleanliness: 'minimal'),
+          _profileJson(2, cleanliness: 'tidy'),
+        ),
+        'gender_female_only': (
+          _profileJson(1, gender: 'male'),
+          _profileJson(2, gender: 'female'),
+        ),
+        'gender_male_only': (
+          _profileJson(1, gender: 'female'),
+          _profileJson(2, gender: 'male'),
+        ),
+      };
+      for (final MapEntry(:key, value: (breaking, fine)) in cases.entries) {
+        final container = _containerWithProfile(
+          _bootstrapWithNegs([key]),
+          (_) => _ok({
+            // The last peer states nothing, which breaks no deal-breaker.
+            'items': [breaking, fine, _profileJson(3)],
+            'next_cursor': null,
+            'has_more': false,
+          }),
+        );
+        addTearDown(container.dispose);
+        await container.read(bootstrapControllerProvider.future);
+        final page = await container
+            .read(swipeRepositoryProvider)
+            .fetchSwipeProfilesPage();
+        expect(page.items.map((p) => p.id), [2, 3], reason: key);
+      }
+    });
+
     test('no non-negotiables keeps every returned profile', () async {
       final data = _bootstrapWithNegs([]);
       final container = _containerWithProfile(data, (options) {

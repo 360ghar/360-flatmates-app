@@ -316,15 +316,13 @@ class DiscoverRepository {
               .toList();
 
     if (currentUser != null) {
-      final userNonNegotiables = _extractUserNonNegotiables(
-        currentUser.preferences,
-      );
+      final dealBreakers = nonNegotiablesOf(currentUser.preferences);
       return (
-        items: _applyDealBreakerFilter(
-          moveInFiltered,
-          userNonNegotiables,
-          currentUser,
-        ),
+        items: [
+          for (final listing in moveInFiltered)
+            if (!dealBreakers.any((key) => _breaksDealBreaker(listing, key)))
+              listing,
+        ],
         rawCount: listings.length,
         nextCursor: nextCursor,
       );
@@ -384,84 +382,23 @@ class DiscoverRepository {
     return SocietyTagVote.fromJson(response.data);
   }
 
-  List<String> _extractUserNonNegotiables(Map<String, dynamic>? preferences) {
-    if (preferences == null) return const [];
-    final raw = preferences['non_negotiables'];
-    if (raw is List) {
-      return raw.map((e) => e.toString()).toList();
-    }
-    return const [];
-  }
-
-  List<PropertyListing> _applyDealBreakerFilter(
-    List<PropertyListing> listings,
-    List<String> userNonNegotiables,
-    FlatmatesProfileModel? user,
-  ) {
-    if (userNonNegotiables.isEmpty) return listings;
-
-    return listings.where((listing) {
-      for (final neg in userNonNegotiables) {
-        switch (neg) {
-          case 'food_veg_only':
-          case 'food_vegan_only':
-            final listingFood =
-                listing.preferences?['food_habits'] ?? 'no_preference';
-            if (listingFood == 'non_vegetarian' || listingFood == 'non_veg') {
-              return false;
-            }
-            break;
-          case 'no_smoking':
-            final listingSmoking = lifestyleSmoking(listing.preferences);
-            if (listingSmoking == 'occasionally' ||
-                listingSmoking == 'regularly') {
-              return false;
-            }
-            break;
-          case 'no_drinking':
-            final listingDrinking = lifestyleDrinking(listing.preferences);
-            if (listingDrinking == 'occasionally' ||
-                listingDrinking == 'regularly') {
-              return false;
-            }
-            break;
-          case 'no_overnight_guests':
-            final listingGuests =
-                listing.preferences?['guests_policy'] ?? 'occasional_ok';
-            if (listingGuests == 'open_house' ||
-                listingGuests == 'comfortable') {
-              return false;
-            }
-            break;
-          case 'no_pets':
-            if (listingHasPets(listing.preferences)) return false;
-            break;
-          case 'gender_female_only':
-            if (listing.genderPreference != null &&
-                listing.genderPreference != 'female' &&
-                listing.genderPreference != 'any') {
-              return false;
-            }
-            break;
-          case 'gender_male_only':
-            if (listing.genderPreference != null &&
-                listing.genderPreference != 'male' &&
-                listing.genderPreference != 'any') {
-              return false;
-            }
-            break;
-          case 'no_parties':
-            if (listingIsPartyFriendly(listing.preferences)) return false;
-            break;
-          case 'min_tidy':
-            final listingCleanliness =
-                listing.preferences?['cleanliness'] ?? 'tidy';
-            if (listingCleanliness == 'minimal') return false;
-            break;
-        }
-      }
-      return true;
-    }).toList();
+  bool _breaksDealBreaker(PropertyListing listing, String key) {
+    final prefs = listing.preferences;
+    final gender = listing.genderPreference ?? 'any';
+    return switch (key) {
+      'gender_female_only' => gender != 'female' && gender != 'any',
+      'gender_male_only' => gender != 'male' && gender != 'any',
+      _ => breaksDealBreaker(
+        key,
+        food: prefs?['food_habits'],
+        smoking: lifestyleSmoking(prefs),
+        drinking: lifestyleDrinking(prefs),
+        guests: prefs?['guests_policy'],
+        hasPets: listingHasPets(prefs),
+        parties: listingPartiesAtHome(prefs),
+        cleanliness: prefs?['cleanliness'],
+      ),
+    };
   }
 }
 

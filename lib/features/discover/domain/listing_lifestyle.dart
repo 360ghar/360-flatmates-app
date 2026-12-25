@@ -48,3 +48,33 @@ String? lifestyleDrinking(Map<String, dynamic>? prefs) {
     _ => null,
   };
 }
+
+/// The deal-breaker keys in the saved [preferences] of the user.
+List<String> nonNegotiablesOf(Map<String, dynamic>? preferences) {
+  final keys = preferences?['non_negotiables'];
+  return keys is List ? [for (final key in keys) key.toString()] : const [];
+}
+
+/// Whether a home or a person with this lifestyle breaks the deal-breaker
+/// [key]. A value nobody stated never does. The gender keys are not handled
+/// here: a listing may state 'any', a person cannot.
+bool breaksDealBreaker(
+  String key, {
+  required Object? food,
+  required Object? smoking,
+  required Object? drinking,
+  required Object? guests,
+  required bool hasPets,
+  required Object? parties,
+  required Object? cleanliness,
+}) => switch (key) {
+  'food_veg_only' ||
+  'food_vegan_only' => food == 'non_vegetarian' || food == 'non_veg',
+  'no_smoking' => smoking == 'occasionally' || smoking == 'regularly',
+  'no_drinking' => drinking == 'occasionally' || drinking == 'regularly',
+  'no_overnight_guests' => guests == 'open_house' || guests == 'comfortable',
+  'no_pets' => hasPets,
+  'no_parties' => parties == 'party_friendly',
+  'min_tidy' => cleanliness == 'minimal',
+  _ => false,
+};

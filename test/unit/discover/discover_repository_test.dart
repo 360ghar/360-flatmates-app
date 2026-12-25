@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flatmates_app/core/domain/wire_enums.dart';
 import 'package:flatmates_app/core/network/api_client.dart';
 import 'package:flatmates_app/core/providers.dart';
+import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/discover/discover_repository.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -141,6 +143,135 @@ void main() {
         (r) => r.path == '/properties',
       );
       expect(propertiesRequest.queryParameters['move_in'], 'this_month');
+    });
+
+    test('each deal-breaker hides the listings that break it', () async {
+      // Per key: the preferences that break it, and those that do not.
+      const cases = <String, (List<Map<String, Object?>>, List<Object?>)>{
+        'food_veg_only': (
+          [
+            {'food_habits': 'non_vegetarian'},
+            {'food_habits': 'non_veg'},
+          ],
+          [
+            {'food_habits': 'vegetarian'},
+          ],
+        ),
+        'food_vegan_only': (
+          [
+            {'food_habits': 'non_vegetarian'},
+          ],
+          [
+            {'food_habits': 'vegan'},
+          ],
+        ),
+        'no_smoking': (
+          [
+            {'smoking': 'occasionally'},
+            {'smoking': 'regularly'},
+            {'smoking_drinking': 'both_fine'},
+          ],
+          [
+            {'smoking': 'never', 'smoking_drinking': 'both_fine'},
+            {'drinking': 'regularly'},
+          ],
+        ),
+        'no_drinking': (
+          [
+            {'drinking': 'occasionally'},
+            {'drinking': 'regularly'},
+            {'smoking_drinking': 'drink_occasionally'},
+          ],
+          [
+            {'drinking': 'never'},
+            {'smoking': 'regularly'},
+          ],
+        ),
+        'no_overnight_guests': (
+          [
+            {'guests_policy': 'open_house'},
+            {'guests_policy': 'comfortable'},
+          ],
+          [
+            {'guests_policy': 'occasional_ok'},
+          ],
+        ),
+        'no_pets': (
+          [
+            {'pets': 'have_pets'},
+            {'has_pets': true},
+          ],
+          [
+            {'pets': 'no'},
+          ],
+        ),
+        'no_parties': (
+          [
+            {'parties_at_home': 'party_friendly'},
+          ],
+          [
+            {'parties_at_home': 'never'},
+          ],
+        ),
+        'min_tidy': (
+          [
+            {'cleanliness': 'minimal'},
+          ],
+          [
+            {'cleanliness': 'tidy'},
+          ],
+        ),
+        'gender_female_only': (
+          [
+            {'gender_preference': 'male'},
+          ],
+          [
+            {'gender_preference': 'female'},
+            {'gender_preference': 'any'},
+          ],
+        ),
+        'gender_male_only': (
+          [
+            {'gender_preference': 'female'},
+          ],
+          [
+            {'gender_preference': 'male'},
+            {'gender_preference': 'any'},
+          ],
+        ),
+        'a_later_catalog_key': ([], []),
+      };
+      var rows = const <Object?>[];
+      adapter = _ScriptedAdapter(
+        (_) => _ok({'items': rows, 'next_cursor': null, 'has_more': false}),
+      );
+      container.read(apiClientProvider).dio.httpClientAdapter = adapter;
+      for (final MapEntry(:key, value: (breaking, fine)) in cases.entries) {
+        rows = [
+          for (final (i, prefs) in [...breaking, ...fine, null].indexed)
+            {
+              ..._listingJson(i + 1),
+              'gender_preference': (prefs as Map?)?['gender_preference'],
+              'listing_preferences': prefs,
+            },
+        ];
+        final page = await container
+            .read(discoverRepositoryProvider)
+            .fetchListingsPage(
+              currentUser: FlatmatesProfileModel(
+                id: 99,
+                mode: 'co_hunter',
+                profileStatus: FlatmatesProfileStatus.active,
+                onboardingCompleted: true,
+                preferences: {
+                  'non_negotiables': [key],
+                },
+              ),
+            );
+        expect(page.items.map((l) => l.id), [
+          for (var i = breaking.length; i < rows.length; i++) i + 1,
+        ], reason: key);
+      }
     });
   });
 
