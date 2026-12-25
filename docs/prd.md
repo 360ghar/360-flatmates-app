@@ -398,15 +398,16 @@ The listing builder is a structured 8-step form that produces a rich, formatted 
 
 ## **7.3 Compatibility Engine**
 
-The compatibility score is calculated on-device using the two users' lifestyle quiz answers. It is a weighted average across 6 dimensions, displayed as a single percentage with a color ring on every swipe card.
+The compatibility score is calculated on-device using the two users' lifestyle quiz answers. It is a weighted average across 7 dimensions, over the questions both people answered, displayed as a single percentage with a color ring on every swipe card.
 
 |                        |            |                                                                                      |
 | ---------------------- | ---------- | ------------------------------------------------------------------------------------ |
 | **Dimension**          | **Weight** | **Scoring Logic**                                                                    |
 | **Sleep Schedule**     | **20%**    | Exact match = 100. Adjacent = 50. Opposite = 0.                                      |
 | **Cleanliness**        | **20%**    | Difference on 3-point scale. 0 gap = 100, 1 gap = 50, 2 gap = 0.                     |
-| **Food Habits**        | **15%**    | Veg/Vegan strict match = 100. Non-veg + non-veg = 100. Mismatch with strict veg = 0. |
-| **Smoking / Drinking** | **20%**    | Non-smoker + non-smoker = 100. One smokes = 30. Both = 100.                          |
+| **Food Habits**        | **15%**    | Veg/Vegan strict match = 100. Same = 100. Two non-strict diets = 80. No preference = 70. Mismatch with strict veg = 0. |
+| **Smoking**            | **10%**    | Same = 100. One step apart = 70. Two steps = 40.                                     |
+| **Drinking**           | **10%**    | Same = 100. One step apart = 70. Two steps = 40.                                     |
 | **Guests Policy**      | **15%**    | Exact match = 100. One step apart = 60. Two steps = 20.                              |
 | **Work Style**         | **10%**    | WFH + WFH = 100 (high home presence overlap). Office + Office = 100. Mixed = 70.     |
 

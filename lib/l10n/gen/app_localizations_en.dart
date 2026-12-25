@@ -3237,9 +3237,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compatFoodDiffer => 'Different food preferences';
 
   @override
-  String get compatFlexibleLifestyle => 'Flexible lifestyle habits';
-
-  @override
   String get compatLifestyleAligned => 'Aligned lifestyle';
 
   @override

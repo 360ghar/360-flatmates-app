@@ -69,8 +69,8 @@ void main() {
 
     test('strict veg + non-veg yields low food score', () {
       final result = CompatibilityEngine.calculate(
-        user: {'food_habits': 'veg'},
-        peer: {'food_habits': 'non_veg'},
+        user: {'food_habits': 'vegetarian'},
+        peer: {'food_habits': 'non_vegetarian'},
       );
       final foodDim = result.dimensions.firstWhere(
         (d) => d.key == 'food_habits',
@@ -82,7 +82,7 @@ void main() {
     test('vegan + non-veg also yields low food score', () {
       final result = CompatibilityEngine.calculate(
         user: {'food_habits': 'vegan'},
-        peer: {'food_habits': 'non_veg'},
+        peer: {'food_habits': 'non_vegetarian'},
       );
       final foodDim = result.dimensions.firstWhere(
         (d) => d.key == 'food_habits',
@@ -90,15 +90,15 @@ void main() {
       expect(foodDim.score, 0.0);
     });
 
-    test('two non-strict diets get full food score', () {
+    test('two different non-strict diets score 80', () {
       final result = CompatibilityEngine.calculate(
-        user: {'food_habits': 'non_veg'},
+        user: {'food_habits': 'non_vegetarian'},
         peer: {'food_habits': 'eggetarian'},
       );
       final foodDim = result.dimensions.firstWhere(
         (d) => d.key == 'food_habits',
       );
-      expect(foodDim.score, 100.0);
+      expect(foodDim.score, 80.0);
     });
 
     test('same food habits yields 100 food score', () {
@@ -123,15 +123,15 @@ void main() {
       expect(foodDim.score, 100.0);
     });
 
-    test('no_preference food yields 100 food score with anything', () {
+    test('no_preference food yields 70 with a stated diet', () {
       final result = CompatibilityEngine.calculate(
         user: {'food_habits': 'no_preference'},
-        peer: {'food_habits': 'non_veg'},
+        peer: {'food_habits': 'non_vegetarian'},
       );
       final foodDim = result.dimensions.firstWhere(
         (d) => d.key == 'food_habits',
       );
-      expect(foodDim.score, 100.0);
+      expect(foodDim.score, 70.0);
     });
 
     test('weights are correctly applied', () {
@@ -166,14 +166,23 @@ void main() {
       expect(totalWeight, closeTo(1.0, 0.001));
     });
 
-    test('defaults to flexible/tidy when keys are missing', () {
+    test('a question only one person answered does not count', () {
       final result = CompatibilityEngine.calculate(
-        user: <String, String>{},
+        user: {'sleep_schedule': 'early_bird', 'cleanliness': 'tidy'},
+        peer: {'sleep_schedule': 'early_bird'},
+      );
+      expect(result.dimensions.map((d) => d.key), ['sleep_schedule']);
+      expect(result.percentage, 100.0);
+    });
+
+    test('nothing in common gives no score', () {
+      final result = CompatibilityEngine.calculate(
+        user: {'cleanliness': 'tidy'},
         peer: <String, String>{},
       );
-      // With defaults (flexible, tidy, no_preference, never, never,
-      // occasional_ok, hybrid), both user and peer match → 100%.
-      expect(result.percentage, 100.0);
+      expect(result.percentage, 0);
+      expect(result.dimensions, isEmpty);
+      expect(result.topMatchChips, isEmpty);
     });
 
     test('wfh + office yields lower work style score', () {
@@ -184,8 +193,8 @@ void main() {
       final workDim = result.dimensions.firstWhere(
         (d) => d.key == 'work_style',
       );
-      expect(workDim.score, 40.0);
-      expect(workDim.isMatch, isFalse);
+      expect(workDim.score, 70.0);
+      expect(workDim.isMatch, isTrue);
     });
 
     test('topMatchChips limits to at most 3', () {
@@ -231,7 +240,7 @@ void main() {
       );
       final dim = result.dimensions.firstWhere((d) => d.key == 'cleanliness');
       expect(dim.score, 50.0);
-      expect(dim.isMatch, isTrue);
+      expect(dim.isMatch, isFalse);
     });
 
     test('guests policy one-step gap yields 60 score', () {
@@ -278,17 +287,6 @@ void main() {
         (d) => d.key == 'smoking',
       );
       expect(extremeDim.score, 40.0);
-    });
-
-    test('legacy no/yes smoking values normalize to never/regularly', () {
-      final result = CompatibilityEngine.calculate(
-        user: {'smoking': 'no'},
-        peer: {'smoking': 'yes'},
-      );
-      final dim = result.dimensions.firstWhere((d) => d.key == 'smoking');
-      expect(dim.userValue, 'never');
-      expect(dim.peerValue, 'regularly');
-      expect(dim.score, 40.0);
     });
 
     test('percentage is clamped between 0 and 100', () {

@@ -31,22 +31,22 @@ CompatibilityResult calculateProfileCompatibility(
 ) {
   return CompatibilityEngine.calculate(
     user: {
-      'sleep_schedule': user?.sleepSchedule ?? 'flexible',
-      'cleanliness': user?.cleanliness ?? 'tidy',
-      'food_habits': user?.foodHabits ?? 'no_preference',
-      'smoking': user?.smoking ?? 'never',
-      'drinking': user?.drinking ?? 'never',
-      'guests_policy': user?.guestsPolicy ?? 'occasional_ok',
-      'work_style': user?.workStyle ?? 'hybrid',
+      'sleep_schedule': user?.sleepSchedule,
+      'cleanliness': user?.cleanliness,
+      'food_habits': user?.foodHabits,
+      'smoking': user?.smoking,
+      'drinking': user?.drinking,
+      'guests_policy': user?.guestsPolicy,
+      'work_style': user?.workStyle,
     },
     peer: {
-      'sleep_schedule': peer.sleepSchedule ?? 'flexible',
-      'cleanliness': peer.cleanliness ?? 'tidy',
-      'food_habits': peer.foodHabits ?? 'no_preference',
-      'smoking': peer.smoking ?? 'never',
-      'drinking': peer.drinking ?? 'never',
-      'guests_policy': peer.guestsPolicy ?? 'occasional_ok',
-      'work_style': peer.workStyle ?? 'hybrid',
+      'sleep_schedule': peer.sleepSchedule,
+      'cleanliness': peer.cleanliness,
+      'food_habits': peer.foodHabits,
+      'smoking': peer.smoking,
+      'drinking': peer.drinking,
+      'guests_policy': peer.guestsPolicy,
+      'work_style': peer.workStyle,
     },
   );
 }

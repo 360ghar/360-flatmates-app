@@ -3243,9 +3243,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get compatFoodDiffer => 'अलग खान-पान पसंद';
 
   @override
-  String get compatFlexibleLifestyle => 'लचीली जीवनशैली';
-
-  @override
   String get compatLifestyleAligned => 'मिलती-जुलती जीवनशैली';
 
   @override

@@ -16,7 +16,6 @@ abstract final class CompatSummaryKey {
   static const flexibleFood = 'compat.flexibleFood';
   static const foodMatch = 'compat.foodMatch';
   static const foodDiffer = 'compat.foodDiffer';
-  static const flexibleLifestyle = 'compat.flexibleLifestyle';
   static const lifestyleAligned = 'compat.lifestyleAligned';
   static const lifestyleMixed = 'compat.lifestyleMixed';
   static const lifestyleDiffer = 'compat.lifestyleDiffer';
@@ -42,8 +41,6 @@ String compatSummaryLabel(AppLocalizations locale, String summary) {
       return locale.compatFoodMatch;
     case CompatSummaryKey.foodDiffer:
       return locale.compatFoodDiffer;
-    case CompatSummaryKey.flexibleLifestyle:
-      return locale.compatFlexibleLifestyle;
     case CompatSummaryKey.lifestyleAligned:
       return locale.compatLifestyleAligned;
     case CompatSummaryKey.lifestyleMixed:
@@ -104,339 +101,142 @@ class CompatibilityResult {
   final List<String> topMatchChips;
 }
 
+/// Same scoring as `calculate_compatibility` in the backend
+/// (`app/services/flatmates/compatibility.py`). The golden test runs the
+/// backend's cases through this class.
 class CompatibilityEngine {
   const CompatibilityEngine._();
 
+  static const _matchThreshold = 60;
+
+  static const _weights = {
+    'sleep_schedule': 0.20,
+    'cleanliness': 0.20,
+    'food_habits': 0.15,
+    'smoking': 0.10,
+    'drinking': 0.10,
+    'guests_policy': 0.15,
+    'work_style': 0.10,
+  };
+
+  /// Weighted average over the questions both people answered. A question that
+  /// one of them left open is not in the result; with none in common the
+  /// percentage is 0, which every surface shows as "no score yet".
   static CompatibilityResult calculate({
-    required Map<String, String> user,
-    required Map<String, String> peer,
+    required Map<String, String?> user,
+    required Map<String, String?> peer,
   }) {
     final dimensions = <CompatibilityDimension>[];
-
-    String getVal(Map<String, String> map, String key, String defaultVal) {
-      final val = map[key];
-      if (val == null) return defaultVal;
-      if (key == 'food_habits') {
-        if (val == 'veg') return 'vegetarian';
-        if (val == 'non_veg') return 'non_vegetarian';
-      }
-      if (key == 'smoking' || key == 'drinking') {
-        if (val == 'no') return 'never';
-        if (val == 'yes') return 'regularly';
-      }
-      return val;
-    }
-
-    dimensions.add(
-      _sleepSchedule(
-        getVal(user, 'sleep_schedule', 'flexible'),
-        getVal(peer, 'sleep_schedule', 'flexible'),
-      ),
-    );
-    dimensions.add(
-      _cleanliness(
-        getVal(user, 'cleanliness', 'tidy'),
-        getVal(peer, 'cleanliness', 'tidy'),
-      ),
-    );
-    dimensions.add(
-      _foodHabits(
-        getVal(user, 'food_habits', 'no_preference'),
-        getVal(peer, 'food_habits', 'no_preference'),
-      ),
-    );
-    dimensions.add(
-      _smoking(
-        getVal(user, 'smoking', 'never'),
-        getVal(peer, 'smoking', 'never'),
-      ),
-    );
-    dimensions.add(
-      _drinking(
-        getVal(user, 'drinking', 'never'),
-        getVal(peer, 'drinking', 'never'),
-      ),
-    );
-    dimensions.add(
-      _guestsPolicy(
-        getVal(user, 'guests_policy', 'occasional_ok'),
-        getVal(peer, 'guests_policy', 'occasional_ok'),
-      ),
-    );
-    dimensions.add(
-      _workStyle(
-        getVal(user, 'work_style', 'hybrid'),
-        getVal(peer, 'work_style', 'hybrid'),
-      ),
-    );
-
     double weightedSum = 0;
     double weightTotal = 0;
-    for (final dim in dimensions) {
-      weightedSum += dim.score * dim.weight;
-      weightTotal += dim.weight;
+    for (final MapEntry(:key, value: weight) in _weights.entries) {
+      final a = user[key];
+      final b = peer[key];
+      if (a == null || a.trim().isEmpty) continue;
+      if (b == null || b.trim().isEmpty) continue;
+      final score = _score(key, a, b);
+      weightedSum += score * weight;
+      weightTotal += weight;
+      dimensions.add(
+        CompatibilityDimension(
+          key: key,
+          weight: weight,
+          userValue: a,
+          peerValue: b,
+          score: score,
+          isMatch: score >= _matchThreshold,
+          summary: _summaryKey(key, a, b, score),
+        ),
+      );
     }
 
-    final percentage = weightTotal > 0 ? (weightedSum / weightTotal) : 0.0;
-
-    // Sort dimensions by score (highest first) and take top 3 matches
-    final sortedDimensions = List<CompatibilityDimension>.from(dimensions)
-      ..sort((a, b) => b.score.compareTo(a.score));
-
-    final topChips = <String>[];
-    for (final dim in sortedDimensions) {
-      if (dim.isMatch && topChips.length < 3) {
-        topChips.add(dim.summary);
-      }
-    }
+    final byScore = dimensions.where((dim) => dim.isMatch).toList();
+    mergeSort(byScore, compare: (a, b) => b.score.compareTo(a.score));
 
     return CompatibilityResult(
-      percentage: percentage.clamp(0, 100),
+      percentage: weightTotal > 0
+          ? _roundHalfToEven(weightedSum / weightTotal)
+          : 0,
       dimensions: dimensions,
-      topMatchChips: topChips,
+      topMatchChips: [for (final dim in byScore.take(3)) dim.summary],
     );
   }
 
-  static CompatibilityDimension _sleepSchedule(String a, String b) {
-    const values = ['early_bird', 'flexible', 'night_owl'];
+  /// Python's `round()`: a tie goes to the even number, so 82.5 is 82.
+  static double _roundHalfToEven(double value) {
+    final rounded = value.roundToDouble();
+    return rounded - value == 0.5 && rounded % 2 != 0 ? rounded - 1 : rounded;
+  }
+
+  static double _score(String key, String a, String b) => switch (key) {
+    'sleep_schedule' => _ordered(
+      a,
+      b,
+      const ['early_bird', 'flexible', 'night_owl'],
+      const [100, 50, 0],
+    ),
+    'cleanliness' => _ordered(
+      a,
+      b,
+      const ['minimal', 'tidy', 'spotless'],
+      const [100, 50, 0],
+    ),
+    'smoking' || 'drinking' => _ordered(
+      a,
+      b,
+      const ['never', 'occasionally', 'regularly'],
+      const [100, 70, 40],
+    ),
+    'guests_policy' => _ordered(
+      a,
+      b,
+      const ['no_overnight_guests', 'occasional_ok', 'open_house'],
+      const [100, 60, 20],
+    ),
+    'food_habits' => _food(a, b),
+    _ => a == b ? 100 : 70, // work_style
+  };
+
+  /// [scores] is indexed by the distance between the two [values]. A value this
+  /// build does not know scores 0.
+  static double _ordered(
+    String a,
+    String b,
+    List<String> values,
+    List<double> scores,
+  ) {
     final ai = values.indexOf(a);
     final bi = values.indexOf(b);
-    if (ai < 0 || bi < 0) {
-      _warnUnknownEnum('sleep_schedule', a, b, values);
-      return CompatibilityDimension(
-        key: 'sleep_schedule',
-        weight: 0.20,
-        userValue: a,
-        peerValue: b,
-        score: 0,
-        isMatch: false,
-        summary: CompatSummaryKey.sleepHabits,
-      );
-    }
-    double score;
-    if (ai == bi) {
-      score = 100;
-    } else if ((ai - bi).abs() == 1) {
-      score = 50;
-    } else {
-      score = 0;
-    }
-    return CompatibilityDimension(
-      key: 'sleep_schedule',
-      weight: 0.20,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: score >= 50,
-      summary: CompatSummaryKey.sleepHabits,
-    );
+    return ai < 0 || bi < 0 ? 0 : scores[(ai - bi).abs()];
   }
 
-  static CompatibilityDimension _cleanliness(String a, String b) {
-    const values = ['minimal', 'tidy', 'spotless'];
-    final ai = values.indexOf(a);
-    final bi = values.indexOf(b);
-    if (ai < 0 || bi < 0) {
-      _warnUnknownEnum('cleanliness', a, b, values);
-      return CompatibilityDimension(
-        key: 'cleanliness',
-        weight: 0.20,
-        userValue: a,
-        peerValue: b,
-        score: 0,
-        isMatch: false,
-        summary: CompatSummaryKey.cleanliness,
-      );
-    }
-    final gap = (ai - bi).abs();
-    final score = switch (gap) {
-      0 => 100.0,
-      1 => 50.0,
-      _ => 0.0,
-    };
-    return CompatibilityDimension(
-      key: 'cleanliness',
-      weight: 0.20,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: gap <= 1,
-      summary: CompatSummaryKey.cleanliness,
-    );
-  }
-
-  static CompatibilityDimension _foodHabits(String a, String b) {
-    // Handle no_preference cases
-    if (a == 'no_preference' || b == 'no_preference') {
-      return CompatibilityDimension(
-        key: 'food_habits',
-        weight: 0.15,
-        userValue: a,
-        peerValue: b,
-        score: 100,
-        isMatch: true,
-        summary: CompatSummaryKey.flexibleFood,
-      );
-    }
-
+  static double _food(String a, String b) {
+    if (a == b) return 100;
+    if (a == 'no_preference' || b == 'no_preference') return 70;
     const strict = {'vegetarian', 'vegan'};
-    double score;
-    if (a == b) {
-      score = 100;
-    } else if (strict.contains(a) && strict.contains(b)) {
-      // Both vegetarian/vegan - compatible
-      score = 100;
-    } else if (strict.contains(a) || strict.contains(b)) {
-      // One is strict, other is not
-      score = 0;
-    } else {
-      // Both non-vegetarian or flexible
-      score = 100;
-    }
-    return CompatibilityDimension(
-      key: 'food_habits',
-      weight: 0.15,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: score >= 50,
-      summary: score == 100
-          ? CompatSummaryKey.foodMatch
-          : CompatSummaryKey.foodDiffer,
-    );
+    if (strict.contains(a) && strict.contains(b)) return 100;
+    if (strict.contains(a) || strict.contains(b)) return 0;
+    return 80;
   }
 
-  /// Shared scoring for the smoking / drinking lifestyle dimensions.
-  ///
-  /// Values are ordered never < occasionally < regularly. Same value scores
-  /// 100, adjacent values 70, and the extreme pair (never vs regularly) 40,
-  /// mirroring the backend's split scoring. Either side reporting
-  /// `no_preference` (legacy value) is treated as fully flexible.
-  static CompatibilityDimension _smoking(String a, String b) =>
-      _lifestyleHabit('smoking', 0.10, a, b);
-
-  static CompatibilityDimension _drinking(String a, String b) =>
-      _lifestyleHabit('drinking', 0.10, a, b);
-
-  static CompatibilityDimension _lifestyleHabit(
-    String key,
-    double weight,
-    String a,
-    String b,
-  ) {
-    if (a == 'no_preference' || b == 'no_preference') {
-      return CompatibilityDimension(
-        key: key,
-        weight: weight,
-        userValue: a,
-        peerValue: b,
-        score: 100,
-        isMatch: true,
-        summary: CompatSummaryKey.flexibleLifestyle,
-      );
-    }
-
-    const values = ['never', 'occasionally', 'regularly'];
-    final ai = values.indexOf(a);
-    final bi = values.indexOf(b);
-    if (ai < 0 || bi < 0) {
-      _warnUnknownEnum(key, a, b, values);
-      return CompatibilityDimension(
-        key: key,
-        weight: weight,
-        userValue: a,
-        peerValue: b,
-        score: 0,
-        isMatch: false,
-        summary: CompatSummaryKey.lifestyleDiffer,
-      );
-    }
-    final gap = (ai - bi).abs();
-    final score = switch (gap) {
-      0 => 100.0,
-      1 => 70.0,
-      _ => 40.0,
-    };
-    return CompatibilityDimension(
-      key: key,
-      weight: weight,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: score >= 70,
-      summary: score >= 80
-          ? CompatSummaryKey.lifestyleAligned
-          : score >= 50
-          ? CompatSummaryKey.lifestyleMixed
-          : CompatSummaryKey.lifestyleDiffer,
-    );
-  }
-
-  static CompatibilityDimension _guestsPolicy(String a, String b) {
-    const values = ['no_overnight_guests', 'occasional_ok', 'open_house'];
-    final ai = values.indexOf(a);
-    final bi = values.indexOf(b);
-    if (ai < 0 || bi < 0) {
-      _warnUnknownEnum('guests_policy', a, b, values);
-      return CompatibilityDimension(
-        key: 'guests_policy',
-        weight: 0.15,
-        userValue: a,
-        peerValue: b,
-        score: 0,
-        isMatch: false,
-        summary: CompatSummaryKey.guestPolicy,
-      );
-    }
-    final gap = (ai - bi).abs();
-    final score = switch (gap) {
-      0 => 100.0,
-      1 => 60.0,
-      _ => 20.0,
-    };
-    return CompatibilityDimension(
-      key: 'guests_policy',
-      weight: 0.15,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: gap <= 1,
-      summary: CompatSummaryKey.guestPolicy,
-    );
-  }
-
-  static void _warnUnknownEnum(
+  static String _summaryKey(
     String key,
     String a,
     String b,
-    List<String> known,
-  ) {
-    if (kReleaseMode) return;
-    debugPrint(
-      '[CompatibilityEngine] Unknown $key value(s): a="$a" b="$b". '
-      'Expected one of $known. Scoring as 0.',
-    );
-  }
-
-  static CompatibilityDimension _workStyle(String a, String b) {
-    double score;
-    if (a == b) {
-      score = 100;
-    } else if ((a == 'wfh' && b == 'office') || (a == 'office' && b == 'wfh')) {
-      score = 40;
-    } else {
-      score = 70;
-    }
-    return CompatibilityDimension(
-      key: 'work_style',
-      weight: 0.10,
-      userValue: a,
-      peerValue: b,
-      score: score,
-      isMatch: score >= 50,
-      summary: score == 100
-          ? CompatSummaryKey.workStyle
-          : CompatSummaryKey.workDiffer,
-    );
-  }
+    double score,
+  ) => switch (key) {
+    'sleep_schedule' => CompatSummaryKey.sleepHabits,
+    'cleanliness' => CompatSummaryKey.cleanliness,
+    'food_habits' when a == 'no_preference' || b == 'no_preference' =>
+      CompatSummaryKey.flexibleFood,
+    'food_habits' when score >= _matchThreshold => CompatSummaryKey.foodMatch,
+    'food_habits' => CompatSummaryKey.foodDiffer,
+    'smoking' ||
+    'drinking' when score >= 80 => CompatSummaryKey.lifestyleAligned,
+    'smoking' || 'drinking' when score >= 50 => CompatSummaryKey.lifestyleMixed,
+    'smoking' || 'drinking' => CompatSummaryKey.lifestyleDiffer,
+    'guests_policy' => CompatSummaryKey.guestPolicy,
+    _ when score == 100 => CompatSummaryKey.workStyle,
+    _ => CompatSummaryKey.workDiffer,
+  };
 }

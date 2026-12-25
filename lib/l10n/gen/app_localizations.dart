@@ -5906,12 +5906,6 @@ abstract class AppLocalizations {
   /// **'Different food preferences'**
   String get compatFoodDiffer;
 
-  /// No description provided for @compatFlexibleLifestyle.
-  ///
-  /// In en, this message translates to:
-  /// **'Flexible lifestyle habits'**
-  String get compatFlexibleLifestyle;
-
   /// No description provided for @compatLifestyleAligned.
   ///
   /// In en, this message translates to:

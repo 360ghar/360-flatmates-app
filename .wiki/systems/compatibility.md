@@ -1,6 +1,6 @@
 # Compatibility
 
-The compatibility system computes a match percentage between two users based on 6 lifestyle dimensions. It runs entirely client-side in `lib/core/compatibility/` and renders the result as an animated ring widget.
+The compatibility system computes a match percentage between two users based on 7 lifestyle dimensions. The backend engine (`app/services/flatmates/compatibility.py`) is the reference: `test/unit/core/compatibility_golden_test.dart` runs its golden cases through the Dart engine. The app scores on the device in `lib/core/compatibility/` and renders the result as an animated ring widget.
 
 ## Key abstractions
 
@@ -12,27 +12,28 @@ A stateless calculator with a single static entry point:
 
 ```dart
 CompatibilityResult calculate({
-  required Map<String, String> user,
-  required Map<String, String> peer,
+  required Map<String, String?> user,
+  required Map<String, String?> peer,
 })
 ```
 
-It evaluates 6 dimensions, computes a weighted percentage, and returns the top 3 matching chips for display.
+It evaluates the dimensions both people answered, computes a weighted percentage, and returns the top 3 matching chips for display.
 
-### The 6 dimensions
+### The 7 dimensions
 
 | Dimension | Key | Weight | Values | Scoring |
 |-----------|-----|--------|--------|---------|
 | **Sleep Schedule** | `sleep_schedule` | 0.20 | `early_bird`, `flexible`, `night_owl` | Same=100, adjacent=50, opposite=0 |
 | **Cleanliness** | `cleanliness` | 0.20 | `minimal`, `tidy`, `spotless` | Same=100, 1-step=50, 2-step=0 |
-| **Food Habits** | `food_habits` | 0.15 | `vegetarian`, `vegan`, `non_vegetarian`, `no_preference` | Same=100, both strict=100, one strict+one not=0, no_preference=100 |
-| **Smoking/Drinking** | `smoking_drinking` | 0.20 | `neither`, `drink_occasionally`, `smoke_outside`, `both_fine`, `no_preference` | Complex: same=100, both non-smoker=80, smoker+non-smoker=30, both drinker=80, no_preference=100 |
+| **Food Habits** | `food_habits` | 0.15 | `vegetarian`, `vegan`, `non_vegetarian`, `eggetarian`, `no_preference` | Same=100, both strict=100, one strict+one not=0, one no_preference=70, otherwise 80 |
+| **Smoking** | `smoking` | 0.10 | `never`, `occasionally`, `regularly` | Same=100, adjacent=70, opposite=40 |
+| **Drinking** | `drinking` | 0.10 | `never`, `occasionally`, `regularly` | Same=100, adjacent=70, opposite=40 |
 | **Guests Policy** | `guests_policy` | 0.15 | `no_overnight_guests`, `occasional_ok`, `open_house` | Same=100, 1-step=60, 2-step=20 |
-| **Work Style** | `work_style` | 0.10 | `wfh`, `office`, `hybrid` | Same=100, wfh+office=40, hybrid+other=70 |
+| **Work Style** | `work_style` | 0.10 | `wfh`, `office`, `hybrid` | Same=100, otherwise 70 |
 
 **Weighted calculation:**
 ```text
-percentage = (sum of dimension.score * dimension.weight) / (sum of weights) * 100
+percentage = (sum of dimension.score * dimension.weight) / (sum of weights)
 ```
 
 **Color thresholds:**
@@ -40,13 +41,13 @@ percentage = (sum of dimension.score * dimension.weight) / (sum of weights) * 10
 - 40-69% -- amber
 - < 40% -- red
 
-**Value normalization:** The engine normalizes backend values (e.g., `veg` to `vegetarian`, `non_veg` to `non_vegetarian`, `no` to `neither`, `yes` to `smoke_outside`).
+**Missing answers:** a question that one of the two left open is not in the result and does not count. With no question in common the percentage is 0, which shows as "New". A tie rounds to the even number, like Python's `round()`. A score of 60 or more is a match.
 
 ### CompatibilityResult
 
 The return type containing:
 - `percentage` -- the overall match score (0-100)
-- `dimensions` -- all 6 `CompatibilityDimension` objects (with key, weight, user/peer values, score, isMatch, summary)
+- `dimensions` -- one `CompatibilityDimension` for each question both people answered (with key, weight, user/peer values, score, isMatch, summary)
 - `topMatchChips` -- up to 3 summary strings from the highest-scoring matching dimensions (e.g., "Sleep habits", "Food preferences")
 
 ### CompatibilityRing
@@ -83,5 +84,5 @@ Default size: 72px, stroke width: 5px.
 
 | File | Purpose |
 |------|---------|
-| `lib/core/compatibility/compatibility_engine.dart` | 6-dimension scoring algorithm |
+| `lib/core/compatibility/compatibility_engine.dart` | 7-dimension scoring algorithm |
 | `lib/core/compatibility/compatibility_ring.dart` | Animated ring + breakdown widgets |
