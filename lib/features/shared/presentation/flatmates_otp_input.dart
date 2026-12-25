@@ -10,12 +10,11 @@ class FlatmatesOtpInput extends StatefulWidget {
   const FlatmatesOtpInput({
     required this.onCompleted,
     this.onChanged,
-    this.digitCount = 6,
     this.keyPrefix = 'otp',
     super.key,
   });
 
-  final int digitCount;
+  static const int digitCount = 6;
   final String keyPrefix;
   final void Function(String otp) onCompleted;
 
@@ -41,12 +40,15 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
   void initState() {
     super.initState();
     _controllers = List.generate(
-      widget.digitCount,
+      FlatmatesOtpInput.digitCount,
       (_) => TextEditingController(),
     );
-    _focusNodes = List.generate(widget.digitCount, (_) => FocusNode());
+    _focusNodes = List.generate(
+      FlatmatesOtpInput.digitCount,
+      (_) => FocusNode(),
+    );
     _keyNodes = List.generate(
-      widget.digitCount,
+      FlatmatesOtpInput.digitCount,
       (_) => FocusNode(skipTraversal: true),
     );
   }
@@ -72,7 +74,7 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
     if (value.length > 1 && index == 0) {
       final digits = value.replaceAll(RegExp(r'\D'), '');
       _isFilling = true;
-      for (var i = 0; i < widget.digitCount; i++) {
+      for (var i = 0; i < FlatmatesOtpInput.digitCount; i++) {
         if (i < digits.length) {
           _controllers[i].text = digits[i];
         } else {
@@ -80,10 +82,11 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
         }
       }
       _isFilling = false;
-      if (digits.length == widget.digitCount) {
-        _focusNodes[widget.digitCount - 1].unfocus();
+      if (digits.length == FlatmatesOtpInput.digitCount) {
+        _focusNodes[FlatmatesOtpInput.digitCount - 1].unfocus();
         widget.onCompleted(digits);
-      } else if (digits.length < widget.digitCount && digits.isNotEmpty) {
+      } else if (digits.length < FlatmatesOtpInput.digitCount &&
+          digits.isNotEmpty) {
         _focusNodes[digits.length].requestFocus();
       }
       widget.onChanged?.call(digits);
@@ -95,12 +98,12 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
       value = _controllers[index].text;
     }
 
-    if (value.isNotEmpty && index < widget.digitCount - 1) {
+    if (value.isNotEmpty && index < FlatmatesOtpInput.digitCount - 1) {
       _focusNodes[index + 1].requestFocus();
     }
 
-    if (otp.length == widget.digitCount) {
-      _focusNodes[widget.digitCount - 1].unfocus();
+    if (otp.length == FlatmatesOtpInput.digitCount) {
+      _focusNodes[FlatmatesOtpInput.digitCount - 1].unfocus();
       widget.onCompleted(otp);
     }
     widget.onChanged?.call(otp);
@@ -119,7 +122,7 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
   /// auto-submitting — avoids errors from stale/cached codes.
   void silentFillOtp(String otp) {
     _isFilling = true;
-    for (var i = 0; i < widget.digitCount; i++) {
+    for (var i = 0; i < FlatmatesOtpInput.digitCount; i++) {
       if (i < otp.length) {
         _controllers[i].text = otp[i];
       } else {
@@ -136,11 +139,12 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final gapCount = widget.digitCount - 1;
+        const gapCount = FlatmatesOtpInput.digitCount - 1;
         const gap = AppSpacing.sm;
         const maxBoxWidth = AppSpacing.screen + AppSpacing.xl;
         final boxWidth =
-            ((constraints.maxWidth - gap * gapCount) / widget.digitCount)
+            ((constraints.maxWidth - gap * gapCount) /
+                    FlatmatesOtpInput.digitCount)
                 .clamp(0, maxBoxWidth)
                 .toDouble();
         final fontSize = boxWidth >= AppSpacing.screen + AppSpacing.xl
@@ -149,7 +153,7 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(widget.digitCount, (index) {
+          children: List.generate(FlatmatesOtpInput.digitCount, (index) {
             return Padding(
               padding: EdgeInsets.only(right: index < gapCount ? gap : 0),
               // Width is fixed; height grows with the text size so digits
@@ -172,7 +176,7 @@ class FlatmatesOtpInputState extends State<FlatmatesOtpInput> {
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(
-                        index == 0 ? widget.digitCount : 1,
+                        index == 0 ? FlatmatesOtpInput.digitCount : 1,
                       ),
                     ],
                     autofillHints: index == 0

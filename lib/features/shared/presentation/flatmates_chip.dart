@@ -39,8 +39,6 @@ class FlatmatesChip extends StatelessWidget {
     this.onSelected,
     this.onRemoved,
     this.variant = FlatmatesChipVariant.filter,
-    this.enabled = true,
-    this.tint,
   });
 
   final String label;
@@ -49,13 +47,6 @@ class FlatmatesChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
   final VoidCallback? onRemoved;
   final FlatmatesChipVariant variant;
-  final bool enabled;
-
-  /// When non-null, overrides the variant's color logic with a tinted
-  /// background, border, and foreground derived from this color. Used
-  /// for status badges (e.g. active/expired/paused on a manage-listing
-  /// card) where the semantic color drives the chrome.
-  final Color? tint;
 
   /// Leading glyph: optional [icon], or a check when selected for
   /// filter/choice chips (clearer affordance without extra color).
@@ -82,7 +73,7 @@ class FlatmatesChip extends StatelessWidget {
         variant == FlatmatesChipVariant.choice;
     final actionable = variant == FlatmatesChipVariant.action;
 
-    final onTap = !enabled || onSelected == null
+    final onTap = onSelected == null
         ? null
         // An action chip fires once; it has no selected state to flip.
         : actionable
@@ -99,9 +90,7 @@ class FlatmatesChip extends StatelessWidget {
         border: colors.border == null
             ? null
             : Border.all(color: colors.border!, width: 1.5),
-        boxShadow: selected || !enabled
-            ? AppShadows.none
-            : AppShadows.e1(theme.brightness),
+        boxShadow: selected ? AppShadows.none : AppShadows.e1(theme.brightness),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -176,22 +165,6 @@ class FlatmatesChip extends StatelessWidget {
   }
 
   _ChipColors _resolveColors(ThemeData theme) {
-    if (!enabled) {
-      return _ChipColors(
-        background: AppSemanticColors.disabledSurfaceFor(theme.brightness),
-        foreground: AppSemanticColors.textTertiaryFor(theme.brightness),
-      );
-    }
-
-    final tintColor = tint;
-    if (tintColor != null) {
-      return _ChipColors(
-        background: tintColor.withValues(alpha: 0.15),
-        foreground: tintColor,
-        border: tintColor.withValues(alpha: 0.25),
-      );
-    }
-
     if (selected) {
       // Selected: clay-soft fill pressed flat, ink label, clay lip.
       return _ChipColors(

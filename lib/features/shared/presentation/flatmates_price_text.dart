@@ -10,17 +10,6 @@ import '../../../core/theme/app_typography.dart';
 /// Use the named constructors for size variants: [FlatmatesPriceText.hero],
 /// [FlatmatesPriceText.card], [FlatmatesPriceText.inline].
 class FlatmatesPriceText extends StatelessWidget {
-  // ignore: unused_element
-  const FlatmatesPriceText._({
-    required this.amount,
-    required this.fontSize,
-    required this.fontWeight,
-    // ignore: unused_element_parameter
-    this.period,
-    // ignore: unused_element_parameter
-    this.color,
-  });
-
   /// h2 size (26), semibold — listing hero price.
   const FlatmatesPriceText.hero({
     required this.amount,

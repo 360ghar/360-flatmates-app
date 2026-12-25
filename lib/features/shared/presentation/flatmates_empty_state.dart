@@ -18,7 +18,6 @@ class FlatmatesEmptyState extends StatefulWidget {
     super.key,
     this.subtitle,
     this.icon,
-    this.iconColor,
     this.ctaLabel,
     this.onCtaTap,
     this.expand = false,
@@ -31,7 +30,6 @@ class FlatmatesEmptyState extends StatefulWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
-  final Color? iconColor;
   final String? ctaLabel;
   final VoidCallback? onCtaTap;
 
@@ -129,9 +127,7 @@ class _FlatmatesEmptyStateState extends State<FlatmatesEmptyState>
               Icon(
                 icon,
                 size: 32,
-                color:
-                    widget.iconColor ??
-                    AppSemanticColors.clayFor(theme.brightness),
+                color: AppSemanticColors.clayFor(theme.brightness),
               ),
               const SizedBox(height: AppSpacing.md),
             ],

@@ -10,21 +10,18 @@ import 'paper/paper_scene.dart';
 /// Error state: the rain-cloud paper scene, a human message (never raw error
 /// text) and a Retry button (DESIGN.md §8).
 ///
-/// Replaces `Text(error.toString())` patterns. [icon] is kept for API
-/// compatibility; the scene replaces it.
+/// Replaces `Text(error.toString())` patterns.
 class FlatmatesErrorState extends StatefulWidget {
   const FlatmatesErrorState({
     required this.message,
     super.key,
     this.onRetry,
     this.retryLabel,
-    this.icon,
   });
 
   final String message;
   final VoidCallback? onRetry;
   final String? retryLabel;
-  final IconData? icon;
 
   @override
   State<FlatmatesErrorState> createState() => _FlatmatesErrorStateState();

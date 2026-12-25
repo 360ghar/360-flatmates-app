@@ -20,14 +20,9 @@ import 'flatmates_card.dart';
 const double kVideoTourMaxViewportFraction = 0.6;
 
 class FlatmatesVideoTourPlayer extends StatefulWidget {
-  const FlatmatesVideoTourPlayer({
-    required this.videoUrl,
-    this.title,
-    super.key,
-  });
+  const FlatmatesVideoTourPlayer({required this.videoUrl, super.key});
 
   final String videoUrl;
-  final String? title;
 
   @override
   State<FlatmatesVideoTourPlayer> createState() =>
@@ -126,10 +121,7 @@ class _FlatmatesVideoTourPlayerState extends State<FlatmatesVideoTourPlayer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.title ?? locale.videoTourLabel,
-            style: theme.textTheme.titleLarge,
-          ),
+          Text(locale.videoTourLabel, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
           ClipRRect(
             borderRadius: AppRadius.mdBorder,

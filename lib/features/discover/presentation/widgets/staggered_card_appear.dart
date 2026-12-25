@@ -12,14 +12,13 @@ class StaggeredCardAppear extends StatefulWidget {
     required this.index,
     required this.child,
     super.key,
-    this.maxAnimatedIndex = 6,
   });
 
   final int index;
   final Widget child;
 
   /// Items at this index or above skip animation and paint immediately.
-  final int maxAnimatedIndex;
+  static const int maxAnimatedIndex = 6;
 
   @override
   State<StaggeredCardAppear> createState() => _StaggeredCardAppearState();
@@ -40,7 +39,7 @@ class _StaggeredCardAppearState extends State<StaggeredCardAppear>
   void _ensureController(BuildContext context) {
     if (_controller != null || _skipAnimation) return;
 
-    if (widget.index >= widget.maxAnimatedIndex ||
+    if (widget.index >= StaggeredCardAppear.maxAnimatedIndex ||
         AppMotion.reduceMotion(context)) {
       _skipAnimation = true;
       return;

@@ -5,22 +5,14 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 
-/// Progress style — dots, segments, or linear bar.
-enum FlatmatesStepProgressStyle { dots, segments, linear }
+/// Progress style: dots or segments.
+enum FlatmatesStepProgressStyle { dots, segments }
 
-/// Dot/segment/linear progress for onboarding, mode selection, listing steps, quiz.
+/// Dot or segment progress for onboarding, mode selection, listing steps, quiz.
 ///
 /// Active parts are clay, the track is ink-3 at 30 % (both follow brightness).
 /// [semanticsLabel] (for example "Step 2 of 4") is read by screen readers.
 class FlatmatesStepProgress extends StatelessWidget {
-  const FlatmatesStepProgress({
-    required this.currentStep,
-    required this.totalSteps,
-    super.key,
-    this.style = FlatmatesStepProgressStyle.segments,
-    this.semanticsLabel,
-  });
-
   const FlatmatesStepProgress.dots({
     required this.currentStep,
     required this.totalSteps,
@@ -34,13 +26,6 @@ class FlatmatesStepProgress extends StatelessWidget {
     super.key,
     this.semanticsLabel,
   }) : style = FlatmatesStepProgressStyle.segments;
-
-  const FlatmatesStepProgress.linear({
-    required this.currentStep,
-    required this.totalSteps,
-    super.key,
-    this.semanticsLabel,
-  }) : style = FlatmatesStepProgressStyle.linear;
 
   final int currentStep;
   final int totalSteps;
@@ -94,13 +79,6 @@ class FlatmatesStepProgress extends StatelessWidget {
             ),
           );
         }),
-      ),
-      FlatmatesStepProgressStyle.linear => LinearProgressIndicator(
-        value: totalSteps > 0 ? currentStep / totalSteps : 0.0,
-        minHeight: AppSpacing.xs,
-        borderRadius: AppRadius.pillBorder,
-        backgroundColor: track,
-        valueColor: AlwaysStoppedAnimation(active),
       ),
     };
 

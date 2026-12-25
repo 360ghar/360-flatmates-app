@@ -30,8 +30,6 @@ class FlatmatesChromeIconButton extends StatefulWidget {
     super.key,
     this.style = FlatmatesChromeIconStyle.outline,
     this.iconColor,
-    this.iconSize = 18,
-    this.size,
   });
 
   final IconData icon;
@@ -39,10 +37,6 @@ class FlatmatesChromeIconButton extends StatefulWidget {
   final String tooltip;
   final FlatmatesChromeIconStyle style;
   final Color? iconColor;
-  final double iconSize;
-
-  /// Visual diameter. Defaults: outline/overlay 40, filled 32.
-  final double? size;
 
   static const double _minTouch = 48;
 
@@ -54,8 +48,8 @@ class FlatmatesChromeIconButton extends StatefulWidget {
 class _FlatmatesChromeIconButtonState extends State<FlatmatesChromeIconButton> {
   bool _pressed = false;
 
+  /// Visual diameter.
   double get _visualSize {
-    if (widget.size != null) return widget.size!;
     return switch (widget.style) {
       FlatmatesChromeIconStyle.filled => 32,
       FlatmatesChromeIconStyle.outline ||
@@ -136,8 +130,8 @@ class _FlatmatesChromeIconButtonState extends State<FlatmatesChromeIconButton> {
                       child: Icon(
                         widget.icon,
                         size: widget.style == FlatmatesChromeIconStyle.overlay
-                            ? widget.iconSize
-                            : widget.iconSize + 4,
+                            ? 18
+                            : 22,
                         color: iconColor,
                       ),
                     ),

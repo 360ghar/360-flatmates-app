@@ -15,14 +15,12 @@ class LocationActionRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.onTap,
-    this.vertical = AppSpacing.md,
     super.key,
   });
 
   final IconData icon;
   final String title;
   final VoidCallback? onTap;
-  final double vertical;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +29,7 @@ class LocationActionRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadius.mdBorder,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: vertical),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
           children: [
             Icon(icon, color: AppSemanticColors.clayFor(theme.brightness)),

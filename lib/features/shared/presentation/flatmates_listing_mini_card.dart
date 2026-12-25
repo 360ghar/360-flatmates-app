@@ -7,7 +7,7 @@ import 'flatmates_network_image.dart';
 
 /// Reusable listing preview card for chat, visits, map, manage.
 ///
-/// Displays thumbnail + title + price + locality in a compact row.
+/// Displays thumbnail + title + locality in a row.
 class FlatmatesListingMiniCard extends StatelessWidget {
   const FlatmatesListingMiniCard({
     required this.title,
@@ -17,7 +17,6 @@ class FlatmatesListingMiniCard extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.trailing,
-    this.compact = false,
   });
 
   final String title;
@@ -26,13 +25,12 @@ class FlatmatesListingMiniCard extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final secondaryColor = AppSemanticColors.textSecondaryFor(theme.brightness);
-    final thumbSize = compact ? 56.0 : 88.0;
+    const thumbSize = 88.0;
 
     return InkWell(
       onTap: onTap,
@@ -68,7 +66,7 @@ class FlatmatesListingMiniCard extends StatelessWidget {
                   title,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    fontSize: compact ? 14 : 16,
+                    fontSize: 16,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -125,7 +123,7 @@ class FlatmatesListingMiniCard extends StatelessWidget {
           child: Icon(
             Icons.home_rounded,
             color: AppSemanticColors.clayFor(brightness).withValues(alpha: 0.4),
-            size: compact ? 24 : 32,
+            size: 32,
           ),
         );
       },

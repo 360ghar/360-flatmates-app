@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flatmates_app/core/theme/app_semantic_colors.dart';
 
@@ -13,7 +11,6 @@ import '../../../shared/presentation/flatmates_ui.dart';
 import '../../domain/chat_models.dart';
 
 const double _avatarSize = 44;
-const double _privacyBlurSigma = 8;
 const double _propertyPreviewSize = 40;
 const double _locationIconSize = 13;
 const double _inlineGap = 2;
@@ -24,12 +21,10 @@ class ConversationCard extends StatelessWidget {
     required this.onTap,
     super.key,
     this.cardKey,
-    this.highlightMode = false,
   });
 
   final ConversationSummaryModel item;
   final Key? cardKey;
-  final bool highlightMode;
   final VoidCallback onTap;
 
   @override
@@ -106,25 +101,11 @@ class ConversationCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          highlightMode && item.peer.profileImageUrl != null
-              ? ClipOval(
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: _privacyBlurSigma,
-                      sigmaY: _privacyBlurSigma,
-                    ),
-                    child: FlatmatesAvatar(
-                      name: item.peer.fullName,
-                      imageUrl: item.peer.profileImageUrl,
-                      size: _avatarSize,
-                    ),
-                  ),
-                )
-              : FlatmatesAvatar(
-                  name: item.peer.fullName,
-                  imageUrl: item.peer.profileImageUrl,
-                  size: _avatarSize,
-                ),
+          FlatmatesAvatar(
+            name: item.peer.fullName,
+            imageUrl: item.peer.profileImageUrl,
+            size: _avatarSize,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

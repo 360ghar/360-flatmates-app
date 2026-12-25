@@ -20,8 +20,6 @@ class FlatmatesScreen extends StatefulWidget {
     super.key,
     this.appBar,
     this.bottomNavigationBar,
-    this.bottomSheet,
-    this.floatingActionButton,
     this.backgroundColor,
     this.useSafeArea = true,
     this.fullBleed = false,
@@ -33,8 +31,6 @@ class FlatmatesScreen extends StatefulWidget {
   final PreferredSizeWidget? appBar;
   final Widget body;
   final Widget? bottomNavigationBar;
-  final Widget? bottomSheet;
-  final Widget? floatingActionButton;
   final Color? backgroundColor;
   final bool useSafeArea;
 
@@ -152,8 +148,6 @@ class _FlatmatesScreenState extends State<FlatmatesScreen>
       appBar: widget.appBar,
       backgroundColor: widget.backgroundColor,
       bottomNavigationBar: widget.bottomNavigationBar,
-      bottomSheet: widget.bottomSheet,
-      floatingActionButton: widget.floatingActionButton,
       body: _reduceMotion || rise == null
           ? body
           : AnimatedBuilder(

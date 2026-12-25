@@ -19,7 +19,6 @@ class DiscoverListingCard extends StatelessWidget {
     required this.onLike,
     super.key,
     this.cardKey,
-    this.badgeLabel,
     this.onTap,
     this.isSelected = false,
     this.compact = false,
@@ -28,7 +27,6 @@ class DiscoverListingCard extends StatelessWidget {
   final PropertyListing item;
   final VoidCallback onLike;
   final Key? cardKey;
-  final String? badgeLabel;
   final VoidCallback? onTap;
   final bool isSelected;
   final bool compact;
@@ -144,44 +142,37 @@ class DiscoverListingCard extends StatelessWidget {
                               ),
                       ),
                     ),
-                    // Badge and room type share one wrapping row that stops
-                    // short of the 48 dp like target, so they never overlap
-                    // it on a narrow card.
-                    if (badgeLabel != null || roomTypeLabel != null)
+                    // The room type stops short of the 48 dp like target, so
+                    // it never overlaps it on a narrow card.
+                    if (roomTypeLabel != null)
                       Positioned(
                         top: AppSpacing.sm,
                         left: AppSpacing.sm,
                         right: kMinInteractiveDimension,
-                        child: Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            for (final label in [?badgeLabel, ?roomTypeLabel])
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: AppSemanticColors.paper3For(
+                        child: Align(
+                          alignment: AlignmentDirectional.topStart,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppSemanticColors.paper3For(brightness),
+                              borderRadius: AppRadius.pillBorder,
+                              boxShadow: AppShadows.e1(brightness),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xxs,
+                              ),
+                              child: Text(
+                                roomTypeLabel,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppSemanticColors.textPrimaryFor(
                                     brightness,
                                   ),
-                                  borderRadius: AppRadius.pillBorder,
-                                  boxShadow: AppShadows.e1(brightness),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                    vertical: AppSpacing.xxs,
-                                  ),
-                                  child: Text(
-                                    label,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: AppSemanticColors.textPrimaryFor(
-                                        brightness,
-                                      ),
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                          ],
+                            ),
+                          ),
                         ),
                       ),
                     // The 48 dp target puts the 32 dp disc 8 dp from the

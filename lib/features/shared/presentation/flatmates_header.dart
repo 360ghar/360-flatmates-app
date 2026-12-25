@@ -6,74 +6,37 @@ import '../../../core/theme/app_typography.dart';
 import 'flatmates_chrome_icon_button.dart';
 import 'flatmates_ui.dart';
 
-/// Screen header with back/title/actions/logo variants.
+/// Screen header with back, logo and title-only variants.
 ///
 /// Visual language (DESIGN.md):
 /// - Sky surface, zero elevation, 1px bottom hairline
 /// - Bare chrome icon buttons for back/actions
 /// - Left-aligned title in the `title` role (17/600)
-enum FlatmatesHeaderVariant { backTitle, logo, titleOnly, titleAction }
+enum FlatmatesHeaderVariant { backTitle, logo, titleOnly }
 
 class FlatmatesHeader extends StatelessWidget implements PreferredSizeWidget {
-  const FlatmatesHeader({
-    required this.variant,
-    super.key,
-    this.title,
-    this.titleWidget,
-    this.onBack,
-    this.actions,
-    this.centerTitle = false,
-    this.showHairline = true,
-  }) : assert(
-         variant != FlatmatesHeaderVariant.backTitle ||
-             title != null ||
-             titleWidget != null,
-         'title or titleWidget is required for backTitle variant',
-       );
-
   const FlatmatesHeader.backTitle({
     this.title,
     this.titleWidget,
     super.key,
     this.onBack,
     this.actions,
-    this.centerTitle = false,
-    this.showHairline = true,
   }) : variant = FlatmatesHeaderVariant.backTitle,
        assert(
          title != null || titleWidget != null,
          'title or titleWidget is required for backTitle',
        );
 
-  const FlatmatesHeader.logo({
-    super.key,
-    this.onBack,
-    this.actions,
-    this.title,
-    this.titleWidget,
-    this.centerTitle = false,
-    this.showHairline = true,
-  }) : variant = FlatmatesHeaderVariant.logo;
+  const FlatmatesHeader.logo({super.key, this.onBack, this.actions})
+    : variant = FlatmatesHeaderVariant.logo,
+      title = null,
+      titleWidget = null;
 
-  const FlatmatesHeader.titleOnly({
-    required this.title,
-    super.key,
-    this.onBack,
-    this.actions,
-    this.titleWidget,
-    this.centerTitle = false,
-    this.showHairline = true,
-  }) : variant = FlatmatesHeaderVariant.titleOnly;
-
-  const FlatmatesHeader.titleAction({
-    required this.title,
-    required this.actions,
-    super.key,
-    this.onBack,
-    this.titleWidget,
-    this.centerTitle = false,
-    this.showHairline = true,
-  }) : variant = FlatmatesHeaderVariant.titleAction;
+  const FlatmatesHeader.titleOnly({required this.title, super.key})
+    : variant = FlatmatesHeaderVariant.titleOnly,
+      titleWidget = null,
+      onBack = null,
+      actions = null;
 
   final FlatmatesHeaderVariant variant;
   final String? title;
@@ -82,8 +45,6 @@ class FlatmatesHeader extends StatelessWidget implements PreferredSizeWidget {
   final Widget? titleWidget;
   final VoidCallback? onBack;
   final List<Widget>? actions;
-  final bool centerTitle;
-  final bool showHairline;
 
   static const double toolbarHeight = 56;
 
@@ -91,9 +52,7 @@ class FlatmatesHeader extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(toolbarHeight);
 
   bool get _showsBack =>
-      variant == FlatmatesHeaderVariant.backTitle ||
-      (variant == FlatmatesHeaderVariant.logo && onBack != null) ||
-      (onBack != null && variant != FlatmatesHeaderVariant.logo);
+      variant == FlatmatesHeaderVariant.backTitle || onBack != null;
 
   @override
   Widget build(BuildContext context) {
@@ -127,11 +86,11 @@ class FlatmatesHeader extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       title: titleWidget ?? _buildTitle(context),
       titleSpacing: _showsBack ? AppSpacing.sm : AppSpacing.base,
-      centerTitle: centerTitle,
+      centerTitle: false,
       actions: actions != null && actions!.isNotEmpty
           ? [...actions!, const SizedBox(width: AppSpacing.sm)]
           : null,
-      shape: showHairline ? Border(bottom: BorderSide(color: hairline)) : null,
+      shape: Border(bottom: BorderSide(color: hairline)),
     );
   }
 

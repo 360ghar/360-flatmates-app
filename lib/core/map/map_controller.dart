@@ -21,11 +21,7 @@ class FlatmatesMapController {
     _impl?.move(target, zoom);
   }
 
-  Future<void> animateTo(
-    LatLng center, {
-    double? zoom,
-    Duration duration = const Duration(milliseconds: 400),
-  }) async {
+  Future<void> animateTo(LatLng center, {double? zoom}) async {
     final ctrl = _impl;
     if (ctrl == null) return;
     final targetZoom = zoom ?? ctrl.camera.zoom;

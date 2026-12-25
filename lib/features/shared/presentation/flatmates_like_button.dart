@@ -17,7 +17,6 @@ class FlatmatesLikeButton extends StatefulWidget {
     this.iconSize = 18,
     this.backgroundColor,
     this.unlikedColor,
-    this.likedColor,
     this.tooltip,
   });
 
@@ -31,7 +30,6 @@ class FlatmatesLikeButton extends StatefulWidget {
   /// Defaults: paper-3 disc, ink heart, clay when liked (per brightness).
   final Color? backgroundColor;
   final Color? unlikedColor;
-  final Color? likedColor;
 
   /// Defaults to the localized like / unlike label.
   final String? tooltip;
@@ -93,7 +91,7 @@ class _FlatmatesLikeButtonState extends State<FlatmatesLikeButton>
             ? locale.unlikeListingTooltip
             : locale.likeListingTooltip);
     final heartColor = widget.liked
-        ? widget.likedColor ?? AppSemanticColors.clayFor(brightness)
+        ? AppSemanticColors.clayFor(brightness)
         : widget.unlikedColor ?? AppSemanticColors.textPrimaryFor(brightness);
     final disc =
         widget.backgroundColor ??

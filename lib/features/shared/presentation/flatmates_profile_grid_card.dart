@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../core/compatibility/compatibility_engine.dart';
 import '../../../core/theme/app_motion.dart';
@@ -25,7 +24,6 @@ class FlatmatesProfileGridCard extends StatefulWidget {
     required this.matchButtonLabel,
     super.key,
     this.age,
-    this.blurImage = false,
     this.onTap,
   });
 
@@ -37,7 +35,6 @@ class FlatmatesProfileGridCard extends StatefulWidget {
   final String? imageUrl;
   final VoidCallback? onMatchTap;
   final String matchButtonLabel;
-  final bool blurImage;
 
   /// Optional whole-card tap. When non-null the card body (everything except
   /// the match button) responds to taps with press-scale feedback. The match
@@ -112,18 +109,9 @@ class _FlatmatesProfileGridCardState extends State<FlatmatesProfileGridCard>
         fit: StackFit.expand,
         children: [
           if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
-            ImageFiltered(
-              imageFilter: ImageFilter.blur(
-                sigmaX: widget.blurImage ? 7 : 0,
-                sigmaY: widget.blurImage ? 7 : 0,
-              ),
-              // LayoutBuilder inside FlatmatesNetworkImage sizes the
-              // Cloudinary delivery + mem cache to this expanded slot.
-              child: FlatmatesNetworkImage(
-                imageUrl: widget.imageUrl!,
-                fit: BoxFit.cover,
-              ),
-            )
+            // LayoutBuilder inside FlatmatesNetworkImage sizes the
+            // Cloudinary delivery + mem cache to this expanded slot.
+            FlatmatesNetworkImage(imageUrl: widget.imageUrl!, fit: BoxFit.cover)
           else
             // No photo: a solid clay-soft sheet with the initials.
             ColoredBox(

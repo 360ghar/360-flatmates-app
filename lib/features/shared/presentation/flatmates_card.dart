@@ -23,22 +23,7 @@ class FlatmatesCard extends StatefulWidget {
     this.borderColor,
     this.bordered = true,
     this.margin,
-    this.gradient,
   });
-
-  /// Compact card with reduced padding.
-  const FlatmatesCard.compact({
-    required this.child,
-    super.key,
-    this.onTap,
-    this.elevation,
-    this.borderRadius,
-    this.backgroundColor,
-    this.borderColor,
-    this.bordered = true,
-    this.margin,
-    this.gradient,
-  }) : padding = const EdgeInsets.all(AppSpacing.md);
 
   /// Raised card (e3), for content that floats above its neighbours.
   const FlatmatesCard.elevated({
@@ -51,7 +36,6 @@ class FlatmatesCard extends StatefulWidget {
     this.borderColor,
     this.bordered = true,
     this.margin,
-    this.gradient,
   }) : elevation = 1;
 
   final Widget child;
@@ -67,9 +51,6 @@ class FlatmatesCard extends StatefulWidget {
   /// stroke, for selected states.
   final bool bordered;
   final EdgeInsetsGeometry? margin;
-
-  /// Optional gradient background (overrides [backgroundColor]).
-  final LinearGradient? gradient;
 
   @override
   State<FlatmatesCard> createState() => _FlatmatesCardState();
@@ -130,12 +111,11 @@ class _FlatmatesCardState extends State<FlatmatesCard> {
           curve: AppMotion.paperOut,
           margin: widget.margin,
           decoration: BoxDecoration(
-            color: widget.gradient != null ? null : resolvedBg,
-            gradient: widget.gradient,
+            color: resolvedBg,
             borderRadius: resolvedRadius,
             border: border,
             boxShadow: shadows,
-            image: widget.bordered && widget.gradient == null
+            image: widget.bordered
                 ? DecorationImage(
                     image: _grain,
                     repeat: ImageRepeat.repeat,
