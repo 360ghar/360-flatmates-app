@@ -32,10 +32,10 @@ lib/features/discover/
 |-------------|------|
 | `DiscoverFeedController` | `Notifier<DiscoverFeedState>` managing paginated loading, filter updates, and optimistic like toggles. |
 | `DiscoverRepository` | Fetches listings (`GET /properties`), toggles likes (`POST /swipes`), schedules visits, and votes on society tags. |
-| `DiscoverFilters` | Immutable filter object: query, location, price range, sharing type, gender, features, bedrooms, pets, smoking, vibe, move-in timeline, geo coordinates + radius. |
+| `DiscoverFilters` | Immutable filter object: query, location, price range, sharing type, gender, features, bedrooms, pets, smoking, move-in timeline, geo coordinates + radius. |
 | `PropertyListing` | Freezed domain model for a listing (id, title, price, images, features, preferences, owner, etc.). |
 | `PropertyListingController` | `FamilyAsyncNotifier<PropertyListing, int>` for single-listing detail page. |
-| `filteredListingsProvider` | Derived `Provider` that applies client-side filtering (query, bedrooms, features, vibe, move-in) on top of the feed. |
+| `filteredListingsProvider` | Derived `Provider` that applies client-side filtering (query, bedrooms, features, move-in) on top of the feed. |
 
 ## How it works
 
@@ -65,9 +65,9 @@ Pagination follows the server cursor, not the filtered item count. A load reads 
 Filters flow through `DiscoverFeedController`:
 
 1. User interacts with filter chips or the filter sheet.
-2. Controller updates `DiscoverFilters` via `updateFilters()`, `updateSearchQuery()`, `updateBedrooms()`, `updateFeature()`, `updateVibe()`, or `updateMoveInTimeline()`.
+2. Controller updates `DiscoverFilters` via `updateFilters()`, `updateSearchQuery()`, `updateBedrooms()`, `updateFeature()`, or `updateMoveInTimeline()`.
 3. Controller calls `load()` to refetch with new server-side filters.
-4. `filteredListingsProvider` applies additional client-side filtering (query text, bedrooms, features, vibe, move-in).
+4. `filteredListingsProvider` applies additional client-side filtering (query text, bedrooms, features, move-in).
 5. Location filters are persisted across filter changes via `_mergePersistentLocation()`.
 
 ### Stale-load protection

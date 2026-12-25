@@ -37,7 +37,6 @@ class DiscoverFilters {
     this.pets,
     this.smoking,
     this.drinking,
-    this.vibe,
     this.moveInTimeline,
     this.ageMin,
     this.ageMax,
@@ -63,7 +62,6 @@ class DiscoverFilters {
   final String? pets;
   final String? smoking;
   final String? drinking;
-  final String? vibe;
   final String? moveInTimeline;
   final int? ageMin;
   final int? ageMax;
@@ -91,7 +89,6 @@ class DiscoverFilters {
       pets == null &&
       smoking == null &&
       drinking == null &&
-      vibe == null &&
       ageMin == null &&
       ageMax == null &&
       normalizeMoveInFilter(moveInTimeline) == null &&
@@ -117,7 +114,6 @@ class DiscoverFilters {
     String? pets,
     String? smoking,
     String? drinking,
-    String? vibe,
     String? moveInTimeline,
     int? ageMin,
     int? ageMax,
@@ -134,7 +130,6 @@ class DiscoverFilters {
     bool clearPets = false,
     bool clearSmoking = false,
     bool clearDrinking = false,
-    bool clearVibe = false,
     bool clearMoveInTimeline = false,
     bool clearLatitude = false,
     bool clearLongitude = false,
@@ -164,7 +159,6 @@ class DiscoverFilters {
       pets: clearPets ? null : (pets ?? this.pets),
       smoking: clearSmoking ? null : (smoking ?? this.smoking),
       drinking: clearDrinking ? null : (drinking ?? this.drinking),
-      vibe: clearVibe ? null : (vibe ?? this.vibe),
       moveInTimeline: clearMoveInTimeline
           ? null
           : (moveInTimeline ?? this.moveInTimeline),

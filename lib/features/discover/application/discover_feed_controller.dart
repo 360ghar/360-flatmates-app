@@ -346,11 +346,6 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
     load();
   }
 
-  void updateVibe(String? vibe) {
-    _setFilters(state.filters.copyWith(vibe: vibe, clearVibe: vibe == null));
-    load();
-  }
-
   void updateMoveInTimeline(String? moveInTimeline) {
     _setFilters(
       state.filters.copyWith(
@@ -385,7 +380,6 @@ class DiscoverFeedController extends Notifier<DiscoverFeedState> {
       pets: filters.pets,
       smoking: filters.smoking,
       drinking: filters.drinking,
-      vibe: filters.vibe,
       moveInTimeline: filters.moveInTimeline,
       ageMin: filters.ageMin,
       ageMax: filters.ageMax,
@@ -559,12 +553,6 @@ List<PropertyListing> applyDiscoverListingFilters({
           ...item.features,
         ].whereType<String>().join(' ').toLowerCase().contains(query);
 
-    final matchesVibe = _matchesVibe(
-      filters.vibe,
-      prefs,
-      smokingValue ?? '',
-      hasPets,
-    );
     final matchesMoveIn = listingMatchesMoveInFilter(
       item.availableFrom,
       filters.moveInTimeline,
@@ -582,7 +570,6 @@ List<PropertyListing> applyDiscoverListingFilters({
         matchesWindows &&
         matchesLift &&
         matchesQuery &&
-        matchesVibe &&
         matchesMoveIn;
   }).toList();
 }
@@ -597,40 +584,4 @@ bool _matchesFurnishing(PropertyListing item, List<String> furnishing) {
     return true;
   }
   return furnishing.any((f) => item.features.contains(f));
-}
-
-bool _matchesVibe(
-  String? vibe,
-  Map<String, dynamic> prefs,
-  String smoking,
-  bool hasPets,
-) {
-  if (vibe == null) return true;
-
-  final guestsValue = prefs['guests_policy'];
-  final guests = guestsValue is String ? guestsValue : '';
-  final parties = listingPartiesAtHome(prefs) ?? '';
-  final workStyle = prefs['work_style'];
-
-  switch (vibe) {
-    case 'quiet':
-      return (smoking.isEmpty || smoking == 'never') &&
-          (parties == 'never' || parties.isEmpty) &&
-          (guests == 'no_overnight_guests' ||
-              guests == 'occasional_ok' ||
-              guests.isEmpty);
-    case 'social':
-      return (parties == 'occasional_weekends' ||
-              parties == 'party_friendly') ||
-          guests == 'open_house';
-    case 'professional':
-      return workStyle != 'wfh' &&
-          (smoking == 'never' || smoking == 'neither' || smoking.isEmpty);
-    case 'student':
-      return true;
-    case 'pet':
-      return hasPets;
-    default:
-      return true;
-  }
 }

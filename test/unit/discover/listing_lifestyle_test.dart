@@ -35,44 +35,40 @@ void main() {
     }
   });
 
-  test(
-    'pet vibe and explicit pet filter agree for legacy and split preferences',
-    () {
-      const cases = <(Map<String, Object?>, bool)>[
-        ({'pets': true}, true),
-        ({'pets': false}, false),
-        ({'has_pets': true}, true),
-        ({'has_pets': false}, false),
-        ({'has_pets': true, 'pets': false}, true),
-        ({'pets': 'pet_friendly'}, true),
-        ({'pets': 'have_pets'}, true),
-        ({'pets': 'has_pets'}, true),
-        ({'pets': 'yes'}, true),
-        ({'pets': 'true'}, true),
-        ({'pets': ' YES '}, true),
-        ({'pets': 'no'}, false),
-        ({'pets': null}, false),
-        ({'pets': 1}, false),
-        ({}, false),
-      ];
-      for (final (preferences, hasPets) in cases) {
-        final item = PropertyListingDto.fromJson({
-          'owner_id': 2,
-          'listing_preferences': preferences,
-        });
-        for (final (filter, expected) in [
-          (const DiscoverFilters(vibe: 'pet'), hasPets),
-          (const DiscoverFilters(pets: 'yes'), hasPets),
-          (const DiscoverFilters(pets: 'no'), !hasPets),
-        ]) {
-          final results = applyDiscoverListingFilters(
-            items: [item],
-            filters: filter,
-            currentUserId: 1,
-          );
-          expect(results.isNotEmpty, expected, reason: '$preferences, $filter');
-        }
+  test('the pet filter reads legacy and split preferences', () {
+    const cases = <(Map<String, Object?>, bool)>[
+      ({'pets': true}, true),
+      ({'pets': false}, false),
+      ({'has_pets': true}, true),
+      ({'has_pets': false}, false),
+      ({'has_pets': true, 'pets': false}, true),
+      ({'pets': 'pet_friendly'}, true),
+      ({'pets': 'have_pets'}, true),
+      ({'pets': 'has_pets'}, true),
+      ({'pets': 'yes'}, true),
+      ({'pets': 'true'}, true),
+      ({'pets': ' YES '}, true),
+      ({'pets': 'no'}, false),
+      ({'pets': null}, false),
+      ({'pets': 1}, false),
+      ({}, false),
+    ];
+    for (final (preferences, hasPets) in cases) {
+      final item = PropertyListingDto.fromJson({
+        'owner_id': 2,
+        'listing_preferences': preferences,
+      });
+      for (final (filter, expected) in [
+        (const DiscoverFilters(pets: 'yes'), hasPets),
+        (const DiscoverFilters(pets: 'no'), !hasPets),
+      ]) {
+        final results = applyDiscoverListingFilters(
+          items: [item],
+          filters: filter,
+          currentUserId: 1,
+        );
+        expect(results.isNotEmpty, expected, reason: '$preferences, $filter');
       }
-    },
-  );
+    }
+  });
 }
