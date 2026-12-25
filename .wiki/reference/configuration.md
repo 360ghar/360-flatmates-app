@@ -143,8 +143,6 @@ All API path constants. Repositories must use these instead of inline path strin
 
 | Constant | Value |
 |----------|-------|
-| `kPrivacyPolicyUrl` | `https://360ghar.com/policies/privacy-policy` |
-| `kTermsOfServiceUrl` | `https://360ghar.com/policies/terms-of-service` |
 | `kSupportEmail` | `info@360ghar.com` |
 | `kAppStoreId` | Build-time `--dart-define` |
 | `kPlayStoreId` | `com.the360ghar.flatmates360` |

@@ -105,7 +105,7 @@ The `SettingsController` state is consumed by:
 | `lib/features/settings/settings_page.dart` | Settings menu with grouped sections |
 | `lib/features/settings/settings_controller.dart` | Notifier managing all user preferences |
 | `lib/features/settings/domain/settings_state.dart` | Freezed SettingsState model |
-| `lib/features/settings/presentation/change_password_page.dart` | Change password form |
-| `lib/features/settings/presentation/blocked_users_page.dart` | Blocked users list |
-| `lib/features/settings/presentation/delete_account_page.dart` | Account deletion flow |
+| `lib/features/settings/change_password_page.dart` | Change password form |
+| `lib/features/settings/blocked_users_page.dart` | Blocked users list |
+| `lib/features/settings/delete_account_page.dart` | Account deletion flow |
 | `lib/core/storage/app_preferences.dart` | SharedPreferences wrapper |

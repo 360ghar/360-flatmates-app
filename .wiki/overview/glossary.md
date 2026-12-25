@@ -38,13 +38,9 @@ The one Supabase Broadcast connection of the app (`lib/core/network/flatmates_re
 
 One event of that channel (`type` and `data`). `flatmatesRealtimeEventRouterProvider` in `lib/app/realtime_event_router.dart` refreshes the lists and the open chat thread it names.
 
-### PagedState\<T\>
+### CursorListController\<T\>
 
-A generic pagination state class in `lib/core/domain/paged_state.dart`. Tracks `items`, `isInitialLoading`, `isRefreshing`, `isLoadingMore`, `hasMore`, and `error`. Used by list-backed screens (discover feed, notifications, conversations) for consistent pagination behavior with `copyWith()` for immutable updates.
-
-### OptimisticUpdate
-
-A helper class in `lib/core/domain/optimistic_update.dart` implementing the optimistic UI pattern. `OptimisticUpdate.perform()` immediately applies a new state, runs an async action, and rolls back on failure. Used in controllers for like/unlike, send message, and other write operations.
+The generic controller base for cursor-paginated lists in `lib/core/utils/cursor_list_controller.dart`. A subclass overrides `fetchPage`; `load()` starts again from the first page and `loadMore()` appends the next one.
 
 ### AuthState
 
@@ -123,7 +119,6 @@ A library of 18 reusable widgets in `lib/features/shared/presentation/`, barrel-
 | `FlatmatesStepProgress` | Multi-step progress indicator |
 | `FlatmatesPriceText` | Formatted price display |
 | `FlatmatesTrustBadge` | Verified/trust indicator badge |
-| `FlatmatesProfileMiniCard` | Compact profile row |
 | `FlatmatesListingMiniCard` | Compact listing row |
 | `FlatmatesHeader` | Page header with optional back button and actions |
 

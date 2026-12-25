@@ -46,7 +46,7 @@ lib/features/shared/presentation/
 | `FlatmatesNetworkImage` | Network image with fallback | Placeholder + error state, replaces raw `Image.network` |
 | `FlatmatesCard` | Content card container | Interactive press glow (0.97 scale), optional gradient/borderGlow |
 | `FlatmatesChip` | Filter/tag chip | `.choice()` variant with selection spring (1.03 scale, easeOutBack) |
-| `FlatmatesHeader` | Page header | `.logo()`, `.backTitle()`, `.backOnly()` variants |
+| `FlatmatesHeader` | Page header | `.logo()`, `.backTitle()`, `.titleOnly()` variants |
 | `FlatmatesSkeleton` | Shimmer loading placeholder | `.card()`, `.list()`, `.feed()`, `.profile()`, `.notificationList()`, `.visitList()`, `.manageListings()` |
 | `FlatmatesErrorState` | Error display with retry | 200ms fade-in + slide-up entry |
 | `FlatmatesEmptyState` | Empty state with illustration | 200ms fade-in + breathing icon (2s pulse) |
@@ -57,7 +57,6 @@ lib/features/shared/presentation/
 | `FlatmatesStepProgress` | Multi-step progress | Thin progress bar with step dots |
 | `FlatmatesPriceText` | Formatted price display | Rupee formatting with locale awareness |
 | `FlatmatesTrustBadge` | Trust indicator badge | `.verified`, `.reviewed`, `.privacy`, `.safe` variants |
-| `FlatmatesProfileMiniCard` | Compact profile row | Avatar + name + subtitle |
 | `FlatmatesListingMiniCard` | Compact listing row | Thumbnail + title + price |
 | `FlatmatesToast` | Toast notifications | `.success()`, `.error()`, `.info()` variants |
 | `FlatmatesButton` | Button variants | `.primary()`, `.secondary()`, `.tertiary()` with press feedback |

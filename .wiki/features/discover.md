@@ -65,7 +65,7 @@ Pagination follows the server cursor, not the filtered item count. A load reads 
 Filters flow through `DiscoverFeedController`:
 
 1. User interacts with filter chips or the filter sheet.
-2. Controller updates `DiscoverFilters` via `updateFilters()`, `updateSearchQuery()`, `updateBedrooms()`, `updateFeature()`, or `updateMoveInTimeline()`.
+2. Controller updates `DiscoverFilters` via `updateFilters()`, `updateSearchQuery()` or `updateBedrooms()`.
 3. Controller calls `load()` to refetch with new server-side filters.
 4. `filteredListingsProvider` applies additional client-side filtering (query text, bedrooms, features, move-in).
 5. Location filters are persisted across filter changes via `_mergePersistentLocation()`.
