@@ -291,8 +291,7 @@ class _OwnerProfileBody extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (mode != null)
-                          _ModeBadge(mode: mode, isDark: isDark),
+                        if (mode != null) _ModeBadge(mode: mode),
                       ],
                     ),
                     if (showError) ...[
@@ -470,9 +469,8 @@ class _OwnerProfileBody extends StatelessWidget {
 }
 
 class _ModeBadge extends StatelessWidget {
-  const _ModeBadge({required this.mode, required this.isDark});
+  const _ModeBadge({required this.mode});
   final String mode;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {

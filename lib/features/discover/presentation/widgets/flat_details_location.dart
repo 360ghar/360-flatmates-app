@@ -103,7 +103,6 @@ class FlatDetailsLocation extends StatelessWidget {
                 latitude: l.latitude!,
                 longitude: l.longitude!,
                 height: detailsMediaBandHeight(constraints.maxWidth),
-                markerLabel: l.locality ?? l.city,
                 onTap: () => _openInMaps(
                   l.latitude!,
                   l.longitude!,
@@ -138,21 +137,18 @@ class FlatDetailsLocation extends StatelessWidget {
                   icon: Icons.visibility_outlined,
                   value: compactCount(l.viewCount),
                   label: locale.viewsLabel,
-                  isDark: isDark,
                 ),
               if (l.interestCount > 0)
                 _StatItem(
                   icon: Icons.person_outline,
                   value: compactCount(l.interestCount),
                   label: locale.interestedLabel,
-                  isDark: isDark,
                 ),
               if (l.likeCount > 0)
                 _StatItem(
                   icon: Icons.favorite_border,
                   value: compactCount(l.likeCount),
                   label: locale.likesLabel,
-                  isDark: isDark,
                 ),
             ],
           ),
@@ -262,7 +258,6 @@ class FlatDetailsLocation extends StatelessWidget {
           netVotes: result?.netVotes,
           myVote: result?.currentVote,
           onVote: onVoteSocietyTag,
-          isDark: isDark,
         );
       }).toList(),
     );
@@ -276,7 +271,6 @@ class _SocietyTagChip extends StatelessWidget {
     required this.netVotes,
     required this.myVote,
     required this.onVote,
-    required this.isDark,
   });
 
   final String tag;
@@ -286,7 +280,6 @@ class _SocietyTagChip extends StatelessWidget {
   final int? netVotes;
   final String? myVote;
   final void Function(String tag, String vote) onVote;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
@@ -366,13 +359,11 @@ class _StatItem extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
-    required this.isDark,
   });
 
   final IconData icon;
   final String value;
   final String label;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {

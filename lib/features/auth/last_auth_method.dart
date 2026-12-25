@@ -5,19 +5,16 @@ import '../../core/domain/wire_enums.dart';
 import '../../core/providers.dart';
 import '../../core/storage/app_preferences.dart';
 
-/// Persisted record of the last auth method (and a masked identifier hint)
-/// the user successfully signed in with, used to pre-select / highlight that
-/// method on the auth-entry screen.
+/// Persisted record of the last auth method the user successfully signed in
+/// with, used to pre-select / highlight that method on the auth-entry screen.
 @immutable
 class LastAuthRecord {
-  const LastAuthRecord({required this.method, this.identifierHint});
+  const LastAuthRecord({required this.method});
 
   final AuthMethod method;
-  final String? identifierHint;
 }
 
-/// Masks an identifier for display (e.g. `+9198XXXXXX21`, `jo***@gmail.com`)
-/// so we never persist a full phone/email in plaintext prefs.
+/// Masks an identifier for display (e.g. `+9198XXXXXX21`, `jo***@gmail.com`).
 String maskIdentifier(String identifier) {
   final value = identifier.trim();
   if (value.isEmpty) return value;
@@ -48,20 +45,11 @@ final class LastAuthMethodStore {
       _prefs.getString(PrefKeys.lastAuthMethod),
     );
     if (method == null) return null;
-    return LastAuthRecord(
-      method: method,
-      identifierHint: _prefs.getString(PrefKeys.lastAuthIdentifier),
-    );
+    return LastAuthRecord(method: method);
   }
 
-  Future<void> write(AuthMethod method, {String? identifier}) async {
+  Future<void> write(AuthMethod method) async {
     await _prefs.setString(PrefKeys.lastAuthMethod, method.wire);
-    if (identifier != null && identifier.trim().isNotEmpty) {
-      await _prefs.setString(
-        PrefKeys.lastAuthIdentifier,
-        maskIdentifier(identifier),
-      );
-    }
   }
 }
 

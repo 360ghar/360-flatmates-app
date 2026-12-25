@@ -12,7 +12,6 @@ UserMessageL10n _l10nWith([Map<String, String> codes = const {}]) =>
       errorTimeout: 'Timeout error',
       errorCannotReachServer: 'Unreachable error',
       errorAuthExpired: 'Auth expired',
-      errorAuth: 'Auth error',
       errorServer: 'Server error',
       errorServerWait: (seconds) => 'Server wait $seconds s',
       errorPermission: 'Permission error',
@@ -22,8 +21,6 @@ UserMessageL10n _l10nWith([Map<String, String> codes = const {}]) =>
       errorRateLimitWait: (seconds) => 'Rate limit wait $seconds s',
       errorConflict: 'Conflict',
       errorUpload: 'Upload error',
-      errorOtpInvalid: 'OTP invalid',
-      errorAuthSessionMissing: 'Session missing',
       errorUnknown: 'Unknown error',
       codeMessages: codes,
     );

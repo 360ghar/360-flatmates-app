@@ -62,7 +62,6 @@ class FlatDetailsHeader extends StatelessWidget {
           images: images,
           currentIndex: currentIndex,
           onPageChanged: onPageChanged,
-          title: l.title,
           onBack: onBack,
           onShare: onShare,
           onFavorite: onFavorite,

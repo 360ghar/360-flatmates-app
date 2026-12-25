@@ -292,12 +292,8 @@ class AuthController extends Notifier<AuthState> {
 
   /// The end of every sign-in: remembers [method] locally and on the backend,
   /// drops the pending set-password step and enters the app.
-  Future<void> _enterApp(
-    AuthMethod method, {
-    String? identifier,
-    String? phone,
-  }) async {
-    await _lastMethod.write(method, identifier: identifier);
+  Future<void> _enterApp(AuthMethod method, {String? phone}) async {
+    await _lastMethod.write(method);
     await _repository.recordLastMethod(method);
     await _setPendingPasswordSetup(false);
     state = AuthState(
@@ -392,7 +388,7 @@ class AuthController extends Notifier<AuthState> {
     if (!_repository.hasPhone) {
       ref.read(addPhonePromptProvider.notifier).set(true);
     }
-    await _enterApp(method, identifier: _repository.currentEmail);
+    await _enterApp(method);
   });
 
   // ---------------------------------------------------------------------------
@@ -421,7 +417,7 @@ class AuthController extends Notifier<AuthState> {
     required String password,
   }) => _submit(authOp: 'password', phone: phone, () async {
     await _repository.signInWithPassword(phone: phone, password: password);
-    await _enterApp(AuthMethod.phonePassword, identifier: phone, phone: phone);
+    await _enterApp(AuthMethod.phonePassword, phone: phone);
   });
 
   /// Password login for the **email** channel (verified email with a password;
@@ -438,7 +434,7 @@ class AuthController extends Notifier<AuthState> {
         email: email,
         password: password,
       );
-      await _enterApp(AuthMethod.emailPassword, identifier: email);
+      await _enterApp(AuthMethod.emailPassword);
     },
   );
 
@@ -446,11 +442,7 @@ class AuthController extends Notifier<AuthState> {
       _submit(authOp: 'verify', phone: phone, () async {
         await _repository.verifyOtp(phone: phone, otp: otp);
         _resolvedHasPassword
-            ? await _enterApp(
-                AuthMethod.phoneOtp,
-                identifier: phone,
-                phone: phone,
-              )
+            ? await _enterApp(AuthMethod.phoneOtp, phone: phone)
             : await _requirePassword(phone, AuthChannel.phone, phone: phone);
       });
 
@@ -493,7 +485,7 @@ class AuthController extends Notifier<AuthState> {
         () async {
           await _repository.verifyEmailOtp(email: email, otp: otp);
           _resolvedHasPassword
-              ? await _enterApp(AuthMethod.emailOtp, identifier: email)
+              ? await _enterApp(AuthMethod.emailOtp)
               : await _requirePassword(
                   email,
                   AuthChannel.email,
@@ -559,7 +551,6 @@ class AuthController extends Notifier<AuthState> {
       channel == AuthChannel.email
           ? AuthMethod.emailPassword
           : AuthMethod.phonePassword,
-      identifier: identifier,
       phone: phone,
     );
   }

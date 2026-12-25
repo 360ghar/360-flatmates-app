@@ -317,33 +317,14 @@ class PropertyListing {
 }
 
 class PropertyImageInfo {
-  const PropertyImageInfo({
-    required this.id,
-    required this.imageUrl,
-    this.caption,
-    this.imageCategory,
-    this.displayOrder,
-    this.isMainImage = false,
-  });
+  const PropertyImageInfo({required this.imageUrl, this.imageCategory});
 
-  final int id;
   final String imageUrl;
-  final String? caption;
   final String? imageCategory;
-  final int? displayOrder;
-  final bool isMainImage;
 }
 
 class PropertyAmenityInfo {
-  const PropertyAmenityInfo({
-    required this.id,
-    required this.title,
-    this.icon,
-    this.category,
-  });
+  const PropertyAmenityInfo({required this.title});
 
-  final int id;
   final String title;
-  final String? icon;
-  final String? category;
 }

@@ -124,14 +124,6 @@ abstract final class FoldableSurfaces {
   /// this helper stays free of `lib/` (it is geometry, not app policy).
   static const double railWidth = 96;
 
-  /// Usable width for page content at [size].
-  ///
-  /// At [openLandscape] the shell pins a 96 dp rail to the left, so 951 dp of
-  /// device becomes 855 dp of page. Everywhere else the page gets the whole
-  /// width.
-  static double pageWidthFor(Size size) =>
-      size.width >= 900 ? size.width - railWidth : size.width;
-
   /// The x coordinate content must not cross on the right.
   ///
   /// With [rightInset] measured at zero this is simply the surface edge, so the

@@ -27,7 +27,6 @@ class StepReviewSection extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = AppLocalizations.of(context);
     final d = data;
-    final rentValue = double.tryParse(d.rentController.text.trim()) ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +34,6 @@ class StepReviewSection extends StatelessWidget {
         FlatmatesCard(
           child: FlatmatesListingMiniCard(
             title: '${d.flatConfig} in ${d.societyController.text.trim()}',
-            rent: rentValue.toInt(),
             imageUrl: d.roomPhotoUrls.isNotEmpty ? d.roomPhotoUrls.first : null,
             locality: [
               d.localityController.text.trim(),

@@ -105,7 +105,6 @@ final class AuthRepository {
   }
 
   String? get currentPhone => currentSession?.user.phone;
-  String? get currentEmail => currentSession?.user.email;
 
   /// Whether the signed-in user already has a (verified) phone on file.
   bool get hasPhone {

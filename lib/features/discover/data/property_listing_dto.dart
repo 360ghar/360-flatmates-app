@@ -125,12 +125,8 @@ class PropertyListingDto {
       if (url == null || url.isEmpty || !_isAbsoluteUrl(url)) continue;
       images.add(
         PropertyImageInfo(
-          id: _asInt(item['id']) ?? 0,
           imageUrl: url,
-          caption: item['caption']?.toString(),
           imageCategory: item['image_category']?.toString(),
-          displayOrder: _asInt(item['display_order']),
-          isMainImage: _asBool(item['is_main_image']) ?? false,
         ),
       );
     }
@@ -188,12 +184,7 @@ class PropertyListingDto {
     for (final item in raw) {
       if (item is! Map) continue;
       amenities.add(
-        PropertyAmenityInfo(
-          id: _asInt(item['id']) ?? 0,
-          title: item['title']?.toString() ?? '',
-          icon: item['icon']?.toString(),
-          category: item['category']?.toString(),
-        ),
+        PropertyAmenityInfo(title: item['title']?.toString() ?? ''),
       );
     }
     return amenities;

@@ -14,7 +14,6 @@ extension AppLocalizationsX on AppLocalizations {
     errorTimeout: errorTimeout,
     errorCannotReachServer: errorCannotReachServer,
     errorAuthExpired: errorAuthExpired,
-    errorAuth: errorAuth,
     errorServer: errorServer,
     errorServerWait: errorServerWait,
     errorPermission: errorPermission,
@@ -24,8 +23,6 @@ extension AppLocalizationsX on AppLocalizations {
     errorRateLimitWait: errorRateLimitWait,
     errorConflict: errorConflict,
     errorUpload: errorUpload,
-    errorOtpInvalid: errorOtpInvalid,
-    errorAuthSessionMissing: errorAuthSessionMissing,
     errorUnknown: errorUnknown,
     codeMessages: {
       'PROFILE_NOT_FOUND': errorCodeProfileNotFound,

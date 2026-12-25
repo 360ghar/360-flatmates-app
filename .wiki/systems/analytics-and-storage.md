@@ -70,7 +70,7 @@ A thin wrapper around `SharedPreferences` for non-sensitive user preferences. Cr
 - Locale: `locale_language_code`, `locale_country_code`
 - Privacy: `privacy_hide_last_name`, `privacy_hide_exact_location`
 - Notifications: `notif_new_messages`, `notif_visit_reminders`, `notif_new_matches`, `notif_listing_updates`, `notif_promotions`, `notif_permission_requested`
-- Auth: `last_auth_method`, `last_auth_identifier`
+- Auth: `last_auth_method`
 
 ### SecureKvStore
 

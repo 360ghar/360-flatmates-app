@@ -197,10 +197,7 @@ class _BrowseListingsPageState extends ConsumerState<BrowseListingsPage> {
                             ),
                           );
                         }
-                        return BrowseListingsCard(
-                          item: filtered[index],
-                          index: index,
-                        );
+                        return BrowseListingsCard(item: filtered[index]);
                       },
                     ),
                   ),

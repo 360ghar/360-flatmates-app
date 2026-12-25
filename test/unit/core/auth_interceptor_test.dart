@@ -14,8 +14,6 @@ class _FakeTokenProvider implements AuthTokenProvider {
   String? _token;
   bool clearSessionCalled = false;
 
-  void setToken(String? token) => _token = token;
-
   @override
   Future<String?> getAccessToken({String? rejectedToken}) async => _token;
 

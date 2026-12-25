@@ -14,7 +14,6 @@ class FlatDetailsCarousel extends StatefulWidget {
     required this.images,
     required this.currentIndex,
     required this.onPageChanged,
-    required this.title,
     required this.onBack,
     required this.onShare,
     this.onFavorite,
@@ -28,7 +27,6 @@ class FlatDetailsCarousel extends StatefulWidget {
   final List<String> images;
   final int currentIndex;
   final ValueChanged<int> onPageChanged;
-  final String title;
   final VoidCallback onBack;
   final VoidCallback onShare;
 

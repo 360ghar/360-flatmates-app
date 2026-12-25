@@ -80,7 +80,6 @@ void showClusterSheet(
                   children: [
                     FlatmatesListingMiniCard(
                       title: item.title,
-                      rent: item.monthlyRent.toInt(),
                       imageUrl: item.effectiveMainImageUrl,
                       locality: item.locality,
                       subtitle: subtitleParts.isNotEmpty

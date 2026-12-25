@@ -35,7 +35,7 @@ lib/features/auth/
 | `AuthRepository` | Wraps Supabase auth SDK calls and backend validation (`GET /users/me`). Handles Google native/redirect fallback and Apple nonce flow. |
 | `AuthState` | Freezed model holding `AuthStatus`, phone, identifier, channel, `needsPassword` flag, and `AuthStage` gate. |
 | `PasswordResetController` | Separate `Notifier<PasswordResetState>` for the forgot-password OTP + set-password flow (both phone and email channels). |
-| `LastAuthMethodStore` | Reads/writes the last-used auth method and a masked identifier hint to `SharedPreferences`. |
+| `LastAuthMethodStore` | Reads/writes the last-used auth method to `SharedPreferences`. |
 | `IdentifierStatus` | DTO returned by `POST /auth/identifier-status` indicating whether the identifier exists, is verified, has a password, and the recommended next step. |
 
 ## How it works

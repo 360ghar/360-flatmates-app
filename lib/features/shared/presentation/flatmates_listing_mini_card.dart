@@ -11,7 +11,6 @@ import 'flatmates_network_image.dart';
 class FlatmatesListingMiniCard extends StatelessWidget {
   const FlatmatesListingMiniCard({
     required this.title,
-    required this.rent,
     super.key,
     this.imageUrl,
     this.locality,
@@ -22,7 +21,6 @@ class FlatmatesListingMiniCard extends StatelessWidget {
   });
 
   final String title;
-  final int rent;
   final String? imageUrl;
   final String? locality;
   final String? subtitle;

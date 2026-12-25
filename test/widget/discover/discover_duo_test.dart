@@ -242,7 +242,7 @@ void main() {
               child: Scaffold(
                 body: Padding(
                   padding: AppSpacing.horizontalScreen,
-                  child: BrowseListingsCard(item: _listing(), index: 0),
+                  child: BrowseListingsCard(item: _listing()),
                 ),
               ),
             ),
@@ -288,7 +288,7 @@ void main() {
                 child: Scaffold(
                   body: Padding(
                     padding: AppSpacing.horizontalScreen,
-                    child: BrowseListingsCard(item: _listing(), index: 0),
+                    child: BrowseListingsCard(item: _listing()),
                   ),
                 ),
               ),

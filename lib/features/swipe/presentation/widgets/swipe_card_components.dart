@@ -39,7 +39,6 @@ class HeroCarousel extends StatefulWidget {
     required this.mode,
     required this.compatibility,
     required this.item,
-    this.showStatsOverlay = false,
     this.heroHeight = kDefaultHeroHeight,
     this.quickStats = const [],
   });
@@ -49,11 +48,6 @@ class HeroCarousel extends StatefulWidget {
   final String mode;
   final CompatibilityResult compatibility;
   final SwipeProfile item;
-
-  /// When true, the quick-stat pills (price range, schedule, etc.) render as a
-  /// frosted overlay below the name/address on the image instead of in a row
-  /// below the card. Used by the swipe card (not the profile sheet).
-  final bool showStatsOverlay;
 
   /// Image section height. The swipe card uses a taller hero than the sheet.
   final double heroHeight;
@@ -146,7 +140,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                           );
                         },
                       )
-                    : PremiumPhotoFallback(name: widget.name),
+                    : const PremiumPhotoFallback(),
               ),
               Positioned.fill(
                 child: DecoratedBox(
@@ -225,8 +219,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
 // ── Premium photo fallback (gradient + initials) ────────────────────────
 
 class PremiumPhotoFallback extends StatelessWidget {
-  const PremiumPhotoFallback({super.key, required this.name});
-  final String? name;
+  const PremiumPhotoFallback({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -959,9 +952,6 @@ class ThePlaceSection extends StatelessWidget {
     required this.flatConfig,
     required this.floor,
     required this.flatAmenities,
-    required this.lat,
-    required this.lng,
-    required this.fallbackLabel,
     this.roomFeatures = const [],
     this.availableFrom,
     this.totalFloors,
@@ -974,9 +964,6 @@ class ThePlaceSection extends StatelessWidget {
   final String? flatConfig;
   final String? floor;
   final List<String> flatAmenities;
-  final double? lat;
-  final double? lng;
-  final String fallbackLabel;
   final List<String> roomFeatures;
   final String? availableFrom;
   final String? totalFloors;

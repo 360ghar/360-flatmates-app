@@ -47,23 +47,17 @@ class RemotePrivacySettings {
   const RemotePrivacySettings({
     this.profileVisibility = 'public',
     this.locationSharing = true,
-    this.contactSharing = true,
-    this.searchHistoryTracking = true,
     this.hideLastName = false,
   });
 
   final String profileVisibility;
   final bool locationSharing;
-  final bool contactSharing;
-  final bool searchHistoryTracking;
   final bool hideLastName;
 
   factory RemotePrivacySettings.fromJson(Map<String, dynamic> json) {
     return RemotePrivacySettings(
       profileVisibility: json['profile_visibility'] as String? ?? 'public',
       locationSharing: json['location_sharing'] as bool? ?? true,
-      contactSharing: json['contact_sharing'] as bool? ?? true,
-      searchHistoryTracking: json['search_history_tracking'] as bool? ?? true,
       hideLastName: json['hide_last_name'] as bool? ?? false,
     );
   }

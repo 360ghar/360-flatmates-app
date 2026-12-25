@@ -79,11 +79,7 @@ class _FlatDetailsAboutState extends State<FlatDetailsAbout> {
 
           // Costs breakdown — accentSoft total card + line items, inspired by
           // the swipe card's CostsSection.
-          _CostsBreakdown(
-            listing: l,
-            locale: locale,
-            isDark: theme.brightness == Brightness.dark,
-          ),
+          _CostsBreakdown(listing: l, locale: locale),
           const SizedBox(height: AppSpacing.screen),
 
           // Availability grid
@@ -127,15 +123,10 @@ class _FlatDetailsAboutState extends State<FlatDetailsAbout> {
 /// accent-tinted card, followed by individual line items for rent, deposit,
 /// and maintenance — matching the swipe card's `CostsSection` pattern.
 class _CostsBreakdown extends StatelessWidget {
-  const _CostsBreakdown({
-    required this.listing,
-    required this.locale,
-    required this.isDark,
-  });
+  const _CostsBreakdown({required this.listing, required this.locale});
 
   final PropertyListing listing;
   final AppLocalizations locale;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {

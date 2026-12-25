@@ -21,7 +21,6 @@ class MiniMapView extends StatelessWidget {
   final double latitude;
   final double longitude;
   final double height;
-  final String? markerLabel;
 
   /// When provided, the whole map becomes tappable (e.g. to open the location
   /// in an external maps app). When null, the map stays purely non-interactive.
@@ -32,7 +31,6 @@ class MiniMapView extends StatelessWidget {
     required this.longitude,
     super.key,
     this.height = 200,
-    this.markerLabel,
     this.onTap,
   });
 
@@ -223,8 +221,6 @@ class MapControlButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final locale = AppLocalizations.of(context);
 
     return Column(
@@ -234,7 +230,6 @@ class MapControlButtons extends StatelessWidget {
           icon: Icons.my_location_rounded,
           tooltip: locale.mapRecenterTooltip,
           onTap: onRecenter,
-          isDark: isDark,
         ),
         if (onFitBounds != null) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -242,7 +237,6 @@ class MapControlButtons extends StatelessWidget {
             icon: Icons.crop_free_rounded,
             tooltip: locale.mapFitAllTooltip,
             onTap: onFitBounds!,
-            isDark: isDark,
           ),
         ],
         const SizedBox(height: AppSpacing.xs),
@@ -250,14 +244,12 @@ class MapControlButtons extends StatelessWidget {
           icon: Icons.add_rounded,
           tooltip: locale.mapZoomInTooltip,
           onTap: onZoomIn,
-          isDark: isDark,
         ),
         const SizedBox(height: AppSpacing.xs),
         _MapControlButton(
           icon: Icons.remove_rounded,
           tooltip: locale.mapZoomOutTooltip,
           onTap: onZoomOut,
-          isDark: isDark,
         ),
       ],
     );
@@ -268,13 +260,11 @@ class _MapControlButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final bool isDark;
 
   const _MapControlButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    required this.isDark,
   });
 
   @override

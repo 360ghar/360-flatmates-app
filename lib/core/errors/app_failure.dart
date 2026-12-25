@@ -269,7 +269,6 @@ class UserMessageL10n {
     required this.errorTimeout,
     required this.errorCannotReachServer,
     required this.errorAuthExpired,
-    required this.errorAuth,
     required this.errorServer,
     required this.errorServerWait,
     required this.errorPermission,
@@ -279,8 +278,6 @@ class UserMessageL10n {
     required this.errorRateLimitWait,
     required this.errorConflict,
     required this.errorUpload,
-    required this.errorOtpInvalid,
-    required this.errorAuthSessionMissing,
     required this.errorUnknown,
     this.codeMessages = const {},
   });
@@ -289,7 +286,6 @@ class UserMessageL10n {
   final String errorTimeout;
   final String errorCannotReachServer;
   final String errorAuthExpired;
-  final String errorAuth;
   final String errorServer;
 
   /// The localized wait text for a 503 that carries `Retry-After`. The value
@@ -305,8 +301,6 @@ class UserMessageL10n {
   final String Function(int seconds) errorRateLimitWait;
   final String errorConflict;
   final String errorUpload;
-  final String errorOtpInvalid;
-  final String errorAuthSessionMissing;
   final String errorUnknown;
 
   /// Localized text of the backend error codes the app has copy for, by

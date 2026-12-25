@@ -294,7 +294,6 @@ class OutgoingLikeModel {
     required this.targetType,
     this.peer,
     this.property,
-    this.contextProperty,
     required this.createdAt,
   });
 
@@ -304,7 +303,6 @@ class OutgoingLikeModel {
   final SwipeTargetType? targetType;
   final ChatPeer? peer;
   final PropertyListing? property;
-  final ChatPropertyContext? contextProperty;
   final DateTime createdAt;
 
   factory OutgoingLikeModel.fromJson(Map<String, dynamic> json) {
@@ -325,11 +323,6 @@ class OutgoingLikeModel {
           ? ChatPeer.fromJson(Map<String, dynamic>.from(json['peer'] as Map))
           : null,
       property: property,
-      contextProperty: json['context_property'] == null
-          ? null
-          : ChatPropertyContext.fromJson(
-              Map<String, dynamic>.from(json['context_property'] as Map),
-            ),
       createdAt: _requiredTimestamp(json, 'created_at'),
     );
   }

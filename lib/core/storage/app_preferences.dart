@@ -15,9 +15,6 @@ abstract final class PrefKeys {
   /// auth-entry screen can pre-select / highlight it on return.
   static const lastAuthMethod = 'last_auth_method';
 
-  /// Masked last identifier (phone/email) used, for display hints.
-  static const lastAuthIdentifier = 'last_auth_identifier';
-
   /// Local fallback for a successful FlatMates onboarding completion when the
   /// backend auth-state mirror is stale.
   static const flatmatesOnboardingCompletedUserId =

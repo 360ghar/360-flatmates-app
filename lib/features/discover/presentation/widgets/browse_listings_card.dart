@@ -14,14 +14,9 @@ import '../../discover_repository.dart';
 import 'listing_like_action.dart';
 
 class BrowseListingsCard extends ConsumerStatefulWidget {
-  const BrowseListingsCard({
-    required this.item,
-    required this.index,
-    super.key,
-  });
+  const BrowseListingsCard({required this.item, super.key});
 
   final PropertyListing item;
-  final int index;
 
   @override
   ConsumerState<BrowseListingsCard> createState() => _BrowseListingsCardState();

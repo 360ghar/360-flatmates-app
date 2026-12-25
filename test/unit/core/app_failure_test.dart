@@ -14,7 +14,6 @@ final _testL10n = UserMessageL10n(
   errorTimeout: 'Timeout error',
   errorCannotReachServer: 'Unreachable error',
   errorAuthExpired: 'Auth expired',
-  errorAuth: 'Auth error',
   errorServer: 'Server error',
   errorServerWait: _wait('Server wait'),
   errorPermission: 'Permission error',
@@ -24,8 +23,6 @@ final _testL10n = UserMessageL10n(
   errorRateLimitWait: _wait('Rate limit wait'),
   errorConflict: 'Conflict',
   errorUpload: 'Upload error',
-  errorOtpInvalid: 'OTP invalid',
-  errorAuthSessionMissing: 'Session missing',
   errorUnknown: 'Unknown error',
 );
 

@@ -287,7 +287,6 @@ class _SwipeProfileSections extends StatelessWidget {
           mode: item.mode ?? 'open_to_both',
           compatibility: compatibility,
           item: item,
-          showStatsOverlay: showStatsOnHero,
           heroHeight: heroHeight,
           quickStats: buildQuickStatPills(
             context: context,
@@ -426,9 +425,6 @@ class _PlaceBlock extends StatelessWidget {
           flatConfig: flatConfig,
           floor: floor,
           flatAmenities: flatAmenities,
-          lat: lat,
-          lng: lng,
-          fallbackLabel: fallbackLabel,
           roomFeatures: roomFeatures,
           availableFrom: availableFrom,
           totalFloors: totalFloors,

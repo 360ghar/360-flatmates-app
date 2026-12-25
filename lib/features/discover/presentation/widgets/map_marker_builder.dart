@@ -22,14 +22,10 @@ import '../../discover_repository.dart';
 /// preserves exactly; native GeoJSON clustering would change that semantics.
 class FlatmatesMapMarker {
   const FlatmatesMapMarker({
-    required this.id,
     required this.point,
     required this.size,
     required this.child,
   });
-
-  /// Stable key for diffing/positioning (listing id or cluster key).
-  final String id;
 
   /// flutter_map coordinate (latitude first).
   final LatLng point;
@@ -70,7 +66,6 @@ List<FlatmatesMapMarker> buildClusteredMarkers({
           : AppSemanticColors.pineFor(brightness);
       markers.add(
         FlatmatesMapMarker(
-          id: 'listing-${item.id}',
           point: LatLng(item.latitude!, item.longitude!),
           size: const Size(72, 68),
           child: _ListingMarkerWidget(
@@ -80,7 +75,6 @@ List<FlatmatesMapMarker> buildClusteredMarkers({
                 ? AppSemanticColors.onClayFor(brightness)
                 : AppSemanticColors.onPineFor(brightness),
             bedrooms: item.bedrooms,
-            sharingType: item.sharingType,
             isSelected: selectedPropertyId == item.id.toString(),
             onTap: () => onListingTap(item),
           ),
@@ -96,12 +90,10 @@ List<FlatmatesMapMarker> buildClusteredMarkers({
 
       markers.add(
         FlatmatesMapMarker(
-          id: 'cluster-${entry.key}',
           point: LatLng(avgLat, avgLng),
           size: const Size(64, 76),
           child: _ClusterMarkerWidget(
             clusterItems: groupItems,
-            label: groupItems.first.locality ?? 'listings',
             onTap: () => onClusterTap(groupItems),
           ),
         ),
@@ -119,7 +111,6 @@ class _ListingMarkerWidget extends StatelessWidget {
     required this.onColor,
     required this.onTap,
     this.bedrooms,
-    this.sharingType,
     this.isSelected = false,
   });
 
@@ -128,7 +119,6 @@ class _ListingMarkerWidget extends StatelessWidget {
   final Color onColor;
   final VoidCallback onTap;
   final int? bedrooms;
-  final String? sharingType;
   final bool isSelected;
 
   @override
@@ -251,14 +241,9 @@ class _TrianglePainter extends CustomPainter {
 }
 
 class _ClusterMarkerWidget extends StatelessWidget {
-  const _ClusterMarkerWidget({
-    required this.clusterItems,
-    required this.label,
-    required this.onTap,
-  });
+  const _ClusterMarkerWidget({required this.clusterItems, required this.onTap});
 
   final List<PropertyListing> clusterItems;
-  final String label;
   final VoidCallback onTap;
 
   @override
