@@ -86,26 +86,6 @@ final class AuthExpiredFailure extends AppFailure {
       l10n.forCode(code) ?? serverMessage ?? l10n.errorAuthExpired;
 }
 
-/// Authentication-specific failure from the identity provider (e.g. Supabase
-/// AuthException). Distinct from [ValidationFailure] because the root cause is
-/// not necessarily invalid user input.
-final class AuthFailure extends AppFailure {
-  const AuthFailure({
-    this.serverMessage,
-    super.code,
-    super.underlyingError,
-    super.stackTrace,
-  });
-
-  final String? serverMessage;
-
-  @override
-  String get label => 'auth';
-
-  @override
-  String userMessage(UserMessageL10n l10n) => serverMessage ?? l10n.errorAuth;
-}
-
 /// Server returned 5xx or unexpected error.
 final class ServerFailure extends AppFailure {
   const ServerFailure({
