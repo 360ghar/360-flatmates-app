@@ -9,8 +9,6 @@
   "markAllRead": "Mark all read",
   "seeAllCta": "See all",
   "cancelCta": "Cancel",
-  "enterPhoneTitle": "Enter your phone number",
-  "enterPhoneSubtitle": "Sign in or create an account to get started.",
   "authEntryTitle": "Welcome",
   "authEntrySubtitle": "Continue with Google, or use your phone or email.",
   "continueWithGoogleCta": "Continue with Google",
@@ -18,8 +16,6 @@
   "identifierLabel": "Phone or email",
   "continueCta": "Continue",
   "phoneNumberLabel": "Phone number",
-  "loginWithPassword": "Login with password",
-  "continueWithOtp": "Continue with OTP",
   "addPhoneTitle": "Add your phone number",
   "addPhoneSubtitle": "Add a phone number so flatmates can reach you. You can skip this for now.",
   "addPhoneCta": "Send code",
@@ -40,7 +36,6 @@
   "passwordLabel": "Password",
   "signInCta": "Sign in",
   "otpTitle": "Verify OTP",
-  "otpCodeLabel": "OTP code",
   "verifyOtpCta": "Verify",
   "otpSubtitle": "Enter the OTP sent to {phone}.",
   "@otpSubtitle": {
@@ -50,39 +45,17 @@
       }
     }
   },
-  "discoverTitle": "Discover",
   "emptyListings": "No flatmate listings are available right now.",
-  "homeGreeting": "Afternoon",
   "homeGreetingMorning": "Morning",
   "homeGreetingAfternoon": "Afternoon",
   "homeGreetingEvening": "Evening",
   "homeGuestName": "there",
-  "homeSubtitle": "Find your next flatmate in {city}",
-  "@homeSubtitle": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      }
-    }
-  },
-  "homeMarketInsight": "{count} verified people are actively looking nearby",
-  "@homeMarketInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeMarketInsightCta": "View active seekers",
-  "homeLocationFallback": "Set your city and locality to personalize discovery.",
   "locationUpdated": "Location updated",
   "locationPermissionRequired": "Location permission is required to detect your city.",
   "locationDetectionFailed": "Could not detect your location. Please select manually.",
   "couldNotDetectLocation": "Could not detect location",
   "homeSearchHint": "Search area, budget, flatmate...",
-  "searchMapHint": "Search location, sector, society...",
   "homePickedForYou": "Best matches for you",
-  "homePickedSubtitle": "Top flats that match your preferences and vibe",
   "homeNoResults": "No listings match those filters.",
   "homeNoResultsSubtitle": "Try adjusting your filters or search for a different location.",
   "homeBroadenedRadius": "No listings in your area. Showing flats farther away.",
@@ -110,14 +83,6 @@
       }
     }
   },
-  "homeAreaValue": "{area} sq.ft",
-  "@homeAreaValue": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
   "homeMoveInValue": "Move-in: {date}",
   "@homeMoveInValue": {
     "placeholders": {
@@ -126,17 +91,7 @@
       }
     }
   },
-  "homeInterestCount": "{count} interested",
-  "@homeInterestCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "badgeNew": "New",
-  "badgePopular": "Popular",
-  "badgeTrending": "Trending",
   "unreadMessagesCount": "{count, plural, =1{1 unread message} other{{count} unread messages}}",
   "@unreadMessagesCount": {
     "placeholders": {
@@ -153,14 +108,6 @@
       }
     }
   },
-  "monthlyRentHeadline": "₹{amount} / month",
-  "@monthlyRentHeadline": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "contactRequestSent": "Interest sent. The owner can now chat with you.",
   "likeRemovedToast": "Removed from your likes",
   "contactRequestWithConversation": "Interest sent. Conversation #{conversationId} is ready.",
@@ -171,13 +118,9 @@
       }
     }
   },
-  "likeListingCta": "Like listing",
-  "likesChatTitle": "Inbox",
   "likesTabLabel": "Likes You",
   "likedTabLabel": "You Liked",
   "chatsTabLabel": "Chats",
-  "likesIncomingLabel": "You matched. Start the conversation.",
-  "emptyLikes": "No new likes yet.",
   "chatsTitle": "Chats",
   "callCta": "Call",
   "messageCta": "Message",
@@ -190,33 +133,18 @@
       }
     }
   },
-  "yearsOldLabel": "{age} years",
-  "@yearsOldLabel": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "emptyChats": "No conversations yet.",
-  "chatReady": "Your chat is ready when you are.",
-  "messageHint": "Type a message...",
   "sendCta": "Send",
   "messageAttachment": "Attachment",
-  "openConversationCta": "Open conversation",
   "todayLabel": "Today",
   "safetyFirstTitle": "Safety first",
   "safetyFirstSubtitle": "Visit the room before paying.",
   "scheduleTitle": "Schedule",
   "scheduleSubtitle": "Track your flat visits and meetups in one place.",
-  "visitsTitle": "Visits",
   "emptyVisits": "No visits scheduled yet.",
   "visitRequested": "Visit request sent.",
   "flatmateMeetLabel": "Flatmate meet",
   "propertyTourLabel": "Property tour",
   "scheduleVisitCta": "Schedule visit",
-  "profilePageTitle": "Me",
-  "profileTitle": "Profile & Settings",
   "profileStrengthTitle": "Profile strength: {percent}%",
   "@profileStrengthTitle": {
     "placeholders": {
@@ -226,16 +154,11 @@
     }
   },
   "profileStrengthSubtitle": "Complete 2 steps to get 3x more responses",
-  "completeProfileCta": "Complete profile",
   "discoverySectionLabel": "Discovery",
   "trustSectionLabel": "Trust",
   "accountSectionLabel": "Account",
   "profileFallbackName": "Your Flatmates profile",
-  "profileStatListings": "Listings",
-  "profileStatChats": "Chats",
-  "profileStatUnread": "Unread",
   "profileMenuVisits": "My Schedule",
-  "profileMenuLikesChat": "Matches & Chat",
   "profileMenuPostListing": "Post Listing",
   "profileMenuShortlisted": "Likes",
   "profileMenuChats": "My Chats",
@@ -260,20 +183,14 @@
   "modeOpenToBoth": "Looking for room + flatmate",
   "cityLabel": "City",
   "localityLabel": "Locality",
-  "subLocalityLabel": "Sub-locality",
   "budgetMinLabel": "Budget min",
   "budgetMaxLabel": "Budget max",
   "budgetMinMaxError": "Budget minimum cannot exceed maximum",
   "workStyleTitle": "Work style",
   "bioLabel": "Bio",
-  "descriptionLabel": "Description",
-  "listingTitleLabel": "Listing title",
   "monthlyRentInputLabel": "Monthly rent",
   "securityDepositLabel": "Security deposit",
   "maintenanceLabel": "Maintenance",
-  "areaSqftLabel": "Area (sq.ft)",
-  "bedroomsLabel": "Bedrooms",
-  "bathroomsLabel": "Bathrooms",
   "genderPreferenceLabel": "Preferred gender",
   "genderAny": "Any",
   "genderMale": "Male",
@@ -283,11 +200,8 @@
   "visitStatusConfirmed": "Confirmed",
   "visitStatusCompleted": "Completed",
   "visitStatusCancelled": "Cancelled",
-  "sharingTypeLabel": "Room type",
   "sharingPrivateRoom": "Private room",
   "sharingSharedRoom": "Shared room",
-  "featuresLabel": "Features",
-  "featuresHint": "Example: furnished, wifi, balcony",
   "featureFurnished": "Furnished",
   "featureSemiFurnished": "Semi-furnished",
   "featureWifi": "Wi-Fi",
@@ -296,32 +210,22 @@
   "featureParking": "Parking",
   "featureAc": "AC",
   "featureWashingMachine": "Washing machine",
-  "mainImageUrlLabel": "Main image URL",
   "availableFromLabel": "Available from",
   "availableFromUnset": "Select move-in availability",
   "selectDateCta": "Select date",
   "postListingTitle": "Post your space",
   "postListingCta": "List your space in minutes",
-  "postListingSubtitle": "Add your room with photos, rent and move-in date.",
-  "postListingBasics": "Basics",
-  "postListingPricing": "Pricing",
-  "postListingDetails": "Details",
   "publishListingCta": "Publish listing",
   "postingInProgress": "Publishing...",
   "postListingSuccess": "Listing created successfully.",
   "ownerFallbackLabel": "Listing owner",
   "settingsTitle": "Settings",
-  "settingsProfileSection": "Profile",
-  "settingsAppearanceSection": "Appearance",
-  "settingsSessionSection": "Session",
   "navHome": "Home",
   "navSwipe": "Swipe",
   "navLikesChat": "Inbox",
-  "navSchedule": "Schedule",
   "navPost": "Post",
   "navExplore": "Explore",
   "navProfile": "Me",
-  "navVisits": "Visits",
   "onboardingGetStarted": "Get Started",
   "onboardingNext": "Next",
   "onboardingSkip": "Skip",
@@ -338,7 +242,6 @@
   "modeSelectionTitle": "I am looking to",
   "modeSelectionSubtitle": "Select the option that best describes you",
   "modeRoomPosterDesc": "I want to list my flat or find a flatmate to fill a spare room.",
-  "modeSeekerDesc": "I'm looking for a flatmate to search for a place together",
   "modeCoHunterDesc": "I want to find a place or a flatmate to stay with.",
   "modeOpenToBothDesc": "I'll move into an existing flat or team up to find a new one.",
   "modeContinue": "Continue",
@@ -422,14 +325,7 @@
   "nonNegNoParties": "No parties at home",
   "nonNegMinTidy": "Minimum tidy standard",
   "lifestyleQuizTitle": "Lifestyle preferences",
-  "emptySwipeDeck": "No more profiles to show right now. Check back later!",
-  "tapToSeeMore": "View full profile",
-  "whyThisMatchWorks": "Why this match works",
-  "tapToCollapse": "Tap to collapse",
-  "aboutMeSection": "About me",
-  "noBioYet": "No bio yet.",
   "compatibilityBreakdown": "Compatibility breakdown",
-  "budgetLabel": "Budget",
   "blockConfirmTitle": "Block this person?",
   "blockConfirmMessage": "They won't be able to see your profile or contact you.",
   "blockCta": "Block",
@@ -446,9 +342,7 @@
   "unmatchConfirmTitle": "Unmatch?",
   "unmatchConfirmMessage": "This will remove your match and end the conversation.",
   "unmatchCta": "Unmatch",
-  "icebreakerTitle": "Break the ice",
   "backCta": "Back",
-  "listingBuilderTitle": "Post your space",
   "listingStepLocation": "Property location",
   "listingStepSociety": "The society",
   "listingStepRoom": "The room",
@@ -458,55 +352,17 @@
   "societyBuildingLabel": "Society / Building name",
   "fullAddressLabel": "Full address",
   "societyTypeLabel": "Society type",
-  "societyTypeGated": "Gated",
-  "societyTypeIndependent": "Independent",
-  "societyTypeCoLiving": "Co-living",
-  "societyTypePg": "PG",
   "societyAmenitiesLabel": "Society amenities",
   "societyVibeLabel": "Society vibe",
-  "amenityPool": "Pool",
-  "amenityGym": "Gym",
-  "amenityClubhouse": "Clubhouse",
-  "amenitySports": "Sports",
-  "amenityParking": "Parking",
-  "amenityPowerBackup": "Power backup",
-  "amenityWaterBackup": "Water backup",
-  "amenitySecurity": "Security",
-  "amenityLift": "Lift",
-  "amenityCctv": "CCTV",
-  "amenityVisitorEntry": "Visitor entry",
-  "amenityGarden": "Garden",
-  "vibeBachelorFriendly": "Bachelor-friendly",
-  "vibeQuiet": "Quiet & Focused",
-  "vibeActiveCommunity": "Active community",
-  "vibeFamilyDominant": "Family-dominant",
-  "vibePetFriendly": "Pet-friendly",
-  "vibeVisitorFriendly": "Visitor-friendly",
   "roomTypeLabel": "Room type",
-  "roomTypeMasterBedroom": "Master bedroom",
   "furnishingLabel": "Room furnishing",
-  "furnishingBed": "Bed",
-  "furnishingWardrobe": "Wardrobe",
-  "furnishingAc": "AC",
-  "furnishingGeyser": "Geyser",
-  "furnishingStudyTable": "Study table",
-  "furnishingCurtains": "Curtains",
   "roomFeaturesLabel": "Room features",
-  "roomFeatureBalcony": "Private balcony",
-  "roomFeatureSunlight": "Window with sunlight",
-  "roomFeatureStorage": "Storage space",
   "roomPhotosLabel": "Room photos",
   "minPhotosRequired": "Min 2 photos required",
   "flatConfigLabel": "Flat configuration",
   "floorLabel": "Floor",
   "totalFloorsLabel": "Total floors",
   "flatAmenitiesLabel": "Flat amenities",
-  "amenityRefrigerator": "Refrigerator",
-  "amenityMicrowave": "Microwave",
-  "amenityTv": "TV",
-  "amenityDiningTable": "Dining table",
-  "amenitySofa": "Sofa",
-  "amenityKitchenEquipped": "Kitchen equipped",
   "kitchenTypeLabel": "Kitchen type",
   "kitchenTypeVegetarian": "Vegetarian",
   "kitchenTypeNonVegetarian": "Non-veg",
@@ -588,32 +444,7 @@
   "typicalDayLabel": "Describe your typical day",
   "typicalDayHint": "I wake up at 7, work from home till 6, cook dinner...",
   "ageRangeLabel": "Preferred flatmate age range",
-  "homeNewInCity": "New in {city}",
-  "@homeNewInCity": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      }
-    }
-  },
   "homeMovingSoon": "Moving soon",
-  "vibeAll": "All",
-  "vibeQuietFocused": "Quiet & Focused",
-  "vibeSocialLively": "Social & Lively",
-  "vibeWorkingProf": "Working Professionals",
-  "vibeStudents": "Students",
-  "vibePetHousehold": "Pet Household",
-  "cityCounter": "{count} people looking in {city} right now",
-  "@cityCounter": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "city": {
-        "type": "String"
-      }
-    }
-  },
   "waitlistTitle": "Not enough people yet",
   "waitlistSubtitle": "We'll notify you when more flatmates join in {city}.",
   "@waitlistSubtitle": {
@@ -627,11 +458,8 @@
   "shareListingCta": "Share listing",
   "copyLinkAction": "Copy link",
   "linkCopiedToast": "Link copied",
-  "listingUnderReview": "Listing under review",
   "listingLive": "Live",
   "listingPaused": "Paused",
-  "listingExpired": "Expired",
-  "manageListingTitle": "Manage listing",
   "postHubTitle": "Your listings",
   "postHubPostSubtitle": "Create a new room listing in minutes",
   "manageListingsTitle": "Manage listings",
@@ -653,11 +481,8 @@
     }
   },
   "couldNotLoadListings": "Could not load listings",
-  "boostListingCta": "Boost listing",
   "pauseListingCta": "Pause",
   "editListingCta": "Edit",
-  "shareCta": "Share",
-  "verifiedFilterLabel": "Verified",
   "qnaNudgeTitle": "Break the ice first?",
   "qnaNudgeSubtitle": "Answer 3 quick questions to start the conversation.",
   "qnaQuestion1": "What does your ideal flatmate situation look like?",
@@ -701,10 +526,8 @@
     }
   },
   "yourNumberIsPrivate": "Your number is kept private",
-  "privacyTitle": "Privacy",
   "hideLastNameLabel": "Hide last name on public profile",
   "hideExactLocationLabel": "Hide exact location on listings",
-  "visitConfirmTitle": "Confirm this visit?",
   "visitConfirmCta": "Confirm visit",
   "visitRescheduleCta": "Suggest another time",
   "visitCancelCta": "Cancel visit",
@@ -722,54 +545,24 @@
   "videoTooShort": "Video must be at least 15 seconds",
   "tapToUnmute": "Tap to unmute",
   "soundOn": "Sound on",
-  "passActionLabel": "Pass",
-  "likeActionLabel": "Like",
   "photoPendingLabel": "Photo pending",
   "readReceiptSent": "Sent",
-  "readReceiptDelivered": "Delivered",
   "readReceiptRead": "Read",
-  "chatPollingInfo": "Messages refresh automatically",
-  "flatDetailsTitle": "Flat details",
   "notificationsTitle": "Notifications",
   "notificationUnreadLabel": "Unread",
   "notificationEmpty": "No notifications yet.",
   "helpSafetyTitle": "Help & Safety",
-  "safetyTips": "Safety tips",
-  "reportProblem": "Report a problem",
   "contactSupport": "Contact support",
-  "communityGuidelines": "Community guidelines",
   "privacyPolicy": "Privacy policy",
   "termsOfService": "Terms of service",
   "listingUnderReviewTitle": "Listing under review",
   "underReview": "Under Review",
-  "reviewTimeline": "Review timeline",
   "goToHomeFeed": "Go to Home Feed",
   "viewListing": "View Listing",
   "editResubmit": "Edit & Resubmit",
-  "reportListing": "Report listing",
-  "reportListingTitle": "Report this listing",
-  "reportListingReason": "Why are you reporting this listing?",
-  "reportListingSubmitted": "Thank you. We will review this listing.",
-  "reportReasonInappropriate": "Inappropriate content",
-  "reportReasonScam": "Suspected scam or fraud",
-  "reportReasonOutdated": "Listing is outdated or unavailable",
-  "reportReasonOther": "Other",
-  "compatibilityScore": "Compatibility score",
-  "aboutMe": "About me",
-  "flatDetails": "Flat details",
-  "costsBreakdown": "Costs breakdown",
-  "moveInDate": "Move-in date",
-  "newMatch": "New match",
-  "newMessage": "New message",
   "listingApproved": "Listing approved",
-  "visitScheduled": "Visit scheduled",
   "faqTitle": "FAQ",
   "whatHappensNext": "What happens next",
-  "aiPreScreen": "AI pre-screen",
-  "manualReview": "Manual review",
-  "youWillBeNotified": "You'll be notified",
-  "notificationChannelName": "Messages & Matches",
-  "notificationChannelDescription": "Notifications for new messages, matches, and visits",
   "reviewTitle": "Review your listing",
   "reviewLocation": "Location",
   "reviewSociety": "Society",
@@ -778,7 +571,6 @@
   "reviewCosts": "Costs",
   "reviewAbout": "About you & preferred flatmate",
   "editStep": "Edit",
-  "filterApplied": "Filters applied",
   "noListingsMatchFilters": "No listings match your filters. Try adjusting them.",
   "labelWithCount": "{label} ({count})",
   "@labelWithCount": {
@@ -793,8 +585,6 @@
   },
   "listingStatusUnknown": "Unknown status",
   "listingRejected": "Rejected",
-  "reviewSupportText": "We'll review your listing within 24 hours",
-  "reviewStep3Desc": "You'll receive a notification once your listing is approved and live.",
   "resendOtpCta": "Resend OTP",
   "resendOtpCountdown": "Resend in {seconds}s",
   "@resendOtpCountdown": {
@@ -805,16 +595,10 @@
     }
   },
   "otpAutoReadHint": "We'll auto-detect the OTP from your SMS.",
-  "societySectionTitle": "The Society",
-  "roomSectionTitle": "The Room",
-  "flatAndFlatmatesSectionTitle": "The Flat & Flatmates",
   "costsBreakdownSectionTitle": "Costs Breakdown",
   "monthlyRentRow": "Monthly rent",
   "securityDepositRow": "Security deposit",
   "maintenanceRow": "Maintenance",
-  "estimatedTotalRow": "Estimated total / month",
-  "existingFlatmatesLabel": "Existing flatmates",
-  "notAvailable": "Not specified",
   "perPersonCostLabel": "Per person (approx.)",
   "@@settings_new_keys": {},
   "changePasswordLabel": "Change Password",
@@ -825,12 +609,6 @@
   "notificationSettingsSubtitle": "Choose which notifications you want to receive",
   "notifNewMessages": "New Messages",
   "notifNewMessagesDesc": "Get notified when you receive a new message",
-  "notifVisitReminders": "Visit Reminders",
-  "notifVisitRemindersDesc": "Reminders for upcoming property visits",
-  "notifNewMatches": "New Matches",
-  "notifNewMatchesDesc": "Get notified when someone likes your profile",
-  "notifListingUpdates": "Listing Updates",
-  "notifListingUpdatesDesc": "Updates about your listing views and interest",
   "notifPromotions": "Promotions & Tips",
   "notifPromotionsDesc": "Offers, tips, and product updates",
   "notifEnableAll": "Enable All",
@@ -852,7 +630,6 @@
   "termsAgreementConjunction": " and ",
   "@@notifications_new_keys": {},
   "@@help_safety_new_keys": {},
-  "searchHelpPlaceholder": "Search for help",
   "faqSubtitle": "Find answers to common questions",
   "popularTopicsLabel": "Popular Topics",
   "popularTopicsSubtitle": "Explore trending help topics",
@@ -861,9 +638,7 @@
   "accountProfileLabel": "Account & Profile",
   "accountProfileSubtitle": "Manage your account and profile",
   "contactSupportSubtitle": "Get in touch with our support team",
-  "chatWithUsCta": "Chat with Us",
   "comingSoon": "Coming soon",
-  "replyTimeNote": "We usually reply in a few minutes",
   "helpFaqIntro": "Quick answers for the most common 360 FlatMates questions.",
   "helpFaqStartTitle": "How do I start finding a flatmate?",
   "helpFaqStartBody": "Complete onboarding, set your city and budget, then use Discover, Map, Swipe, and Chats to connect with relevant flatmates or listings.",
@@ -910,7 +685,6 @@
       }
     }
   },
-  "externalLinkUnavailable": "Could not open this link. Please try again.",
   "@@listing_create_new_keys": {},
   "stepLabel": "Step",
   "stepOfLabel": "of",
@@ -930,7 +704,6 @@
   "@@listing_review_new_keys": {},
   "listingRejectedMessage": "Your listing was not approved.",
   "reviewSubmittedMessage": "Thank you! Your listing has been submitted for review.",
-  "reviewListingCta": "Review Listing",
   "etaHighlight": "We'll review your listing within 24 hours",
   "step1Text": "Our team reviews your listing for quality and safety.",
   "step2Text": "We'll notify you once your listing is live.",
@@ -970,23 +743,14 @@
   "genderFilterFemale": "Female",
   "moveInFilterLabel": "Move-in",
   "moveInAnytime": "Anytime",
-  "moveInImmediate": "Immediate",
-  "moveInWithin2Weeks": "Within 2 Weeks",
-  "moveInThisMonth": "This Month",
   "moveInNextMonth": "Next Month",
-  "moveInJustExploring": "Just Exploring",
-  "moreFiltersLabel": "More Filters",
   "petsLabel": "Pets",
   "petsYes": "Yes",
   "petsNo": "No",
   "petsNoPreference": "No Preference",
   "smokingLabel": "Smoking",
-  "smokingNo": "No",
-  "smokingYes": "Yes",
   "smokingNoPreference": "No Preference",
   "drinkingLabel": "Drinking",
-  "drinkingNo": "No",
-  "drinkingYes": "Yes",
   "drinkingNoPreference": "No Preference",
   "searchAmenitiesFilterLabel": "Amenities",
   "searchHasLiftLabel": "Has lift",
@@ -999,14 +763,10 @@
       }
     }
   },
-  "nearbyChipLabel": "Nearby",
-  "budgetPlusChipLabel": "Budget+",
   "chatInputHint": "Type a message...",
   "emojiCta": "Emoji",
-  "dismissCta": "Dismiss",
   "phoneNotAvailable": "Phone number not available",
   "emailNotAvailable": "Email not available",
-  "emojiPickerComingSoon": "Emoji picker coming soon",
   "preferencesTitle": "Preferences",
   "preferencesSubtitle": "Tell us what matters to you so we can find the right flatmates and homes.",
   "prefGenderLabel": "Preferred Gender",
@@ -1015,7 +775,6 @@
   "prefPetsLabel": "Pets",
   "prefSmokingLabel": "Smoking",
   "prefDrinkingLabel": "Drinking",
-  "prefMoveInLabel": "Move-in Timeline",
   "prefNoPreference": "No Preference",
   "prefMaleOnly": "Male Only",
   "prefFemaleOnly": "Female Only",
@@ -1029,20 +788,16 @@
   "settingsGroupAccount": "Account",
   "settingsGroupApp": "App",
   "settingsGroupLegal": "Legal",
-  "qnaShareAnswers": "Share Answers",
-  "qnaSkipForNow": "Skip for now",
   "qnaVeryPrivate": "Very private",
   "qnaMostlyPrivate": "Mostly private",
   "qnaBalanced": "Balanced",
   "qnaMostlySocial": "Mostly social",
   "qnaVerySocial": "Very social",
   "closeSearch": "Close search",
-  "profileSetup": "Profile Setup",
   "aboutThisFlatSection": "About this Flat",
   "shortlistCta": "Like",
   "contactCta": "Contact",
   "postedOnLabel": "Posted on",
-  "verifiedListingLabel": "Verified listing",
   "moveInCountdownBadge": "Moving in {days} days",
   "@moveInCountdownBadge": {
     "placeholders": {
@@ -1052,10 +807,6 @@
     }
   },
   "moveInToday": "Moving in today",
-  "vibeSocial": "Social & Lively",
-  "vibeProfessional": "Professionals",
-  "vibeStudent": "Students",
-  "vibePet": "Pet Household",
   "addPhotosTitle": "Add Photos",
   "addPhotosTips": "Tips",
   "addPhotosInstruction": "Add clear photos of the room and common areas to get more matches.",
@@ -1089,11 +840,9 @@
     }
   },
   "locationSelectionTitle": "Select your preferred location",
-  "searchLocationPlaceholder": "Search location",
   "useCurrentLocation": "Use my current location",
   "detectingLocation": "Detecting location...",
   "popularCitiesLabel": "Popular cities",
-  "noLocationsAvailable": "No locations available",
   "clusterListingsTitle": "Listings in this area",
   "clusterListingsCount": "{count} listings",
   "@clusterListingsCount": {
@@ -1117,8 +866,6 @@
   },
   "matchSendMessage": "Send a message",
   "matchKeepSwiping": "Keep swiping",
-  "swipeNoMoreProfiles": "No more profiles",
-  "swipeCheckBackLater": "Check back later for new matches",
   "swipeLikeLabel": "Like",
   "swipeNopeLabel": "Pass",
   "failedToLoadProfiles": "Failed to load profiles",
@@ -1130,14 +877,10 @@
   "noDescriptionAvailable": "No description available.",
   "flexibleLabel": "Flexible",
   "recentlyLabel": "Recently",
-  "safetyCheckedLabel": "Safety Checked",
   "couldNotLoadListing": "Could not load listing",
-  "startAConversation": "Start a conversation",
-  "sayHelloOrIcebreaker": "Say hello or use an icebreaker",
   "noMessagesYet": "No messages here yet...",
   "noMessagesYetHint": "Send a message or tap the icebreakers below.",
   "messagesArePrivate": "Messages are private",
-  "viewLabel": "View",
   "byOwnerLabel": "by {name}",
   "@byOwnerLabel": {
     "placeholders": {
@@ -1152,7 +895,6 @@
   "failedToReportUser": "Failed to report user. Please try again.",
   "failedToUnmatch": "Failed to unmatch. Please try again.",
   "failedToSendPhoto": "Failed to send photo. Please try again.",
-  "couldNotLoadVisits": "Could not load visits",
   "blockedUsersAppearHere": "People you block will appear here",
   "couldNotLoadBlockedUsers": "Could not load blocked users",
   "passwordRuleMinLength": "At least 8 characters",
@@ -1161,9 +903,6 @@
   "safetyIsPriority": "Your safety is our priority",
   "supportAvailable247": "Support available 24/7",
   "notificationsEmptySubtitle": "Notifications about your matches, visits, and listings will appear here",
-  "couldNotLoadNotifications": "Could not load notifications",
-  "yesterdayLabel": "Yesterday",
-  "daysAgoLabel": "days ago",
   "notificationNoAction": "No action available for this notification",
   "submittedLabel": "Submitted",
   "underReviewStepLabel": "Under Review",
@@ -1176,7 +915,6 @@
   "expiredStatus": "Expired",
   "notificationsTooltip": "Notifications",
   "chatTooltip": "Chat",
-  "listingStatsTitle": "Listing Stats",
   "viewsStatLabel": "Views",
   "likesStatLabel": "Likes",
   "matchesStatLabel": "Matches",
@@ -1189,7 +927,6 @@
       }
     }
   },
-  "boostAction": "Boost",
   "viewStatsAction": "View Stats ({count})",
   "@viewStatsAction": {
     "placeholders": {
@@ -1217,9 +954,7 @@
   "noConversations": "No chats yet",
   "startChatWithMatch": "Like a few profiles to start conversations.",
   "matchAction": "Match",
-  "waitingForResponse": "Waiting",
   "matchCreateFailed": "Could not create match. Try again.",
-  "couldNotLoadConversations": "Could not load conversations",
   "downloadToConnect": "Download 360 FlatMates to connect",
   "findYourFlatmateShare": "Find your flatmate on 360 FlatMates!",
   "checkOutListingShare": "Check out this listing on 360 FlatMates!",
@@ -1433,11 +1168,6 @@
   "invalidConversationId": "This chat link is broken.",
   "youAreOffline": "You are offline. Check your connection.",
   "visitScheduledNotificationFailed": "Visit scheduled! Could not send notification.",
-  "bootstrapErrorRetry": "Something went wrong. Tap to retry.",
-  "boostListingTitle": "Boost Listing",
-  "boostListingSubtitle": "Your listing will be shown to more people for the next 24 hours.",
-  "boostNowCta": "Boost Now",
-  "listingBoosted": "Listing boosted for 24 hours!",
   "pausedStatus": "Paused",
   "renewAction": "Renew",
   "refreshProfilesCta": "Refresh Profiles",
@@ -1457,7 +1187,6 @@
   "locationPickerTitle": "Choose Location",
   "locationPickerSearchHint": "Search area, locality, city...",
   "matchingCitiesLabel": "Matching cities",
-  "noCitiesFound": "No cities found",
   "moreCitiesLabel": "More cities",
   "searchRadiusLabel": "Search Radius",
   "distanceKmLabel": "{distance} km",
@@ -1500,27 +1229,9 @@
     }
   },
   "availableNowLabel": "Available Now",
-  "availableLabel": "Available",
-  "availableFromShort": "From {date}",
-  "@availableFromShort": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "availableFromFull": "Available from {date}",
-  "@availableFromFull": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "genderSuffixMaleOnly": "M Only",
   "genderSuffixFemaleOnly": "F Only",
   "genderSuffixAny": "Any Gender",
-  "activeRecentlyLabel": "Active recently",
   "couldNotLoadContent": "Could not load content.",
   "@@app_infra_keys": {},
   "forceUpdateTitle": "Update required",
@@ -1547,16 +1258,12 @@
       }
     }
   },
-  "maintenanceTitle": "Under maintenance",
-  "maintenanceMessage": "We're making things better. Please check back in a little while.",
-  "maintenanceRetry": "Check again",
   "deleteAccountCta": "Delete Account",
   "deleteAccountTitle": "Delete Your Account",
   "deleteAccountWarning": "This action is permanent and cannot be undone. All your data including profile, listings, chats, and matches will be permanently deleted.",
   "deleteAccountConfirmLabel": "Type DELETE to confirm",
   "deleteAccountConfirmHint": "Type DELETE",
   "deleteAccountButton": "Delete My Account",
-  "deleteAccountCancelled": "Account deletion cancelled.",
   "deleteAccountFailed": "Failed to delete account. Please try again or contact support.",
   "forgotPasswordTitle": "Forgot Password",
   "forgotPasswordSubtitle": "Enter your phone number and we'll send you an OTP to reset your password.",
@@ -1573,8 +1280,6 @@
   "forgotPasswordCta": "Forgot Password?",
   "noAccountCta": "Don't have an account?",
   "passwordResetSuccess": "Password reset successfully. Please sign in.",
-  "phoneNotRegistered": "This phone number is not registered.",
-  "loginWithPasswordCta": "Login with password",
   "reportABug": "Report a Bug",
   "reportABugSubtitle": "Something not working? Let us know.",
   "requestAFeature": "Request a Feature",
@@ -1603,12 +1308,7 @@
   "feedbackSubmitCta": "Submit",
   "feedbackSubmitSuccess": "Thanks for your feedback!",
   "profileUpdated": "Profile updated successfully",
-  "listingPublished": "Listing published successfully",
   "listingResumed": "Listing resumed",
-  "shortlisted": "Liked",
-  "shortlistRemoved": "Like removed",
-  "contactRequestSentToast": "Contact request sent",
-  "listingLabel": "Listing",
   "liveBadge": "Live",
   "floorPlanSectionTitle": "Floor Plan",
   "tapToZoomHint": "Tap to zoom",
@@ -1642,7 +1342,6 @@
   "visitFromDetailPageNote": "Interested in this property. Scheduled from the listing page.",
   "readMoreCta": "Read more",
   "showLessCta": "Show less",
-  "viewProfileCta": "View Profile",
   "visitScheduledBanner": "Your visit is on {date}",
   "@visitScheduledBanner": {
     "placeholders": {
@@ -1652,23 +1351,13 @@
     }
   },
   "thePlaceSectionTitle": "The Place",
-  "peopleSectionTitle": "People",
   "estimatedTotalLabel": "Estimated total",
   "perMonthSuffix": "/month",
-  "viewOnMapLabel": "View on Map",
   "andNMore": "+{count} more",
   "@andNMore": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "trendingNeighborhoodsIn": "Trending in {city}",
-  "@trendingNeighborhoodsIn": {
-    "placeholders": {
-      "city": {
-        "type": "String"
       }
     }
   },
@@ -1700,12 +1389,9 @@
   "lifestyleDimSleep": "Sleep",
   "lifestyleDimCleanliness": "Cleanliness",
   "lifestyleDimFood": "Food",
-  "lifestyleDimSmoking": "Smoking",
-  "lifestyleDimDrinking": "Drinking",
   "lifestyleDimGuests": "Guests",
   "lifestyleDimWork": "Work",
   "lifestyleDimParty": "Parties",
-  "societyVibesLabel": "Society vibes",
   "roomFeaturesLabel": "Room features",
   "availableFromLabel": "Available from",
   "dealBreakersCountBadge": "{count} deal-breakers",
@@ -1814,12 +1500,6 @@
       "amount": { "type": "String" }
     }
   },
-  "distanceAway": "{km} km away",
-  "@distanceAway": {
-    "placeholders": {
-      "km": { "type": "String" }
-    }
-  },
   "listedByLabel": "Listed by {name}",
   "@listedByLabel": {
     "placeholders": {
@@ -1843,12 +1523,7 @@
   },
 
   "loadMoreCta": "Load more",
-  "loadOlderCta": "Load older",
   "startOfConversation": "You've reached the start of this conversation",
-  "noMoreListingsLabel": "You've seen all the matches.",
-  "noMoreVisitsLabel": "No more visits to show.",
-  "noMoreNotificationsLabel": "You're all caught up.",
-  "noMoreBlockedUsersLabel": "No more blocked users.",
 
   "unverifiedAccountHint": "Your account isn't verified yet. Complete verification below or resend a code.",
 
@@ -1861,8 +1536,6 @@
   "dateOfBirthHelper": "You must be 18 or older",
   "dateOfBirthPickerTitle": "Select your date of birth",
 
-  "onboardingBannerTitle": "Complete your profile to start matching",
-  "onboardingBannerCta": "Continue setup",
   "onboardingStepsRemaining": "{count, plural, =1{1 step left} other{{count} steps left}}",
   "@onboardingStepsRemaining": {
     "placeholders": {

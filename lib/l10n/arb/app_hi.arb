@@ -9,8 +9,6 @@
   "markAllRead": "सभी पढ़े हुए चिह्नित करें",
   "seeAllCta": "सभी देखें",
   "cancelCta": "रद्द करें",
-  "enterPhoneTitle": "अपना फोन नंबर दर्ज करें",
-  "enterPhoneSubtitle": "शुरू करने के लिए साइन इन करें या खाता बनाएं।",
   "authEntryTitle": "स्वागत है",
   "authEntrySubtitle": "Google से जारी रखें, या अपना फोन या ईमेल उपयोग करें।",
   "continueWithGoogleCta": "Google से जारी रखें",
@@ -18,8 +16,6 @@
   "identifierLabel": "फोन या ईमेल",
   "continueCta": "जारी रखें",
   "phoneNumberLabel": "फोन नंबर",
-  "loginWithPassword": "पासवर्ड से लॉगिन करें",
-  "continueWithOtp": "OTP के साथ जारी रखें",
   "addPhoneTitle": "अपना फोन नंबर जोड़ें",
   "addPhoneSubtitle": "ताकि फ्लैटमेट आप तक पहुंच सकें, फोन नंबर जोड़ें। आप इसे अभी छोड़ सकते हैं।",
   "addPhoneCta": "कोड भेजें",
@@ -40,7 +36,6 @@
   "passwordLabel": "पासवर्ड",
   "signInCta": "साइन इन",
   "otpTitle": "OTP सत्यापित करें",
-  "otpCodeLabel": "OTP कोड",
   "verifyOtpCta": "सत्यापित करें",
   "otpSubtitle": "{phone} पर भेजा गया OTP दर्ज करें।",
   "@otpSubtitle": {
@@ -50,39 +45,17 @@
       }
     }
   },
-  "discoverTitle": "डिस्कवर",
   "emptyListings": "अभी कोई फ्लैटमेट लिस्टिंग उपलब्ध नहीं है।",
-  "homeGreeting": "नमस्ते",
   "homeGreetingMorning": "सुप्रभात",
   "homeGreetingAfternoon": "नमस्कार",
   "homeGreetingEvening": "शुभ संध्या",
   "homeGuestName": "दोस्त",
-  "homeSubtitle": "{city} में अपना अगला फ्लैटमेट खोजें",
-  "@homeSubtitle": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      }
-    }
-  },
-  "homeMarketInsight": "पास में {count} सत्यापित लोग सक्रिय रूप से खोज रहे हैं",
-  "@homeMarketInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeMarketInsightCta": "सक्रिय सीकर देखें",
-  "homeLocationFallback": "डिस्कवरी को बेहतर बनाने के लिए अपना शहर और लोकैलिटी सेट करें।",
   "locationUpdated": "स्थान अपडेट किया गया",
   "locationPermissionRequired": "आपका शहर पता लगाने के लिए स्थान अनुमति आवश्यक है।",
   "locationDetectionFailed": "आपका स्थान पता नहीं लगा सके। कृपया मैन्युअली चुनें।",
   "couldNotDetectLocation": "स्थान का पता नहीं लगा सके",
   "homeSearchHint": "इलाका, बजट, फ्लैटमेट खोजें...",
-  "searchMapHint": "लोकेशन, सेक्टर, सोसाइटी खोजें...",
   "homePickedForYou": "आपके लिए बेहतरीन मैच",
-  "homePickedSubtitle": "आपकी पसंद और वाइब से मेल खाने वाले फ्लैट्स",
   "homeNoResults": "इन फ़िल्टर्स से कोई लिस्टिंग नहीं मिली।",
   "homeNoResultsSubtitle": "अपने फ़िल्टर बदलकर देखें या किसी अन्य लोकेशन के लिए खोजें।",
   "homeBroadenedRadius": "आपके क्षेत्र में कोई लिस्टिंग नहीं। दूर के फ्लैट दिखाए जा रहे हैं।",
@@ -110,14 +83,6 @@
       }
     }
   },
-  "homeAreaValue": "{area} वर्ग फुट",
-  "@homeAreaValue": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
   "homeMoveInValue": "मूव-इन: {date}",
   "@homeMoveInValue": {
     "placeholders": {
@@ -126,17 +91,7 @@
       }
     }
   },
-  "homeInterestCount": "{count} इच्छुक",
-  "@homeInterestCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "badgeNew": "नया",
-  "badgePopular": "लोकप्रिय",
-  "badgeTrending": "ट्रेंडिंग",
   "unreadMessagesCount": "{count, plural, =1{1 अपठित संदेश} other{{count} अपठित संदेश}}",
   "@unreadMessagesCount": {
     "placeholders": {
@@ -153,14 +108,6 @@
       }
     }
   },
-  "monthlyRentHeadline": "₹{amount} / महीना",
-  "@monthlyRentHeadline": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "contactRequestSent": "रुचि भेज दी गई है। अब मालिक आपसे चैट कर सकता है।",
   "likeRemovedToast": "आपकी पसंद से हटा दिया गया",
   "contactRequestWithConversation": "रुचि भेज दी गई है। बातचीत #{conversationId} तैयार है।",
@@ -171,13 +118,9 @@
       }
     }
   },
-  "likeListingCta": "लिस्टिंग पसंद करें",
-  "likesChatTitle": "इनबॉक्स",
   "likesTabLabel": "आपको लाइक किया",
   "likedTabLabel": "आपने लाइक किया",
   "chatsTabLabel": "चैट्स",
-  "likesIncomingLabel": "आपका मैच हो गया। बातचीत शुरू करें।",
-  "emptyLikes": "अभी कोई नया लाइक नहीं है।",
   "chatsTitle": "चैट्स",
   "callCta": "कॉल करें",
   "messageCta": "संदेश",
@@ -190,33 +133,18 @@
       }
     }
   },
-  "yearsOldLabel": "{age} वर्ष",
-  "@yearsOldLabel": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "emptyChats": "अभी कोई बातचीत नहीं है।",
-  "chatReady": "जब आप तैयार हों, आपकी चैट भी तैयार है।",
-  "messageHint": "संदेश टाइप करें...",
   "sendCta": "भेजें",
   "messageAttachment": "अटैचमेंट",
-  "openConversationCta": "बातचीत खोलें",
   "todayLabel": "आज",
   "safetyFirstTitle": "सुरक्षा पहले",
   "safetyFirstSubtitle": "पेमेंट से पहले कमरा ज़रूर देखें।",
   "scheduleTitle": "शेड्यूल",
   "scheduleSubtitle": "अपने फ्लैट विज़िट और मीटअप एक ही जगह ट्रैक करें।",
-  "visitsTitle": "विज़िट्स",
   "emptyVisits": "अभी कोई विज़िट निर्धारित नहीं है।",
   "visitRequested": "विज़िट अनुरोध भेज दिया गया है।",
   "flatmateMeetLabel": "फ्लैटमेट मीट",
   "propertyTourLabel": "प्रॉपर्टी टूर",
   "scheduleVisitCta": "विज़िट शेड्यूल करें",
-  "profilePageTitle": "मैं",
-  "profileTitle": "प्रोफ़ाइल और सेटिंग्स",
   "profileStrengthTitle": "प्रोफ़ाइल मज़बूती: {percent}%",
   "@profileStrengthTitle": {
     "placeholders": {
@@ -226,16 +154,11 @@
     }
   },
   "profileStrengthSubtitle": "3x ज़्यादा रिस्पॉन्स के लिए 2 स्टेप पूरे करें",
-  "completeProfileCta": "प्रोफ़ाइल पूरी करें",
   "discoverySectionLabel": "डिस्कवरी",
   "trustSectionLabel": "ट्रस्ट",
   "accountSectionLabel": "अकाउंट",
   "profileFallbackName": "आपकी फ्लैटमेट्स प्रोफ़ाइल",
-  "profileStatListings": "लिस्टिंग्स",
-  "profileStatChats": "चैट्स",
-  "profileStatUnread": "अनरीड",
   "profileMenuVisits": "मेरा शेड्यूल",
-  "profileMenuLikesChat": "मैच और चैट",
   "profileMenuPostListing": "लिस्टिंग पोस्ट करें",
   "profileMenuShortlisted": "लाइक्स",
   "profileMenuChats": "मेरी चैट",
@@ -260,20 +183,14 @@
   "modeOpenToBoth": "कमरा और फ्लैटमेट खोज रहे हैं",
   "cityLabel": "शहर",
   "localityLabel": "लोकैलिटी",
-  "subLocalityLabel": "सब-लोकैलिटी",
   "budgetMinLabel": "न्यूनतम बजट",
   "budgetMaxLabel": "अधिकतम बजट",
   "budgetMinMaxError": "न्यूनतम बजट अधिकतम बजट से अधिक नहीं हो सकता",
   "workStyleTitle": "वर्क स्टाइल",
   "bioLabel": "बायो",
-  "descriptionLabel": "विवरण",
-  "listingTitleLabel": "लिस्टिंग शीर्षक",
   "monthlyRentInputLabel": "मासिक किराया",
   "securityDepositLabel": "सिक्योरिटी डिपॉज़िट",
   "maintenanceLabel": "मेंटेनेंस",
-  "areaSqftLabel": "क्षेत्रफल (वर्ग फुट)",
-  "bedroomsLabel": "बेडरूम",
-  "bathroomsLabel": "बाथरूम",
   "genderPreferenceLabel": "पसंदीदा जेंडर",
   "genderAny": "कोई भी",
   "genderMale": "पुरुष",
@@ -283,11 +200,8 @@
   "visitStatusConfirmed": "पुष्ट",
   "visitStatusCompleted": "पूरा हुआ",
   "visitStatusCancelled": "रद्द",
-  "sharingTypeLabel": "रूम टाइप",
   "sharingPrivateRoom": "प्राइवेट रूम",
   "sharingSharedRoom": "शेयर्ड रूम",
-  "featuresLabel": "फीचर्स",
-  "featuresHint": "उदाहरण: furnished, wifi, balcony",
   "featureFurnished": "फर्निश्ड",
   "featureSemiFurnished": "सेमी-फर्निश्ड",
   "featureWifi": "वाई-फाई",
@@ -296,32 +210,22 @@
   "featureParking": "पार्किंग",
   "featureAc": "एसी",
   "featureWashingMachine": "वॉशिंग मशीन",
-  "mainImageUrlLabel": "मुख्य इमेज URL",
   "availableFromLabel": "कब से उपलब्ध",
   "availableFromUnset": "मूव-इन उपलब्धता चुनें",
   "selectDateCta": "तारीख चुनें",
   "postListingTitle": "अपना स्पेस पोस्ट करें",
   "postListingCta": "कुछ ही मिनटों में अपना स्पेस लिस्ट करें",
-  "postListingSubtitle": "फ़ोटो, किराया और शिफ्ट होने की तारीख के साथ अपना कमरा जोड़ें।",
-  "postListingBasics": "बेसिक्स",
-  "postListingPricing": "प्राइसिंग",
-  "postListingDetails": "डिटेल्स",
   "publishListingCta": "लिस्टिंग प्रकाशित करें",
   "postingInProgress": "प्रकाशित हो रहा है...",
   "postListingSuccess": "लिस्टिंग सफलतापूर्वक बन गई।",
   "ownerFallbackLabel": "लिस्टिंग मालिक",
   "settingsTitle": "सेटिंग्स",
-  "settingsProfileSection": "प्रोफ़ाइल",
-  "settingsAppearanceSection": "दिखावट",
-  "settingsSessionSection": "सेशन",
   "navHome": "होम",
   "navSwipe": "स्वाइप",
   "navLikesChat": "इनबॉक्स",
-  "navSchedule": "शेड्यूल",
   "navPost": "पोस्ट",
   "navExplore": "एक्सप्लोर",
   "navProfile": "मैं",
-  "navVisits": "विज़िट",
   "onboardingGetStarted": "शुरू करें",
   "onboardingNext": "आगे",
   "onboardingSkip": "छोड़ें",
@@ -338,7 +242,6 @@
   "modeSelectionTitle": "मैं ढूंढ रहा हूं",
   "modeSelectionSubtitle": "वह विकल्प चुनें जो आपको सबसे अच्छे से दर्शाता है",
   "modeRoomPosterDesc": "मैं अपना फ्लैट लिस्ट करना चाहता हूं या खाली कमरे के लिए फ्लैटमेट ढूंढ रहा हूं।",
-  "modeSeekerDesc": "मैं साथ मिलकर फ्लैट ढूंढने के लिए फ्लैटमेट खोज रहा हूँ",
   "modeCoHunterDesc": "मैं फ्लैट या रहने के लिए फ्लैटमेट ढूंढ रहा हूं।",
   "modeOpenToBothDesc": "मैं मौजूदा फ्लैट में जा सकता हूं या नया ढूंढ सकता हूं।",
   "modeContinue": "जारी रखें",
@@ -422,14 +325,7 @@
   "nonNegNoParties": "घर पर पार्टी नहीं",
   "nonNegMinTidy": "न्यूनतम सफाई स्तर",
   "lifestyleQuizTitle": "जीवनशैली प्राथमिकताएँ",
-  "emptySwipeDeck": "अभी दिखाने के लिए कोई प्रोफ़ाइल नहीं है। बाद में दोबारा देखें!",
-  "tapToSeeMore": "पूरी प्रोफ़ाइल देखें",
-  "whyThisMatchWorks": "यह मैच क्यों काम करता है",
-  "tapToCollapse": "छोटा करने के लिए टैप करें",
-  "aboutMeSection": "मेरे बारे में",
-  "noBioYet": "अभी कोई बायो नहीं है।",
   "compatibilityBreakdown": "कंपैटिबिलिटी विवरण",
-  "budgetLabel": "बजट",
   "blockConfirmTitle": "इस व्यक्ति को ब्लॉक करें?",
   "blockConfirmMessage": "वे आपकी प्रोफ़ाइल नहीं देख पाएंगे या संपर्क नहीं कर पाएंगे।",
   "blockCta": "ब्लॉक करें",
@@ -446,9 +342,7 @@
   "unmatchConfirmTitle": "अनमैच करें?",
   "unmatchConfirmMessage": "इससे आपका मैच हट जाएगा और बातचीत समाप्त हो जाएगी।",
   "unmatchCta": "अनमैच करें",
-  "icebreakerTitle": "बर्फ तोड़ें",
   "backCta": "वापस",
-  "listingBuilderTitle": "अपना स्पेस पोस्ट करें",
   "listingStepLocation": "प्रॉपर्टी लोकेशन",
   "listingStepSociety": "सोसायटी",
   "listingStepRoom": "कमरा",
@@ -458,55 +352,17 @@
   "societyBuildingLabel": "सोसायटी / बिल्डिंग का नाम",
   "fullAddressLabel": "पूरा पता",
   "societyTypeLabel": "सोसायटी प्रकार",
-  "societyTypeGated": "गेटेड",
-  "societyTypeIndependent": "इंडिपेंडेंट",
-  "societyTypeCoLiving": "को-लिविंग",
-  "societyTypePg": "PG",
   "societyAmenitiesLabel": "सोसायटी सुविधाएँ",
   "societyVibeLabel": "सोसायटी वाइब",
-  "amenityPool": "स्विमिंग पूल",
-  "amenityGym": "जिम",
-  "amenityClubhouse": "क्लबहाउस",
-  "amenitySports": "स्पोर्ट्स",
-  "amenityParking": "पार्किंग",
-  "amenityPowerBackup": "पावर बैकअप",
-  "amenityWaterBackup": "वॉटर बैकअप",
-  "amenitySecurity": "सिक्योरिटी",
-  "amenityLift": "लिफ्ट",
-  "amenityCctv": "CCTV",
-  "amenityVisitorEntry": "विज़िटर एंट्री",
-  "amenityGarden": "गार्डन",
-  "vibeBachelorFriendly": "बैचलर-फ्रेंडली",
-  "vibeQuiet": "शांत और फोकस्ड",
-  "vibeActiveCommunity": "एक्टिव कम्युनिटी",
-  "vibeFamilyDominant": "फैमिली-डॉमिनेंट",
-  "vibePetFriendly": "पेट-फ्रेंडली",
-  "vibeVisitorFriendly": "विज़िटर-फ्रेंडली",
   "roomTypeLabel": "कमरे का प्रकार",
-  "roomTypeMasterBedroom": "मास्टर बेडरूम",
   "furnishingLabel": "कमरे की फर्निशिंग",
-  "furnishingBed": "बेड",
-  "furnishingWardrobe": "अलमारी",
-  "furnishingAc": "AC",
-  "furnishingGeyser": "गीज़र",
-  "furnishingStudyTable": "स्टडी टेबल",
-  "furnishingCurtains": "पर्दे",
   "roomFeaturesLabel": "कमरे की विशेषताएँ",
-  "roomFeatureBalcony": "प्राइवेट बालकनी",
-  "roomFeatureSunlight": "खिड़की से धूप",
-  "roomFeatureStorage": "स्टोरेज स्पेस",
   "roomPhotosLabel": "कमरे की फ़ोटो",
   "minPhotosRequired": "कम से कम 2 फ़ोटो ज़रूरी",
   "flatConfigLabel": "फ्लैट कॉन्फ़िगरेशन",
   "floorLabel": "मंज़िल",
   "totalFloorsLabel": "कुल मंज़िलें",
   "flatAmenitiesLabel": "फ्लैट की सुविधाएँ",
-  "amenityRefrigerator": "फ्रिज",
-  "amenityMicrowave": "माइक्रोवेव",
-  "amenityTv": "TV",
-  "amenityDiningTable": "डाइनिंग टेबल",
-  "amenitySofa": "सोफ़ा",
-  "amenityKitchenEquipped": "किचन लैग्ज़",
   "kitchenTypeLabel": "किचन प्रकार",
   "kitchenTypeVegetarian": "शाकाहारी",
   "kitchenTypeNonVegetarian": "मांसाहारी",
@@ -588,32 +444,7 @@
   "typicalDayLabel": "अपना एक दिन बताएं",
   "typicalDayHint": "मैं 7 बजे उठता हूं, 6 तक घर से काम करता हूं, डिनर बनाता हूं...",
   "ageRangeLabel": "पसंदीदा फ्लैटमेट उम्र सीमा",
-  "homeNewInCity": "{city} में नया",
-  "@homeNewInCity": {
-    "placeholders": {
-      "city": {
-        "type": "String"
-      }
-    }
-  },
   "homeMovingSoon": "जल्दी शिफ्ट हो रहे हैं",
-  "vibeAll": "सभी",
-  "vibeQuietFocused": "शांत और फोकस्ड",
-  "vibeSocialLively": "सोशल और लाइवली",
-  "vibeWorkingProf": "वर्किंग प्रोफेशनल्स",
-  "vibeStudents": "स्टूडेंट्स",
-  "vibePetHousehold": "पालतू परिवार",
-  "cityCounter": "{city} में अभी {count} लोग ढूंढ रहे हैं",
-  "@cityCounter": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "city": {
-        "type": "String"
-      }
-    }
-  },
   "waitlistTitle": "अभी लोग कम हैं",
   "waitlistSubtitle": "जब {city} में ज़्यादा फ्लैटमेट्स जुड़ेंगे तब हम सूचित करेंगे।",
   "@waitlistSubtitle": {
@@ -627,7 +458,6 @@
   "shareListingCta": "लिस्टिंग शेयर करें",
   "copyLinkAction": "लिंक कॉपी करें",
   "linkCopiedToast": "लिंक कॉपी हो गया",
-  "listingUnderReview": "लिस्टिंग समीक्षा में है",
   "postHubTitle": "आपकी लिस्टिंग",
   "postHubPostSubtitle": "मिनटों में नई रूम लिस्टिंग बनाएं",
   "manageListingsTitle": "लिस्टिंग प्रबंधित करें",
@@ -637,13 +467,8 @@
   "couldNotLoadListings": "लिस्टिंग लोड नहीं हो सकीं",
   "listingLive": "लाइव",
   "listingPaused": "रोका हुआ",
-  "listingExpired": "एक्सपायर",
-  "manageListingTitle": "लिस्टिंग मैनेज करें",
-  "boostListingCta": "लिस्टिंग बूस्ट करें",
   "pauseListingCta": "रोकें",
   "editListingCta": "संपादित करें",
-  "shareCta": "शेयर करें",
-  "verifiedFilterLabel": "वेरिफ़ाइड",
   "qnaNudgeTitle": "पहले बातचीत शुरू करें?",
   "qnaNudgeSubtitle": "बातचीत शुरू करने के लिए 3 सवालों के जवाब दें।",
   "qnaQuestion1": "आपकी आदर्श फ्लैटमेट स्थिति कैसी होनी चाहिए?",
@@ -687,10 +512,8 @@
     }
   },
   "yourNumberIsPrivate": "आपका नंबर गोपनीय रखा जाता है",
-  "privacyTitle": "गोपनीयता",
   "hideLastNameLabel": "सार्वजनिक प्रोफ़ाइल पर उपनाम छिपाएं",
   "hideExactLocationLabel": "लिस्टिंग पर सटीक लोकेशन छिपाएं",
-  "visitConfirmTitle": "इस विज़िट की पुष्टि करें?",
   "visitConfirmCta": "विज़िट पुष्टि करें",
   "visitRescheduleCta": "दूसरा समय सुझाएं",
   "visitCancelCta": "विज़िट रद्द करें",
@@ -708,54 +531,24 @@
   "videoTooShort": "वीडियो कम से कम 15 सेकंड का होना चाहिए",
   "tapToUnmute": "अनम्यूट करने के लिए टैप करें",
   "soundOn": "आवाज़ चालू",
-  "passActionLabel": "पास",
-  "likeActionLabel": "लाइक",
   "photoPendingLabel": "फ़ोटो बाकी है",
   "readReceiptSent": "भेजा गया",
-  "readReceiptDelivered": "पहुंचाया गया",
   "readReceiptRead": "पढ़ा गया",
-  "chatPollingInfo": "मैसेज अपने आप रिफ्रेश होते हैं",
-  "flatDetailsTitle": "फ्लैट विवरण",
   "notificationsTitle": "नोटिफिकेशन",
   "notificationUnreadLabel": "अपठित",
   "notificationEmpty": "अभी कोई नोटिफिकेशन नहीं है।",
   "helpSafetyTitle": "सहायता और सुरक्षा",
-  "safetyTips": "सुरक्षा सुझाव",
-  "reportProblem": "समस्या की रिपोर्ट करें",
   "contactSupport": "सहायता से संपर्क करें",
-  "communityGuidelines": "समुदाय दिशानिर्देश",
   "privacyPolicy": "गोपनीयता नीति",
   "termsOfService": "सेवा की शर्तें",
   "listingUnderReviewTitle": "लिस्टिंग समीक्षा में है",
   "underReview": "समीक्षा में है",
-  "reviewTimeline": "समीक्षा टाइमलाइन",
   "goToHomeFeed": "होम फ़ीड पर जाएं",
   "viewListing": "लिस्टिंग देखें",
   "editResubmit": "संपादित करें और फिर से भेजें",
-  "reportListing": "लिस्टिंग की रिपोर्ट करें",
-  "reportListingTitle": "इस लिस्टिंग की रिपोर्ट करें",
-  "reportListingReason": "आप यह लिस्टिंग क्यों रिपोर्ट कर रहे हैं?",
-  "reportListingSubmitted": "धन्यवाद। हम इस लिस्टिंग की समीक्षा करेंगे।",
-  "reportReasonInappropriate": "अनुपयुक्त सामग्री",
-  "reportReasonScam": "संदिग्ध घोटाला या धोखाधड़ी",
-  "reportReasonOutdated": "लिस्टिंग पुरानी या अनुपलब्ध है",
-  "reportReasonOther": "अन्य",
-  "compatibilityScore": "कंपैटिबिलिटी स्कोर",
-  "aboutMe": "मेरे बारे में",
-  "flatDetails": "फ्लैट विवरण",
-  "costsBreakdown": "लागत विवरण",
-  "moveInDate": "मूव-इन तारीख",
-  "newMatch": "नया मैच",
-  "newMessage": "नया संदेश",
   "listingApproved": "लिस्टिंग स्वीकृत",
-  "visitScheduled": "विज़िट निर्धारित",
   "faqTitle": "सामान्य प्रश्न",
   "whatHappensNext": "आगे क्या होगा",
-  "aiPreScreen": "AI प्री-स्क्रीन",
-  "manualReview": "मैन्युअल समीक्षा",
-  "youWillBeNotified": "आपको सूचित किया जाएगा",
-  "notificationChannelName": "संदेश और मैच",
-  "notificationChannelDescription": "नए संदेश, मैच और विजिट की सूचनाएं",
   "reviewTitle": "अपनी लिस्टिंग की समीक्षा करें",
   "reviewLocation": "लोकेशन",
   "reviewSociety": "सोसायटी",
@@ -764,7 +557,6 @@
   "reviewCosts": "लागत",
   "reviewAbout": "आपके बारे में और पसंदीदा फ्लैटमेट",
   "editStep": "संपादित करें",
-  "filterApplied": "फ़िल्टर लागू किए गए",
   "noListingsMatchFilters": "आपके फ़िल्टर्स से कोई लिस्टिंग नहीं मिली। उन्हें बदलकर देखें।",
   "labelWithCount": "{label} ({count})",
   "@labelWithCount": {
@@ -779,8 +571,6 @@
   },
   "listingStatusUnknown": "अज्ञात स्थिति",
   "listingRejected": "अस्वीकृत",
-  "reviewSupportText": "हम 24 घंटे के भीतर आपकी लिस्टिंग की समीक्षा करेंगे",
-  "reviewStep3Desc": "आपकी लिस्टिंग स्वीकृत और लाइव होने पर आपको सूचना मिलेगी।",
   "resendOtpCta": "OTP फिर से भेजें",
   "resendOtpCountdown": "{seconds} सेकंड में फिर से भेजें",
   "@resendOtpCountdown": {
@@ -791,16 +581,10 @@
     }
   },
   "otpAutoReadHint": "हम आपके SMS से OTP अपने आप पढ़ लेंगे।",
-  "societySectionTitle": "सोसायटी",
-  "roomSectionTitle": "कमरा",
-  "flatAndFlatmatesSectionTitle": "फ्लैट और फ्लैटमेट्स",
   "costsBreakdownSectionTitle": "लागत विवरण",
   "monthlyRentRow": "मासिक किराया",
   "securityDepositRow": "सिक्योरिटी डिपॉज़िट",
   "maintenanceRow": "मेंटेनेंस",
-  "estimatedTotalRow": "अनुमानित कुल / महीना",
-  "existingFlatmatesLabel": "मौजूदा फ्लैटमेट्स",
-  "notAvailable": "उपलब्ध नहीं",
   "perPersonCostLabel": "प्रति व्यक्ति (अनुमानित)",
   "@@settings_new_keys": {},
   "changePasswordLabel": "पासवर्ड बदलें",
@@ -811,12 +595,6 @@
   "notificationSettingsSubtitle": "चुनें कि आप कौन सी नोटिफिकेशन प्राप्त करना चाहते हैं",
   "notifNewMessages": "नए संदेश",
   "notifNewMessagesDesc": "नया संदेश मिलने पर सूचित करें",
-  "notifVisitReminders": "विजिट रिमाइंडर",
-  "notifVisitRemindersDesc": "आगामी प्रॉपर्टी विजिट के रिमाइंडर",
-  "notifNewMatches": "नए मैच",
-  "notifNewMatchesDesc": "जब कोई आपकी प्रोफ़ाइल को पसंद करे तो सूचित करें",
-  "notifListingUpdates": "लिस्टिंग अपडेट",
-  "notifListingUpdatesDesc": "आपकी लिस्टिंग व्यूज़ और रुचि के बारे में अपडेट",
   "notifPromotions": "प्रमोशन और टिप्स",
   "notifPromotionsDesc": "ऑफ़र, टिप्स और प्रोडक्ट अपडेट",
   "notifEnableAll": "सभी सक्षम करें",
@@ -838,7 +616,6 @@
   "termsAgreementConjunction": " और ",
   "@@notifications_new_keys": {},
   "@@help_safety_new_keys": {},
-  "searchHelpPlaceholder": "सहायता खोजें",
   "faqSubtitle": "सामान्य प्रश्नों के उत्तर खोजें",
   "popularTopicsLabel": "लोकप्रिय विषय",
   "popularTopicsSubtitle": "लोकप्रिय मदद विषयों का अन्वेषण करें",
@@ -847,9 +624,7 @@
   "accountProfileLabel": "खाता और प्रोफ़ाइल",
   "accountProfileSubtitle": "अपने खाते और प्रोफ़ाइल का प्रबंधन करें",
   "contactSupportSubtitle": "हमारी सहायता टीम से संपर्क करें",
-  "chatWithUsCta": "हमसे चैट करें",
   "comingSoon": "जल्द आ रहा है",
-  "replyTimeNote": "हम आमतौर पर कुछ मिनटों में उत्तर देते हैं",
   "helpFaqIntro": "360 FlatMates के सबसे सामान्य सवालों के त्वरित जवाब।",
   "helpFaqStartTitle": "मैं फ्लैटमेट ढूंढना कैसे शुरू करूं?",
   "helpFaqStartBody": "ऑनबोर्डिंग पूरी करें, शहर और बजट सेट करें, फिर Discover, Map, Swipe और Chats का उपयोग करके उपयुक्त फ्लैटमेट या लिस्टिंग से जुड़ें।",
@@ -896,7 +671,6 @@
       }
     }
   },
-  "externalLinkUnavailable": "यह लिंक नहीं खुल सका। कृपया फिर कोशिश करें।",
   "@@listing_create_new_keys": {},
   "stepLabel": "चरण",
   "stepOfLabel": "में से",
@@ -916,7 +690,6 @@
   "@@listing_review_new_keys": {},
   "listingRejectedMessage": "आपकी लिस्टिंग स्वीकृत नहीं हुई।",
   "reviewSubmittedMessage": "धन्यवाद! आपकी लिस्टिंग समीक्षा के लिए जमा कर दी गई है।",
-  "reviewListingCta": "लिस्टिंग समीक्षा करें",
   "etaHighlight": "हम 24 घंटे के भीतर आपकी लिस्टिंग की समीक्षा करेंगे",
   "step1Text": "हमारी टीम गुणवत्ता और सुरक्षा के लिए आपकी लिस्टिंग की समीक्षा करती है।",
   "step2Text": "आपकी लिस्टिंग लाइव होने पर हम आपको सूचित करेंगे।",
@@ -956,23 +729,14 @@
   "genderFilterFemale": "महिला",
   "moveInFilterLabel": "मूव-इन",
   "moveInAnytime": "कभी भी",
-  "moveInImmediate": "तुरंत",
-  "moveInWithin2Weeks": "2 सप्ताह में",
-  "moveInThisMonth": "इस महीने",
   "moveInNextMonth": "अगले महीने",
-  "moveInJustExploring": "अभी सिर्फ़ देख रहे हैं",
-  "moreFiltersLabel": "अन्य फ़िल्टर",
   "petsLabel": "पालतू",
   "petsYes": "हाँ",
   "petsNo": "नहीं",
   "petsNoPreference": "कोई प्राथमिकता नहीं",
   "smokingLabel": "धूम्रपान",
-  "smokingNo": "नहीं",
-  "smokingYes": "हाँ",
   "smokingNoPreference": "कोई प्राथमिकता नहीं",
   "drinkingLabel": "शराब",
-  "drinkingNo": "नहीं",
-  "drinkingYes": "हाँ",
   "drinkingNoPreference": "कोई प्राथमिकता नहीं",
   "searchAmenitiesFilterLabel": "सुविधाएँ",
   "searchHasLiftLabel": "लिफ्ट है",
@@ -985,14 +749,10 @@
       }
     }
   },
-  "nearbyChipLabel": "निकटस्थ",
-  "budgetPlusChipLabel": "बजट+",
   "chatInputHint": "संदेश टाइप करें...",
   "emojiCta": "इमोजी",
-  "dismissCta": "बंद करें",
   "phoneNotAvailable": "फोन नंबर उपलब्ध नहीं है",
   "emailNotAvailable": "ईमेल उपलब्ध नहीं है",
-  "emojiPickerComingSoon": "इमोजी पिकर जल्द आ रहा है",
   "preferencesTitle": "पसंद",
   "preferencesSubtitle": "हमें बताएं कि आपके लिए क्या मायने रखता है ताकि हम सही फ्लैटमेट्स और होम्स ढूंढ सकें।",
   "prefGenderLabel": "पसंदीदा जेंडर",
@@ -1001,7 +761,6 @@
   "prefPetsLabel": "पालतू जानवर",
   "prefSmokingLabel": "धूम्रपान",
   "prefDrinkingLabel": "शराब",
-  "prefMoveInLabel": "मूव-इन टाइमलाइन",
   "prefNoPreference": "कोई प्राथमिकता नहीं",
   "prefMaleOnly": "केवल पुरुष",
   "prefFemaleOnly": "केवल महिला",
@@ -1015,22 +774,14 @@
   "settingsGroupAccount": "खाता",
   "settingsGroupApp": "ऐप",
   "settingsGroupLegal": "कानूनी",
-  "qnaShareAnswers": "जवाब साझा करें",
-  "qnaSkipForNow": "अभी छोड़ें",
   "qnaVeryPrivate": "बहुत प्राइवेट",
   "qnaMostlyPrivate": "ज़्यादातर प्राइवेट",
   "qnaBalanced": "संतुलित",
   "qnaMostlySocial": "ज़्यादातर सामाजिक",
   "qnaVerySocial": "बहुत सामाजिक",
   "closeSearch": "खोज बंद करें",
-  "profileSetup": "प्रोफ़ाइल सेटअप",
   "loadMoreCta": "और देखें",
-  "loadOlderCta": "पुराने देखें",
   "startOfConversation": "आप इस बातचीत की शुरुआत पर पहुँच गए हैं",
-  "noMoreListingsLabel": "आपने सभी मैच देख लिए हैं।",
-  "noMoreVisitsLabel": "दिखाने के लिए और विज़िट नहीं हैं।",
-  "noMoreNotificationsLabel": "आप पूरी तरह अपडेट हैं।",
-  "noMoreBlockedUsersLabel": "और कोई ब्लॉक किए गए उपयोगकर्ता नहीं हैं।",
   "moveInCountdownBadge": "{days} दिनों में शिफ्ट",
   "@moveInCountdownBadge": {
     "placeholders": {
@@ -1040,15 +791,10 @@
     }
   },
   "moveInToday": "आज शिफ्ट",
-  "vibeSocial": "सोशल और लाइवली",
-  "vibeProfessional": "प्रोफेशनल्स",
-  "vibeStudent": "स्टूडेंट्स",
-  "vibePet": "पालतू परिवार",
   "aboutThisFlatSection": "इस फ्लैट के बारे में",
   "shortlistCta": "लाइक",
   "contactCta": "संपर्क करें",
   "postedOnLabel": "पोस्ट की गई",
-  "verifiedListingLabel": "वेरिफ़ाइड लिस्टिंग",
   "addPhotosTitle": "फ़ोटो जोड़ें",
   "addPhotosTips": "सुझाव",
   "addPhotosInstruction": "ज़्यादा मैच पाने के लिए कमरे और कॉमन एरिया की साफ़ फ़ोटो जोड़ें।",
@@ -1082,11 +828,9 @@
     }
   },
   "locationSelectionTitle": "अपनी पसंदीदा लोकेशन चुनें",
-  "searchLocationPlaceholder": "लोकेशन खोजें",
   "useCurrentLocation": "मेरी वर्तमान लोकेशन का उपयोग करें",
   "detectingLocation": "लोकेशन पता कर रहे हैं...",
   "popularCitiesLabel": "लोकप्रिय शहर",
-  "noLocationsAvailable": "कोई लोकेशन उपलब्ध नहीं",
   "clusterListingsTitle": "इस क्षेत्र में लिस्टिंग",
   "clusterListingsCount": "{count} लिस्टिंग",
   "@clusterListingsCount": {
@@ -1110,8 +854,6 @@
   },
   "matchSendMessage": "संदेश भेजें",
   "matchKeepSwiping": "स्वाइप करते रहें",
-  "swipeNoMoreProfiles": "और प्रोफ़ाइल नहीं हैं",
-  "swipeCheckBackLater": "नए मैच के लिए बाद में देखें",
   "swipeLikeLabel": "पसंद",
   "swipeNopeLabel": "नहीं",
   "failedToLoadProfiles": "प्रोफ़ाइल लोड नहीं हो सकीं",
@@ -1123,14 +865,10 @@
   "noDescriptionAvailable": "कोई विवरण उपलब्ध नहीं।",
   "flexibleLabel": "लचीला",
   "recentlyLabel": "हाल ही में",
-  "safetyCheckedLabel": "सुरक्षा जाँच की गई",
   "couldNotLoadListing": "लिस्टिंग लोड नहीं हो सकी",
-  "startAConversation": "बातचीत शुरू करें",
-  "sayHelloOrIcebreaker": "नमस्ते कहें या आइसब्रेकर इस्तेमाल करें",
   "noMessagesYet": "अभी कोई संदेश नहीं...",
   "noMessagesYetHint": "संदेश भेजें या नीचे दिए गए आइसब्रेकर्स पर टैप करें।",
   "messagesArePrivate": "संदेश निजी हैं",
-  "viewLabel": "देखें",
   "byOwnerLabel": "{name} द्वारा",
   "@byOwnerLabel": {
     "placeholders": {
@@ -1145,7 +883,6 @@
   "failedToReportUser": "उपयोगकर्ता की रिपोर्ट करना विफल हुआ। कृपया फिर से प्रयास करें।",
   "failedToUnmatch": "अनमैच करना विफल हुआ। कृपया फिर से प्रयास करें।",
   "failedToSendPhoto": "फ़ोटो भेजना विफल हुआ। कृपया फिर से प्रयास करें।",
-  "couldNotLoadVisits": "विज़िट लोड नहीं हो सकीं",
   "blockedUsersAppearHere": "जिन्हें आप ब्लॉक करेंगे वे यहां दिखेंगे",
   "couldNotLoadBlockedUsers": "ब्लॉक किए गए उपयोगकर्ता लोड नहीं हो सके",
   "passwordRuleMinLength": "कम से कम 8 अक्षर",
@@ -1154,9 +891,6 @@
   "safetyIsPriority": "आपकी सुरक्षा हमारी प्राथमिकता है",
   "supportAvailable247": "सहायता 24/7 उपलब्ध",
   "notificationsEmptySubtitle": "आपके मैच, विज़िट और लिस्टिंग की सूचनाएं यहां दिखेंगी",
-  "couldNotLoadNotifications": "नोटिफिकेशन लोड नहीं हो सके",
-  "yesterdayLabel": "कल",
-  "daysAgoLabel": "दिन पहले",
   "notificationNoAction": "इस नोटिफिकेशन के लिए कोई कार्रवाई उपलब्ध नहीं है",
   "submittedLabel": "जमा किया गया",
   "underReviewStepLabel": "समीक्षा में है",
@@ -1169,7 +903,6 @@
   "expiredStatus": "समाप्त",
   "notificationsTooltip": "नोटिफिकेशन",
   "chatTooltip": "चैट",
-  "listingStatsTitle": "लिस्टिंग आँकड़े",
   "viewsStatLabel": "व्यूज़",
   "likesStatLabel": "लाइक्स",
   "matchesStatLabel": "मैच",
@@ -1182,7 +915,6 @@
       }
     }
   },
-  "boostAction": "बूस्ट",
   "viewStatsAction": "आँकड़े देखें ({count})",
   "@viewStatsAction": {
     "placeholders": {
@@ -1210,9 +942,7 @@
   "noConversations": "अभी कोई चैट नहीं",
   "startChatWithMatch": "बातचीत शुरू करने के लिए कुछ प्रोफ़ाइल लाइक करें।",
   "matchAction": "मैच करें",
-  "waitingForResponse": "प्रतीक्षा",
   "matchCreateFailed": "मैच नहीं बन सका। फिर से प्रयास करें।",
-  "couldNotLoadConversations": "बातचीत लोड नहीं हो सकी",
   "downloadToConnect": "जुड़ने के लिए 360 फ्लैटमेट्स डाउनलोड करें",
   "findYourFlatmateShare": "360 फ्लैटमेट्स पर अपना फ्लैटमेट ढूंढें!",
   "checkOutListingShare": "360 फ्लैटमेट्स पर इस लिस्टिंग को देखें!",
@@ -1423,11 +1153,6 @@
   "invalidConversationId": "यह चैट लिंक टूटा हुआ है।",
   "youAreOffline": "आप ऑफ़लाइन हैं। अपना कनेक्शन जांचें।",
   "visitScheduledNotificationFailed": "यात्रा शेड्यूल की गई! सूचना भेजी नहीं जा सकी।",
-  "bootstrapErrorRetry": "कुछ गलत हो गया। पुनः प्रयास करें।",
-  "boostListingTitle": "लिस्टिंग बूस्ट करें",
-  "boostListingSubtitle": "आपकी लिस्टिंग अगले 24 घंटों के लिए अधिक लोगों को दिखाई जाएगी।",
-  "boostNowCta": "अभी बूस्ट करें",
-  "listingBoosted": "लिस्टिंग 24 घंटों के लिए बूस्ट की गई!",
   "pausedStatus": "रोका हुआ",
   "renewAction": "नवीनीकरण",
   "refreshProfilesCta": "प्रोफ़ाइल रीफ़्रेश करें",
@@ -1447,7 +1172,6 @@
   "locationPickerTitle": "लोकेशन चुनें",
   "locationPickerSearchHint": "क्षेत्र, लोकैलिटी, शहर खोजें...",
   "matchingCitiesLabel": "मेल खाते शहर",
-  "noCitiesFound": "कोई शहर नहीं मिला",
   "moreCitiesLabel": "अन्य शहर",
   "searchRadiusLabel": "खोज त्रिज्या",
   "distanceKmLabel": "{distance} किमी",
@@ -1490,27 +1214,9 @@
     }
   },
   "availableNowLabel": "अभी उपलब्ध",
-  "availableLabel": "उपलब्ध",
-  "availableFromShort": "{date} से",
-  "@availableFromShort": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "availableFromFull": "{date} से उपलब्ध",
-  "@availableFromFull": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "genderSuffixMaleOnly": "केवल पुरुष",
   "genderSuffixFemaleOnly": "केवल महिला",
   "genderSuffixAny": "कोई भी जेंडर",
-  "activeRecentlyLabel": "हाल ही में सक्रिय",
   "couldNotLoadContent": "सामग्री लोड नहीं हो सकी।",
   "@@app_infra_keys": {},
   "forceUpdateTitle": "अपडेट ज़रूरी है",
@@ -1530,16 +1236,12 @@
     }
   },
   "patchLabel": "पैच {number}",
-  "maintenanceTitle": "मेंटेनेंस चल रहा है",
-  "maintenanceMessage": "हम चीज़ें बेहतर बना रहे हैं। कृपया कुछ देर बाद दोबारा देखें।",
-  "maintenanceRetry": "फिर से जांचें",
   "deleteAccountCta": "खाता हटाएं",
   "deleteAccountTitle": "अपना खाता हटाएं",
   "deleteAccountWarning": "यह कार्रवाई स्थायी है और इसे पूर्ववत नहीं किया जा सकता। आपका सारा डेटा जिसमें प्रोफ़ाइल, लिस्टिंग, चैट और मैच शामिल हैं, स्थायी रूप से हटा दिया जाएगा।",
   "deleteAccountConfirmLabel": "पुष्टि करने के लिए DELETE टाइप करें",
   "deleteAccountConfirmHint": "DELETE टाइप करें",
   "deleteAccountButton": "मेरा खाता हटाएं",
-  "deleteAccountCancelled": "खाता हटाना रद्द किया गया।",
   "deleteAccountFailed": "खाता हटाने में विफल। कृपया पुनः प्रयास करें या सहायता से संपर्क करें।",
   "forgotPasswordTitle": "पासवर्ड भूल गए",
   "forgotPasswordSubtitle": "अपना फोन नंबर दर्ज करें और हम पासवर्ड रीसेट करने के लिए OTP भेजेंगे।",
@@ -1556,8 +1258,6 @@
   "forgotPasswordCta": "पासवर्ड भूल गए?",
   "noAccountCta": "खाता नहीं है?",
   "passwordResetSuccess": "पासवर्ड सफलतापूर्वक रीसेट किया गया। कृपया साइन इन करें।",
-  "phoneNotRegistered": "यह फोन नंबर पंजीकृत नहीं है।",
-  "loginWithPasswordCta": "पासवर्ड से लॉगिन करें",
   "reportABug": "बग की रिपोर्ट करें",
   "reportABugSubtitle": "कुछ काम नहीं कर रहा? हमें बताएं।",
   "requestAFeature": "फीचर का अनुरोध करें",
@@ -1586,12 +1286,7 @@
   "feedbackSubmitCta": "सबमिट करें",
   "feedbackSubmitSuccess": "आपकी प्रतिक्रिया के लिए धन्यवाद!",
   "profileUpdated": "प्रोफ़ाइल सफलतापूर्वक अपडेट की गई",
-  "listingPublished": "लिस्टिंग सफलतापूर्वक प्रकाशित हुई",
   "listingResumed": "लिस्टिंग फिर से शुरू की गई",
-  "shortlisted": "लाइक किया गया",
-  "shortlistRemoved": "लाइक हटाया गया",
-  "contactRequestSentToast": "संपर्क अनुरोध भेजा गया",
-  "listingLabel": "लिस्टिंग",
   "liveBadge": "लाइव",
   "floorPlanSectionTitle": "फ़्लोर प्लान",
   "tapToZoomHint": "ज़ूम करने के लिए टैप करें",
@@ -1615,7 +1310,6 @@
   "visitFromDetailPageNote": "इस प्रॉपर्टी में रुचि। लिस्टिंग पेज से शेड्यूल किया गया।",
   "readMoreCta": "और पढ़ें",
   "showLessCta": "कम दिखाएं",
-  "viewProfileCta": "प्रोफ़ाइल देखें",
   "visitScheduledBanner": "आपकी विज़िट {date} को है",
   "@visitScheduledBanner": {
     "placeholders": {
@@ -1625,23 +1319,13 @@
     }
   },
   "thePlaceSectionTitle": "जगह",
-  "peopleSectionTitle": "लोग",
   "estimatedTotalLabel": "अनुमानित कुल",
   "perMonthSuffix": "/महीना",
-  "viewOnMapLabel": "नक्शे पर देखें",
   "andNMore": "+{count} और",
   "@andNMore": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "trendingNeighborhoodsIn": "{city} में ट्रेंडिंग",
-  "@trendingNeighborhoodsIn": {
-    "placeholders": {
-      "city": {
-        "type": "String"
       }
     }
   },
@@ -1673,12 +1357,9 @@
   "lifestyleDimSleep": "नींद",
   "lifestyleDimCleanliness": "साफ़-सफ़ाई",
   "lifestyleDimFood": "खाना",
-  "lifestyleDimSmoking": "धूम्रपान",
-  "lifestyleDimDrinking": "शराब",
   "lifestyleDimGuests": "मेहमान",
   "lifestyleDimWork": "काम",
   "lifestyleDimParty": "पार्टियाँ",
-  "societyVibesLabel": "सोसाइटी वाइब्स",
   "roomFeaturesLabel": "कमरे की सुविधाएँ",
   "availableFromLabel": "उपलब्धता",
   "dealBreakersCountBadge": "{count} डील-ब्रेकर्स",
@@ -1787,12 +1468,6 @@
       "amount": { "type": "String" }
     }
   },
-  "distanceAway": "{km} किमी दूर",
-  "@distanceAway": {
-    "placeholders": {
-      "km": { "type": "String" }
-    }
-  },
   "listedByLabel": "{name} द्वारा सूचीबद्ध",
   "@listedByLabel": {
     "placeholders": {
@@ -1826,8 +1501,6 @@
   "dateOfBirthHelper": "आपकी आयु 18 वर्ष या अधिक होनी चाहिए",
   "dateOfBirthPickerTitle": "अपनी जन्म तिथि चुनें",
 
-  "onboardingBannerTitle": "मैचिंग शुरू करने के लिए अपनी प्रोफ़ाइल पूरी करें",
-  "onboardingBannerCta": "सेटअप जारी रखें",
   "onboardingStepsRemaining": "{count} चरण शेष",
   "@onboardingStepsRemaining": {
     "placeholders": {

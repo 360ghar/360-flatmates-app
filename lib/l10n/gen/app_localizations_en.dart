@@ -37,13 +37,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelCta => 'Cancel';
 
   @override
-  String get enterPhoneTitle => 'Enter your phone number';
-
-  @override
-  String get enterPhoneSubtitle =>
-      'Sign in or create an account to get started.';
-
-  @override
   String get authEntryTitle => 'Welcome';
 
   @override
@@ -64,12 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneNumberLabel => 'Phone number';
-
-  @override
-  String get loginWithPassword => 'Login with password';
-
-  @override
-  String get continueWithOtp => 'Continue with OTP';
 
   @override
   String get addPhoneTitle => 'Add your phone number';
@@ -114,9 +101,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpTitle => 'Verify OTP';
 
   @override
-  String get otpCodeLabel => 'OTP code';
-
-  @override
   String get verifyOtpCta => 'Verify';
 
   @override
@@ -125,13 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discoverTitle => 'Discover';
-
-  @override
   String get emptyListings => 'No flatmate listings are available right now.';
-
-  @override
-  String get homeGreeting => 'Afternoon';
 
   @override
   String get homeGreetingMorning => 'Morning';
@@ -144,23 +122,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeGuestName => 'there';
-
-  @override
-  String homeSubtitle(String city) {
-    return 'Find your next flatmate in $city';
-  }
-
-  @override
-  String homeMarketInsight(int count) {
-    return '$count verified people are actively looking nearby';
-  }
-
-  @override
-  String get homeMarketInsightCta => 'View active seekers';
-
-  @override
-  String get homeLocationFallback =>
-      'Set your city and locality to personalize discovery.';
 
   @override
   String get locationUpdated => 'Location updated';
@@ -180,14 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSearchHint => 'Search area, budget, flatmate...';
 
   @override
-  String get searchMapHint => 'Search location, sector, society...';
-
-  @override
   String get homePickedForYou => 'Best matches for you';
-
-  @override
-  String get homePickedSubtitle =>
-      'Top flats that match your preferences and vibe';
 
   @override
   String get homeNoResults => 'No listings match those filters.';
@@ -216,28 +170,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeAreaValue(String area) {
-    return '$area sq.ft';
-  }
-
-  @override
   String homeMoveInValue(String date) {
     return 'Move-in: $date';
   }
 
   @override
-  String homeInterestCount(int count) {
-    return '$count interested';
-  }
-
-  @override
   String get badgeNew => 'New';
-
-  @override
-  String get badgePopular => 'Popular';
-
-  @override
-  String get badgeTrending => 'Trending';
 
   @override
   String unreadMessagesCount(int count) {
@@ -256,11 +194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String monthlyRentHeadline(String amount) {
-    return '₹$amount / month';
-  }
-
-  @override
   String get contactRequestSent =>
       'Interest sent. The owner can now chat with you.';
 
@@ -273,12 +206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get likeListingCta => 'Like listing';
-
-  @override
-  String get likesChatTitle => 'Inbox';
-
-  @override
   String get likesTabLabel => 'Likes You';
 
   @override
@@ -286,12 +213,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatsTabLabel => 'Chats';
-
-  @override
-  String get likesIncomingLabel => 'You matched. Start the conversation.';
-
-  @override
-  String get emptyLikes => 'No new likes yet.';
 
   @override
   String get chatsTitle => 'Chats';
@@ -311,27 +232,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String yearsOldLabel(int age) {
-    return '$age years';
-  }
-
-  @override
-  String get emptyChats => 'No conversations yet.';
-
-  @override
-  String get chatReady => 'Your chat is ready when you are.';
-
-  @override
-  String get messageHint => 'Type a message...';
-
-  @override
   String get sendCta => 'Send';
 
   @override
   String get messageAttachment => 'Attachment';
-
-  @override
-  String get openConversationCta => 'Open conversation';
 
   @override
   String get todayLabel => 'Today';
@@ -350,9 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track your flat visits and meetups in one place.';
 
   @override
-  String get visitsTitle => 'Visits';
-
-  @override
   String get emptyVisits => 'No visits scheduled yet.';
 
   @override
@@ -368,12 +269,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleVisitCta => 'Schedule visit';
 
   @override
-  String get profilePageTitle => 'Me';
-
-  @override
-  String get profileTitle => 'Profile & Settings';
-
-  @override
   String profileStrengthTitle(int percent) {
     return 'Profile strength: $percent%';
   }
@@ -381,9 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileStrengthSubtitle =>
       'Complete 2 steps to get 3x more responses';
-
-  @override
-  String get completeProfileCta => 'Complete profile';
 
   @override
   String get discoverySectionLabel => 'Discovery';
@@ -398,19 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileFallbackName => 'Your Flatmates profile';
 
   @override
-  String get profileStatListings => 'Listings';
-
-  @override
-  String get profileStatChats => 'Chats';
-
-  @override
-  String get profileStatUnread => 'Unread';
-
-  @override
   String get profileMenuVisits => 'My Schedule';
-
-  @override
-  String get profileMenuLikesChat => 'Matches & Chat';
 
   @override
   String get profileMenuPostListing => 'Post Listing';
@@ -485,9 +365,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localityLabel => 'Locality';
 
   @override
-  String get subLocalityLabel => 'Sub-locality';
-
-  @override
   String get budgetMinLabel => 'Budget min';
 
   @override
@@ -503,12 +380,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bioLabel => 'Bio';
 
   @override
-  String get descriptionLabel => 'Description';
-
-  @override
-  String get listingTitleLabel => 'Listing title';
-
-  @override
   String get monthlyRentInputLabel => 'Monthly rent';
 
   @override
@@ -516,15 +387,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceLabel => 'Maintenance';
-
-  @override
-  String get areaSqftLabel => 'Area (sq.ft)';
-
-  @override
-  String get bedroomsLabel => 'Bedrooms';
-
-  @override
-  String get bathroomsLabel => 'Bathrooms';
 
   @override
   String get genderPreferenceLabel => 'Preferred gender';
@@ -554,19 +416,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitStatusCancelled => 'Cancelled';
 
   @override
-  String get sharingTypeLabel => 'Room type';
-
-  @override
   String get sharingPrivateRoom => 'Private room';
 
   @override
   String get sharingSharedRoom => 'Shared room';
-
-  @override
-  String get featuresLabel => 'Features';
-
-  @override
-  String get featuresHint => 'Example: furnished, wifi, balcony';
 
   @override
   String get featureFurnished => 'Furnished';
@@ -593,9 +446,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureWashingMachine => 'Washing machine';
 
   @override
-  String get mainImageUrlLabel => 'Main image URL';
-
-  @override
   String get availableFromLabel => 'Available from';
 
   @override
@@ -609,19 +459,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postListingCta => 'List your space in minutes';
-
-  @override
-  String get postListingSubtitle =>
-      'Add your room with photos, rent and move-in date.';
-
-  @override
-  String get postListingBasics => 'Basics';
-
-  @override
-  String get postListingPricing => 'Pricing';
-
-  @override
-  String get postListingDetails => 'Details';
 
   @override
   String get publishListingCta => 'Publish listing';
@@ -639,15 +476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsProfileSection => 'Profile';
-
-  @override
-  String get settingsAppearanceSection => 'Appearance';
-
-  @override
-  String get settingsSessionSection => 'Session';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -657,9 +485,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLikesChat => 'Inbox';
 
   @override
-  String get navSchedule => 'Schedule';
-
-  @override
   String get navPost => 'Post';
 
   @override
@@ -667,9 +492,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfile => 'Me';
-
-  @override
-  String get navVisits => 'Visits';
 
   @override
   String get onboardingGetStarted => 'Get Started';
@@ -724,10 +546,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get modeRoomPosterDesc =>
       'I want to list my flat or find a flatmate to fill a spare room.';
-
-  @override
-  String get modeSeekerDesc =>
-      'I\'m looking for a flatmate to search for a place together';
 
   @override
   String get modeCoHunterDesc =>
@@ -957,29 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifestyleQuizTitle => 'Lifestyle preferences';
 
   @override
-  String get emptySwipeDeck =>
-      'No more profiles to show right now. Check back later!';
-
-  @override
-  String get tapToSeeMore => 'View full profile';
-
-  @override
-  String get whyThisMatchWorks => 'Why this match works';
-
-  @override
-  String get tapToCollapse => 'Tap to collapse';
-
-  @override
-  String get aboutMeSection => 'About me';
-
-  @override
-  String get noBioYet => 'No bio yet.';
-
-  @override
   String get compatibilityBreakdown => 'Compatibility breakdown';
-
-  @override
-  String get budgetLabel => 'Budget';
 
   @override
   String get blockConfirmTitle => 'Block this person?';
@@ -1032,13 +828,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unmatchCta => 'Unmatch';
 
   @override
-  String get icebreakerTitle => 'Break the ice';
-
-  @override
   String get backCta => 'Back';
-
-  @override
-  String get listingBuilderTitle => 'Post your space';
 
   @override
   String get listingStepLocation => 'Property location';
@@ -1068,115 +858,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get societyTypeLabel => 'Society type';
 
   @override
-  String get societyTypeGated => 'Gated';
-
-  @override
-  String get societyTypeIndependent => 'Independent';
-
-  @override
-  String get societyTypeCoLiving => 'Co-living';
-
-  @override
-  String get societyTypePg => 'PG';
-
-  @override
   String get societyAmenitiesLabel => 'Society amenities';
 
   @override
   String get societyVibeLabel => 'Society vibe';
 
   @override
-  String get amenityPool => 'Pool';
-
-  @override
-  String get amenityGym => 'Gym';
-
-  @override
-  String get amenityClubhouse => 'Clubhouse';
-
-  @override
-  String get amenitySports => 'Sports';
-
-  @override
-  String get amenityParking => 'Parking';
-
-  @override
-  String get amenityPowerBackup => 'Power backup';
-
-  @override
-  String get amenityWaterBackup => 'Water backup';
-
-  @override
-  String get amenitySecurity => 'Security';
-
-  @override
-  String get amenityLift => 'Lift';
-
-  @override
-  String get amenityCctv => 'CCTV';
-
-  @override
-  String get amenityVisitorEntry => 'Visitor entry';
-
-  @override
-  String get amenityGarden => 'Garden';
-
-  @override
-  String get vibeBachelorFriendly => 'Bachelor-friendly';
-
-  @override
-  String get vibeQuiet => 'Quiet & Focused';
-
-  @override
-  String get vibeActiveCommunity => 'Active community';
-
-  @override
-  String get vibeFamilyDominant => 'Family-dominant';
-
-  @override
-  String get vibePetFriendly => 'Pet-friendly';
-
-  @override
-  String get vibeVisitorFriendly => 'Visitor-friendly';
-
-  @override
   String get roomTypeLabel => 'Room type';
-
-  @override
-  String get roomTypeMasterBedroom => 'Master bedroom';
 
   @override
   String get furnishingLabel => 'Room furnishing';
 
   @override
-  String get furnishingBed => 'Bed';
-
-  @override
-  String get furnishingWardrobe => 'Wardrobe';
-
-  @override
-  String get furnishingAc => 'AC';
-
-  @override
-  String get furnishingGeyser => 'Geyser';
-
-  @override
-  String get furnishingStudyTable => 'Study table';
-
-  @override
-  String get furnishingCurtains => 'Curtains';
-
-  @override
   String get roomFeaturesLabel => 'Room features';
-
-  @override
-  String get roomFeatureBalcony => 'Private balcony';
-
-  @override
-  String get roomFeatureSunlight => 'Window with sunlight';
-
-  @override
-  String get roomFeatureStorage => 'Storage space';
 
   @override
   String get roomPhotosLabel => 'Room photos';
@@ -1195,24 +889,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flatAmenitiesLabel => 'Flat amenities';
-
-  @override
-  String get amenityRefrigerator => 'Refrigerator';
-
-  @override
-  String get amenityMicrowave => 'Microwave';
-
-  @override
-  String get amenityTv => 'TV';
-
-  @override
-  String get amenityDiningTable => 'Dining table';
-
-  @override
-  String get amenitySofa => 'Sofa';
-
-  @override
-  String get amenityKitchenEquipped => 'Kitchen equipped';
 
   @override
   String get kitchenTypeLabel => 'Kitchen type';
@@ -1327,35 +1003,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ageRangeLabel => 'Preferred flatmate age range';
 
   @override
-  String homeNewInCity(String city) {
-    return 'New in $city';
-  }
-
-  @override
   String get homeMovingSoon => 'Moving soon';
-
-  @override
-  String get vibeAll => 'All';
-
-  @override
-  String get vibeQuietFocused => 'Quiet & Focused';
-
-  @override
-  String get vibeSocialLively => 'Social & Lively';
-
-  @override
-  String get vibeWorkingProf => 'Working Professionals';
-
-  @override
-  String get vibeStudents => 'Students';
-
-  @override
-  String get vibePetHousehold => 'Pet Household';
-
-  @override
-  String cityCounter(int count, String city) {
-    return '$count people looking in $city right now';
-  }
 
   @override
   String get waitlistTitle => 'Not enough people yet';
@@ -1378,19 +1026,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkCopiedToast => 'Link copied';
 
   @override
-  String get listingUnderReview => 'Listing under review';
-
-  @override
   String get listingLive => 'Live';
 
   @override
   String get listingPaused => 'Paused';
-
-  @override
-  String get listingExpired => 'Expired';
-
-  @override
-  String get manageListingTitle => 'Manage listing';
 
   @override
   String get postHubTitle => 'Your listings';
@@ -1418,19 +1057,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadListings => 'Could not load listings';
 
   @override
-  String get boostListingCta => 'Boost listing';
-
-  @override
   String get pauseListingCta => 'Pause';
 
   @override
   String get editListingCta => 'Edit';
-
-  @override
-  String get shareCta => 'Share';
-
-  @override
-  String get verifiedFilterLabel => 'Verified';
 
   @override
   String get qnaNudgeTitle => 'Break the ice first?';
@@ -1500,16 +1130,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourNumberIsPrivate => 'Your number is kept private';
 
   @override
-  String get privacyTitle => 'Privacy';
-
-  @override
   String get hideLastNameLabel => 'Hide last name on public profile';
 
   @override
   String get hideExactLocationLabel => 'Hide exact location on listings';
-
-  @override
-  String get visitConfirmTitle => 'Confirm this visit?';
 
   @override
   String get visitConfirmCta => 'Confirm visit';
@@ -1564,28 +1188,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundOn => 'Sound on';
 
   @override
-  String get passActionLabel => 'Pass';
-
-  @override
-  String get likeActionLabel => 'Like';
-
-  @override
   String get photoPendingLabel => 'Photo pending';
 
   @override
   String get readReceiptSent => 'Sent';
 
   @override
-  String get readReceiptDelivered => 'Delivered';
-
-  @override
   String get readReceiptRead => 'Read';
-
-  @override
-  String get chatPollingInfo => 'Messages refresh automatically';
-
-  @override
-  String get flatDetailsTitle => 'Flat details';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -1600,16 +1209,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSafetyTitle => 'Help & Safety';
 
   @override
-  String get safetyTips => 'Safety tips';
-
-  @override
-  String get reportProblem => 'Report a problem';
-
-  @override
   String get contactSupport => 'Contact support';
-
-  @override
-  String get communityGuidelines => 'Community guidelines';
 
   @override
   String get privacyPolicy => 'Privacy policy';
@@ -1624,9 +1224,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get underReview => 'Under Review';
 
   @override
-  String get reviewTimeline => 'Review timeline';
-
-  @override
   String get goToHomeFeed => 'Go to Home Feed';
 
   @override
@@ -1636,78 +1233,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editResubmit => 'Edit & Resubmit';
 
   @override
-  String get reportListing => 'Report listing';
-
-  @override
-  String get reportListingTitle => 'Report this listing';
-
-  @override
-  String get reportListingReason => 'Why are you reporting this listing?';
-
-  @override
-  String get reportListingSubmitted =>
-      'Thank you. We will review this listing.';
-
-  @override
-  String get reportReasonInappropriate => 'Inappropriate content';
-
-  @override
-  String get reportReasonScam => 'Suspected scam or fraud';
-
-  @override
-  String get reportReasonOutdated => 'Listing is outdated or unavailable';
-
-  @override
-  String get reportReasonOther => 'Other';
-
-  @override
-  String get compatibilityScore => 'Compatibility score';
-
-  @override
-  String get aboutMe => 'About me';
-
-  @override
-  String get flatDetails => 'Flat details';
-
-  @override
-  String get costsBreakdown => 'Costs breakdown';
-
-  @override
-  String get moveInDate => 'Move-in date';
-
-  @override
-  String get newMatch => 'New match';
-
-  @override
-  String get newMessage => 'New message';
-
-  @override
   String get listingApproved => 'Listing approved';
-
-  @override
-  String get visitScheduled => 'Visit scheduled';
 
   @override
   String get faqTitle => 'FAQ';
 
   @override
   String get whatHappensNext => 'What happens next';
-
-  @override
-  String get aiPreScreen => 'AI pre-screen';
-
-  @override
-  String get manualReview => 'Manual review';
-
-  @override
-  String get youWillBeNotified => 'You\'ll be notified';
-
-  @override
-  String get notificationChannelName => 'Messages & Matches';
-
-  @override
-  String get notificationChannelDescription =>
-      'Notifications for new messages, matches, and visits';
 
   @override
   String get reviewTitle => 'Review your listing';
@@ -1734,9 +1266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editStep => 'Edit';
 
   @override
-  String get filterApplied => 'Filters applied';
-
-  @override
   String get noListingsMatchFilters =>
       'No listings match your filters. Try adjusting them.';
 
@@ -1752,13 +1281,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingRejected => 'Rejected';
 
   @override
-  String get reviewSupportText => 'We\'ll review your listing within 24 hours';
-
-  @override
-  String get reviewStep3Desc =>
-      'You\'ll receive a notification once your listing is approved and live.';
-
-  @override
   String get resendOtpCta => 'Resend OTP';
 
   @override
@@ -1768,15 +1290,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpAutoReadHint => 'We\'ll auto-detect the OTP from your SMS.';
-
-  @override
-  String get societySectionTitle => 'The Society';
-
-  @override
-  String get roomSectionTitle => 'The Room';
-
-  @override
-  String get flatAndFlatmatesSectionTitle => 'The Flat & Flatmates';
 
   @override
   String get costsBreakdownSectionTitle => 'Costs Breakdown';
@@ -1789,15 +1302,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceRow => 'Maintenance';
-
-  @override
-  String get estimatedTotalRow => 'Estimated total / month';
-
-  @override
-  String get existingFlatmatesLabel => 'Existing flatmates';
-
-  @override
-  String get notAvailable => 'Not specified';
 
   @override
   String get perPersonCostLabel => 'Per person (approx.)';
@@ -1827,27 +1331,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifNewMessagesDesc =>
       'Get notified when you receive a new message';
-
-  @override
-  String get notifVisitReminders => 'Visit Reminders';
-
-  @override
-  String get notifVisitRemindersDesc =>
-      'Reminders for upcoming property visits';
-
-  @override
-  String get notifNewMatches => 'New Matches';
-
-  @override
-  String get notifNewMatchesDesc =>
-      'Get notified when someone likes your profile';
-
-  @override
-  String get notifListingUpdates => 'Listing Updates';
-
-  @override
-  String get notifListingUpdatesDesc =>
-      'Updates about your listing views and interest';
 
   @override
   String get notifPromotions => 'Promotions & Tips';
@@ -1907,9 +1390,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsAgreementConjunction => ' and ';
 
   @override
-  String get searchHelpPlaceholder => 'Search for help';
-
-  @override
   String get faqSubtitle => 'Find answers to common questions';
 
   @override
@@ -1934,13 +1414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactSupportSubtitle => 'Get in touch with our support team';
 
   @override
-  String get chatWithUsCta => 'Chat with Us';
-
-  @override
   String get comingSoon => 'Coming soon';
-
-  @override
-  String get replyTimeNote => 'We usually reply in a few minutes';
 
   @override
   String get helpFaqIntro =>
@@ -2082,10 +1556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalLinkUnavailable =>
-      'Could not open this link. Please try again.';
-
-  @override
   String get stepLabel => 'Step';
 
   @override
@@ -2133,9 +1603,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reviewSubmittedMessage =>
       'Thank you! Your listing has been submitted for review.';
-
-  @override
-  String get reviewListingCta => 'Review Listing';
 
   @override
   String get etaHighlight => 'We\'ll review your listing within 24 hours';
@@ -2228,22 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveInAnytime => 'Anytime';
 
   @override
-  String get moveInImmediate => 'Immediate';
-
-  @override
-  String get moveInWithin2Weeks => 'Within 2 Weeks';
-
-  @override
-  String get moveInThisMonth => 'This Month';
-
-  @override
   String get moveInNextMonth => 'Next Month';
-
-  @override
-  String get moveInJustExploring => 'Just Exploring';
-
-  @override
-  String get moreFiltersLabel => 'More Filters';
 
   @override
   String get petsLabel => 'Pets';
@@ -2261,22 +1713,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smokingLabel => 'Smoking';
 
   @override
-  String get smokingNo => 'No';
-
-  @override
-  String get smokingYes => 'Yes';
-
-  @override
   String get smokingNoPreference => 'No Preference';
 
   @override
   String get drinkingLabel => 'Drinking';
-
-  @override
-  String get drinkingNo => 'No';
-
-  @override
-  String get drinkingYes => 'Yes';
 
   @override
   String get drinkingNoPreference => 'No Preference';
@@ -2296,28 +1736,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nearbyChipLabel => 'Nearby';
-
-  @override
-  String get budgetPlusChipLabel => 'Budget+';
-
-  @override
   String get chatInputHint => 'Type a message...';
 
   @override
   String get emojiCta => 'Emoji';
 
   @override
-  String get dismissCta => 'Dismiss';
-
-  @override
   String get phoneNotAvailable => 'Phone number not available';
 
   @override
   String get emailNotAvailable => 'Email not available';
-
-  @override
-  String get emojiPickerComingSoon => 'Emoji picker coming soon';
 
   @override
   String get preferencesTitle => 'Preferences';
@@ -2343,9 +1771,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefDrinkingLabel => 'Drinking';
-
-  @override
-  String get prefMoveInLabel => 'Move-in Timeline';
 
   @override
   String get prefNoPreference => 'No Preference';
@@ -2387,12 +1812,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupLegal => 'Legal';
 
   @override
-  String get qnaShareAnswers => 'Share Answers';
-
-  @override
-  String get qnaSkipForNow => 'Skip for now';
-
-  @override
   String get qnaVeryPrivate => 'Very private';
 
   @override
@@ -2411,9 +1830,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeSearch => 'Close search';
 
   @override
-  String get profileSetup => 'Profile Setup';
-
-  @override
   String get aboutThisFlatSection => 'About this Flat';
 
   @override
@@ -2426,27 +1842,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postedOnLabel => 'Posted on';
 
   @override
-  String get verifiedListingLabel => 'Verified listing';
-
-  @override
   String moveInCountdownBadge(int days) {
     return 'Moving in $days days';
   }
 
   @override
   String get moveInToday => 'Moving in today';
-
-  @override
-  String get vibeSocial => 'Social & Lively';
-
-  @override
-  String get vibeProfessional => 'Professionals';
-
-  @override
-  String get vibeStudent => 'Students';
-
-  @override
-  String get vibePet => 'Pet Household';
 
   @override
   String get addPhotosTitle => 'Add Photos';
@@ -2513,9 +1914,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationSelectionTitle => 'Select your preferred location';
 
   @override
-  String get searchLocationPlaceholder => 'Search location';
-
-  @override
   String get useCurrentLocation => 'Use my current location';
 
   @override
@@ -2523,9 +1921,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get popularCitiesLabel => 'Popular cities';
-
-  @override
-  String get noLocationsAvailable => 'No locations available';
 
   @override
   String get clusterListingsTitle => 'Listings in this area';
@@ -2557,12 +1952,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchKeepSwiping => 'Keep swiping';
-
-  @override
-  String get swipeNoMoreProfiles => 'No more profiles';
-
-  @override
-  String get swipeCheckBackLater => 'Check back later for new matches';
 
   @override
   String get swipeLikeLabel => 'Like';
@@ -2598,16 +1987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentlyLabel => 'Recently';
 
   @override
-  String get safetyCheckedLabel => 'Safety Checked';
-
-  @override
   String get couldNotLoadListing => 'Could not load listing';
-
-  @override
-  String get startAConversation => 'Start a conversation';
-
-  @override
-  String get sayHelloOrIcebreaker => 'Say hello or use an icebreaker';
 
   @override
   String get noMessagesYet => 'No messages here yet...';
@@ -2618,9 +1998,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesArePrivate => 'Messages are private';
-
-  @override
-  String get viewLabel => 'View';
 
   @override
   String byOwnerLabel(String name) {
@@ -2646,9 +2023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToSendPhoto => 'Failed to send photo. Please try again.';
 
   @override
-  String get couldNotLoadVisits => 'Could not load visits';
-
-  @override
   String get blockedUsersAppearHere => 'People you block will appear here';
 
   @override
@@ -2672,15 +2046,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsEmptySubtitle =>
       'Notifications about your matches, visits, and listings will appear here';
-
-  @override
-  String get couldNotLoadNotifications => 'Could not load notifications';
-
-  @override
-  String get yesterdayLabel => 'Yesterday';
-
-  @override
-  String get daysAgoLabel => 'days ago';
 
   @override
   String get notificationNoAction =>
@@ -2722,9 +2087,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatTooltip => 'Chat';
 
   @override
-  String get listingStatsTitle => 'Listing Stats';
-
-  @override
   String get viewsStatLabel => 'Views';
 
   @override
@@ -2740,9 +2102,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String matchCountLabel(int count) {
     return 'Match Count ($count)';
   }
-
-  @override
-  String get boostAction => 'Boost';
 
   @override
   String viewStatsAction(String count) {
@@ -2790,13 +2149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchAction => 'Match';
 
   @override
-  String get waitingForResponse => 'Waiting';
-
-  @override
   String get matchCreateFailed => 'Could not create match. Try again.';
-
-  @override
-  String get couldNotLoadConversations => 'Could not load conversations';
 
   @override
   String get downloadToConnect => 'Download 360 FlatMates to connect';
@@ -3132,22 +2485,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Visit scheduled! Could not send notification.';
 
   @override
-  String get bootstrapErrorRetry => 'Something went wrong. Tap to retry.';
-
-  @override
-  String get boostListingTitle => 'Boost Listing';
-
-  @override
-  String get boostListingSubtitle =>
-      'Your listing will be shown to more people for the next 24 hours.';
-
-  @override
-  String get boostNowCta => 'Boost Now';
-
-  @override
-  String get listingBoosted => 'Listing boosted for 24 hours!';
-
-  @override
   String get pausedStatus => 'Paused';
 
   @override
@@ -3211,9 +2548,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchingCitiesLabel => 'Matching cities';
 
   @override
-  String get noCitiesFound => 'No cities found';
-
-  @override
   String get moreCitiesLabel => 'More cities';
 
   @override
@@ -3264,19 +2598,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableNowLabel => 'Available Now';
 
   @override
-  String get availableLabel => 'Available';
-
-  @override
-  String availableFromShort(String date) {
-    return 'From $date';
-  }
-
-  @override
-  String availableFromFull(String date) {
-    return 'Available from $date';
-  }
-
-  @override
   String get genderSuffixMaleOnly => 'M Only';
 
   @override
@@ -3284,9 +2605,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genderSuffixAny => 'Any Gender';
-
-  @override
-  String get activeRecentlyLabel => 'Active recently';
 
   @override
   String get couldNotLoadContent => 'Could not load content.';
@@ -3329,16 +2647,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get maintenanceTitle => 'Under maintenance';
-
-  @override
-  String get maintenanceMessage =>
-      'We\'re making things better. Please check back in a little while.';
-
-  @override
-  String get maintenanceRetry => 'Check again';
-
-  @override
   String get deleteAccountCta => 'Delete Account';
 
   @override
@@ -3356,9 +2664,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountButton => 'Delete My Account';
-
-  @override
-  String get deleteAccountCancelled => 'Account deletion cancelled.';
 
   @override
   String get deleteAccountFailed =>
@@ -3391,12 +2696,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordResetSuccess =>
       'Password reset successfully. Please sign in.';
-
-  @override
-  String get phoneNotRegistered => 'This phone number is not registered.';
-
-  @override
-  String get loginWithPasswordCta => 'Login with password';
 
   @override
   String get reportABug => 'Report a Bug';
@@ -3487,22 +2786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUpdated => 'Profile updated successfully';
 
   @override
-  String get listingPublished => 'Listing published successfully';
-
-  @override
   String get listingResumed => 'Listing resumed';
-
-  @override
-  String get shortlisted => 'Liked';
-
-  @override
-  String get shortlistRemoved => 'Like removed';
-
-  @override
-  String get contactRequestSentToast => 'Contact request sent';
-
-  @override
-  String get listingLabel => 'Listing';
 
   @override
   String get liveBadge => 'Live';
@@ -3578,9 +2862,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showLessCta => 'Show less';
 
   @override
-  String get viewProfileCta => 'View Profile';
-
-  @override
   String visitScheduledBanner(String date) {
     return 'Your visit is on $date';
   }
@@ -3589,25 +2870,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thePlaceSectionTitle => 'The Place';
 
   @override
-  String get peopleSectionTitle => 'People';
-
-  @override
   String get estimatedTotalLabel => 'Estimated total';
 
   @override
   String get perMonthSuffix => '/month';
 
   @override
-  String get viewOnMapLabel => 'View on Map';
-
-  @override
   String andNMore(int count) {
     return '+$count more';
-  }
-
-  @override
-  String trendingNeighborhoodsIn(String city) {
-    return 'Trending in $city';
   }
 
   @override
@@ -3656,12 +2926,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifestyleDimFood => 'Food';
 
   @override
-  String get lifestyleDimSmoking => 'Smoking';
-
-  @override
-  String get lifestyleDimDrinking => 'Drinking';
-
-  @override
   String get lifestyleDimGuests => 'Guests';
 
   @override
@@ -3669,9 +2933,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lifestyleDimParty => 'Parties';
-
-  @override
-  String get societyVibesLabel => 'Society vibes';
 
   @override
   String dealBreakersCountBadge(int count) {
@@ -3846,11 +3107,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String distanceAway(String km) {
-    return '$km km away';
-  }
-
-  @override
   String listedByLabel(String name) {
     return 'Listed by $name';
   }
@@ -3878,23 +3134,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadMoreCta => 'Load more';
 
   @override
-  String get loadOlderCta => 'Load older';
-
-  @override
   String get startOfConversation =>
       'You\'ve reached the start of this conversation';
-
-  @override
-  String get noMoreListingsLabel => 'You\'ve seen all the matches.';
-
-  @override
-  String get noMoreVisitsLabel => 'No more visits to show.';
-
-  @override
-  String get noMoreNotificationsLabel => 'You\'re all caught up.';
-
-  @override
-  String get noMoreBlockedUsersLabel => 'No more blocked users.';
 
   @override
   String get unverifiedAccountHint =>
@@ -3925,12 +3166,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateOfBirthPickerTitle => 'Select your date of birth';
-
-  @override
-  String get onboardingBannerTitle => 'Complete your profile to start matching';
-
-  @override
-  String get onboardingBannerCta => 'Continue setup';
 
   @override
   String onboardingStepsRemaining(int count) {

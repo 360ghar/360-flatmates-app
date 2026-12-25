@@ -152,18 +152,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancelCta;
 
-  /// No description provided for @enterPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your phone number'**
-  String get enterPhoneTitle;
-
-  /// No description provided for @enterPhoneSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in or create an account to get started.'**
-  String get enterPhoneSubtitle;
-
   /// No description provided for @authEntryTitle.
   ///
   /// In en, this message translates to:
@@ -205,18 +193,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone number'**
   String get phoneNumberLabel;
-
-  /// No description provided for @loginWithPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Login with password'**
-  String get loginWithPassword;
-
-  /// No description provided for @continueWithOtp.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with OTP'**
-  String get continueWithOtp;
 
   /// No description provided for @addPhoneTitle.
   ///
@@ -296,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Verify OTP'**
   String get otpTitle;
 
-  /// No description provided for @otpCodeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'OTP code'**
-  String get otpCodeLabel;
-
   /// No description provided for @verifyOtpCta.
   ///
   /// In en, this message translates to:
@@ -314,23 +284,11 @@ abstract class AppLocalizations {
   /// **'Enter the OTP sent to {phone}.'**
   String otpSubtitle(String phone);
 
-  /// No description provided for @discoverTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover'**
-  String get discoverTitle;
-
   /// No description provided for @emptyListings.
   ///
   /// In en, this message translates to:
   /// **'No flatmate listings are available right now.'**
   String get emptyListings;
-
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Afternoon'**
-  String get homeGreeting;
 
   /// No description provided for @homeGreetingMorning.
   ///
@@ -355,30 +313,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'there'**
   String get homeGuestName;
-
-  /// No description provided for @homeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Find your next flatmate in {city}'**
-  String homeSubtitle(String city);
-
-  /// No description provided for @homeMarketInsight.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} verified people are actively looking nearby'**
-  String homeMarketInsight(int count);
-
-  /// No description provided for @homeMarketInsightCta.
-  ///
-  /// In en, this message translates to:
-  /// **'View active seekers'**
-  String get homeMarketInsightCta;
-
-  /// No description provided for @homeLocationFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your city and locality to personalize discovery.'**
-  String get homeLocationFallback;
 
   /// No description provided for @locationUpdated.
   ///
@@ -410,23 +344,11 @@ abstract class AppLocalizations {
   /// **'Search area, budget, flatmate...'**
   String get homeSearchHint;
 
-  /// No description provided for @searchMapHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search location, sector, society...'**
-  String get searchMapHint;
-
   /// No description provided for @homePickedForYou.
   ///
   /// In en, this message translates to:
   /// **'Best matches for you'**
   String get homePickedForYou;
-
-  /// No description provided for @homePickedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Top flats that match your preferences and vibe'**
-  String get homePickedSubtitle;
 
   /// No description provided for @homeNoResults.
   ///
@@ -464,41 +386,17 @@ abstract class AppLocalizations {
   /// **'{count} Bath'**
   String homeBathsValue(int count);
 
-  /// No description provided for @homeAreaValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{area} sq.ft'**
-  String homeAreaValue(String area);
-
   /// No description provided for @homeMoveInValue.
   ///
   /// In en, this message translates to:
   /// **'Move-in: {date}'**
   String homeMoveInValue(String date);
 
-  /// No description provided for @homeInterestCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} interested'**
-  String homeInterestCount(int count);
-
   /// No description provided for @badgeNew.
   ///
   /// In en, this message translates to:
   /// **'New'**
   String get badgeNew;
-
-  /// No description provided for @badgePopular.
-  ///
-  /// In en, this message translates to:
-  /// **'Popular'**
-  String get badgePopular;
-
-  /// No description provided for @badgeTrending.
-  ///
-  /// In en, this message translates to:
-  /// **'Trending'**
-  String get badgeTrending;
 
   /// No description provided for @unreadMessagesCount.
   ///
@@ -511,12 +409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monthly rent: {amount}'**
   String monthlyRentLabel(String amount);
-
-  /// No description provided for @monthlyRentHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'₹{amount} / month'**
-  String monthlyRentHeadline(String amount);
 
   /// No description provided for @contactRequestSent.
   ///
@@ -536,18 +428,6 @@ abstract class AppLocalizations {
   /// **'Interest sent. Conversation #{conversationId} is ready.'**
   String contactRequestWithConversation(int conversationId);
 
-  /// No description provided for @likeListingCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Like listing'**
-  String get likeListingCta;
-
-  /// No description provided for @likesChatTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox'**
-  String get likesChatTitle;
-
   /// No description provided for @likesTabLabel.
   ///
   /// In en, this message translates to:
@@ -565,18 +445,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chats'**
   String get chatsTabLabel;
-
-  /// No description provided for @likesIncomingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'You matched. Start the conversation.'**
-  String get likesIncomingLabel;
-
-  /// No description provided for @emptyLikes.
-  ///
-  /// In en, this message translates to:
-  /// **'No new likes yet.'**
-  String get emptyLikes;
 
   /// No description provided for @chatsTitle.
   ///
@@ -608,30 +476,6 @@ abstract class AppLocalizations {
   /// **'{percent}% Match'**
   String percentMatch(int percent);
 
-  /// No description provided for @yearsOldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{age} years'**
-  String yearsOldLabel(int age);
-
-  /// No description provided for @emptyChats.
-  ///
-  /// In en, this message translates to:
-  /// **'No conversations yet.'**
-  String get emptyChats;
-
-  /// No description provided for @chatReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Your chat is ready when you are.'**
-  String get chatReady;
-
-  /// No description provided for @messageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a message...'**
-  String get messageHint;
-
   /// No description provided for @sendCta.
   ///
   /// In en, this message translates to:
@@ -643,12 +487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attachment'**
   String get messageAttachment;
-
-  /// No description provided for @openConversationCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Open conversation'**
-  String get openConversationCta;
 
   /// No description provided for @todayLabel.
   ///
@@ -680,12 +518,6 @@ abstract class AppLocalizations {
   /// **'Track your flat visits and meetups in one place.'**
   String get scheduleSubtitle;
 
-  /// No description provided for @visitsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Visits'**
-  String get visitsTitle;
-
   /// No description provided for @emptyVisits.
   ///
   /// In en, this message translates to:
@@ -716,18 +548,6 @@ abstract class AppLocalizations {
   /// **'Schedule visit'**
   String get scheduleVisitCta;
 
-  /// No description provided for @profilePageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Me'**
-  String get profilePageTitle;
-
-  /// No description provided for @profileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile & Settings'**
-  String get profileTitle;
-
   /// No description provided for @profileStrengthTitle.
   ///
   /// In en, this message translates to:
@@ -739,12 +559,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete 2 steps to get 3x more responses'**
   String get profileStrengthSubtitle;
-
-  /// No description provided for @completeProfileCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete profile'**
-  String get completeProfileCta;
 
   /// No description provided for @discoverySectionLabel.
   ///
@@ -770,35 +584,11 @@ abstract class AppLocalizations {
   /// **'Your Flatmates profile'**
   String get profileFallbackName;
 
-  /// No description provided for @profileStatListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Listings'**
-  String get profileStatListings;
-
-  /// No description provided for @profileStatChats.
-  ///
-  /// In en, this message translates to:
-  /// **'Chats'**
-  String get profileStatChats;
-
-  /// No description provided for @profileStatUnread.
-  ///
-  /// In en, this message translates to:
-  /// **'Unread'**
-  String get profileStatUnread;
-
   /// No description provided for @profileMenuVisits.
   ///
   /// In en, this message translates to:
   /// **'My Schedule'**
   String get profileMenuVisits;
-
-  /// No description provided for @profileMenuLikesChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Matches & Chat'**
-  String get profileMenuLikesChat;
 
   /// No description provided for @profileMenuPostListing.
   ///
@@ -944,12 +734,6 @@ abstract class AppLocalizations {
   /// **'Locality'**
   String get localityLabel;
 
-  /// No description provided for @subLocalityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Sub-locality'**
-  String get subLocalityLabel;
-
   /// No description provided for @budgetMinLabel.
   ///
   /// In en, this message translates to:
@@ -980,18 +764,6 @@ abstract class AppLocalizations {
   /// **'Bio'**
   String get bioLabel;
 
-  /// No description provided for @descriptionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get descriptionLabel;
-
-  /// No description provided for @listingTitleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing title'**
-  String get listingTitleLabel;
-
   /// No description provided for @monthlyRentInputLabel.
   ///
   /// In en, this message translates to:
@@ -1009,24 +781,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maintenance'**
   String get maintenanceLabel;
-
-  /// No description provided for @areaSqftLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Area (sq.ft)'**
-  String get areaSqftLabel;
-
-  /// No description provided for @bedroomsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Bedrooms'**
-  String get bedroomsLabel;
-
-  /// No description provided for @bathroomsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Bathrooms'**
-  String get bathroomsLabel;
 
   /// No description provided for @genderPreferenceLabel.
   ///
@@ -1082,12 +836,6 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get visitStatusCancelled;
 
-  /// No description provided for @sharingTypeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Room type'**
-  String get sharingTypeLabel;
-
   /// No description provided for @sharingPrivateRoom.
   ///
   /// In en, this message translates to:
@@ -1099,18 +847,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared room'**
   String get sharingSharedRoom;
-
-  /// No description provided for @featuresLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Features'**
-  String get featuresLabel;
-
-  /// No description provided for @featuresHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Example: furnished, wifi, balcony'**
-  String get featuresHint;
 
   /// No description provided for @featureFurnished.
   ///
@@ -1160,12 +896,6 @@ abstract class AppLocalizations {
   /// **'Washing machine'**
   String get featureWashingMachine;
 
-  /// No description provided for @mainImageUrlLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Main image URL'**
-  String get mainImageUrlLabel;
-
   /// No description provided for @availableFromLabel.
   ///
   /// In en, this message translates to:
@@ -1195,30 +925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'List your space in minutes'**
   String get postListingCta;
-
-  /// No description provided for @postListingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your room with photos, rent and move-in date.'**
-  String get postListingSubtitle;
-
-  /// No description provided for @postListingBasics.
-  ///
-  /// In en, this message translates to:
-  /// **'Basics'**
-  String get postListingBasics;
-
-  /// No description provided for @postListingPricing.
-  ///
-  /// In en, this message translates to:
-  /// **'Pricing'**
-  String get postListingPricing;
-
-  /// No description provided for @postListingDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get postListingDetails;
 
   /// No description provided for @publishListingCta.
   ///
@@ -1250,24 +956,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// No description provided for @settingsProfileSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get settingsProfileSection;
-
-  /// No description provided for @settingsAppearanceSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get settingsAppearanceSection;
-
-  /// No description provided for @settingsSessionSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Session'**
-  String get settingsSessionSection;
-
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
@@ -1286,12 +974,6 @@ abstract class AppLocalizations {
   /// **'Inbox'**
   String get navLikesChat;
 
-  /// No description provided for @navSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule'**
-  String get navSchedule;
-
   /// No description provided for @navPost.
   ///
   /// In en, this message translates to:
@@ -1309,12 +991,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Me'**
   String get navProfile;
-
-  /// No description provided for @navVisits.
-  ///
-  /// In en, this message translates to:
-  /// **'Visits'**
-  String get navVisits;
 
   /// No description provided for @onboardingGetStarted.
   ///
@@ -1411,12 +1087,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I want to list my flat or find a flatmate to fill a spare room.'**
   String get modeRoomPosterDesc;
-
-  /// No description provided for @modeSeekerDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m looking for a flatmate to search for a place together'**
-  String get modeSeekerDesc;
 
   /// No description provided for @modeCoHunterDesc.
   ///
@@ -1856,53 +1526,11 @@ abstract class AppLocalizations {
   /// **'Lifestyle preferences'**
   String get lifestyleQuizTitle;
 
-  /// No description provided for @emptySwipeDeck.
-  ///
-  /// In en, this message translates to:
-  /// **'No more profiles to show right now. Check back later!'**
-  String get emptySwipeDeck;
-
-  /// No description provided for @tapToSeeMore.
-  ///
-  /// In en, this message translates to:
-  /// **'View full profile'**
-  String get tapToSeeMore;
-
-  /// No description provided for @whyThisMatchWorks.
-  ///
-  /// In en, this message translates to:
-  /// **'Why this match works'**
-  String get whyThisMatchWorks;
-
-  /// No description provided for @tapToCollapse.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to collapse'**
-  String get tapToCollapse;
-
-  /// No description provided for @aboutMeSection.
-  ///
-  /// In en, this message translates to:
-  /// **'About me'**
-  String get aboutMeSection;
-
-  /// No description provided for @noBioYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No bio yet.'**
-  String get noBioYet;
-
   /// No description provided for @compatibilityBreakdown.
   ///
   /// In en, this message translates to:
   /// **'Compatibility breakdown'**
   String get compatibilityBreakdown;
-
-  /// No description provided for @budgetLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Budget'**
-  String get budgetLabel;
 
   /// No description provided for @blockConfirmTitle.
   ///
@@ -2000,23 +1628,11 @@ abstract class AppLocalizations {
   /// **'Unmatch'**
   String get unmatchCta;
 
-  /// No description provided for @icebreakerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Break the ice'**
-  String get icebreakerTitle;
-
   /// No description provided for @backCta.
   ///
   /// In en, this message translates to:
   /// **'Back'**
   String get backCta;
-
-  /// No description provided for @listingBuilderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Post your space'**
-  String get listingBuilderTitle;
 
   /// No description provided for @listingStepLocation.
   ///
@@ -2072,30 +1688,6 @@ abstract class AppLocalizations {
   /// **'Society type'**
   String get societyTypeLabel;
 
-  /// No description provided for @societyTypeGated.
-  ///
-  /// In en, this message translates to:
-  /// **'Gated'**
-  String get societyTypeGated;
-
-  /// No description provided for @societyTypeIndependent.
-  ///
-  /// In en, this message translates to:
-  /// **'Independent'**
-  String get societyTypeIndependent;
-
-  /// No description provided for @societyTypeCoLiving.
-  ///
-  /// In en, this message translates to:
-  /// **'Co-living'**
-  String get societyTypeCoLiving;
-
-  /// No description provided for @societyTypePg.
-  ///
-  /// In en, this message translates to:
-  /// **'PG'**
-  String get societyTypePg;
-
   /// No description provided for @societyAmenitiesLabel.
   ///
   /// In en, this message translates to:
@@ -2108,125 +1700,11 @@ abstract class AppLocalizations {
   /// **'Society vibe'**
   String get societyVibeLabel;
 
-  /// No description provided for @amenityPool.
-  ///
-  /// In en, this message translates to:
-  /// **'Pool'**
-  String get amenityPool;
-
-  /// No description provided for @amenityGym.
-  ///
-  /// In en, this message translates to:
-  /// **'Gym'**
-  String get amenityGym;
-
-  /// No description provided for @amenityClubhouse.
-  ///
-  /// In en, this message translates to:
-  /// **'Clubhouse'**
-  String get amenityClubhouse;
-
-  /// No description provided for @amenitySports.
-  ///
-  /// In en, this message translates to:
-  /// **'Sports'**
-  String get amenitySports;
-
-  /// No description provided for @amenityParking.
-  ///
-  /// In en, this message translates to:
-  /// **'Parking'**
-  String get amenityParking;
-
-  /// No description provided for @amenityPowerBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Power backup'**
-  String get amenityPowerBackup;
-
-  /// No description provided for @amenityWaterBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Water backup'**
-  String get amenityWaterBackup;
-
-  /// No description provided for @amenitySecurity.
-  ///
-  /// In en, this message translates to:
-  /// **'Security'**
-  String get amenitySecurity;
-
-  /// No description provided for @amenityLift.
-  ///
-  /// In en, this message translates to:
-  /// **'Lift'**
-  String get amenityLift;
-
-  /// No description provided for @amenityCctv.
-  ///
-  /// In en, this message translates to:
-  /// **'CCTV'**
-  String get amenityCctv;
-
-  /// No description provided for @amenityVisitorEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Visitor entry'**
-  String get amenityVisitorEntry;
-
-  /// No description provided for @amenityGarden.
-  ///
-  /// In en, this message translates to:
-  /// **'Garden'**
-  String get amenityGarden;
-
-  /// No description provided for @vibeBachelorFriendly.
-  ///
-  /// In en, this message translates to:
-  /// **'Bachelor-friendly'**
-  String get vibeBachelorFriendly;
-
-  /// No description provided for @vibeQuiet.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet & Focused'**
-  String get vibeQuiet;
-
-  /// No description provided for @vibeActiveCommunity.
-  ///
-  /// In en, this message translates to:
-  /// **'Active community'**
-  String get vibeActiveCommunity;
-
-  /// No description provided for @vibeFamilyDominant.
-  ///
-  /// In en, this message translates to:
-  /// **'Family-dominant'**
-  String get vibeFamilyDominant;
-
-  /// No description provided for @vibePetFriendly.
-  ///
-  /// In en, this message translates to:
-  /// **'Pet-friendly'**
-  String get vibePetFriendly;
-
-  /// No description provided for @vibeVisitorFriendly.
-  ///
-  /// In en, this message translates to:
-  /// **'Visitor-friendly'**
-  String get vibeVisitorFriendly;
-
   /// No description provided for @roomTypeLabel.
   ///
   /// In en, this message translates to:
   /// **'Room type'**
   String get roomTypeLabel;
-
-  /// No description provided for @roomTypeMasterBedroom.
-  ///
-  /// In en, this message translates to:
-  /// **'Master bedroom'**
-  String get roomTypeMasterBedroom;
 
   /// No description provided for @furnishingLabel.
   ///
@@ -2234,65 +1712,11 @@ abstract class AppLocalizations {
   /// **'Room furnishing'**
   String get furnishingLabel;
 
-  /// No description provided for @furnishingBed.
-  ///
-  /// In en, this message translates to:
-  /// **'Bed'**
-  String get furnishingBed;
-
-  /// No description provided for @furnishingWardrobe.
-  ///
-  /// In en, this message translates to:
-  /// **'Wardrobe'**
-  String get furnishingWardrobe;
-
-  /// No description provided for @furnishingAc.
-  ///
-  /// In en, this message translates to:
-  /// **'AC'**
-  String get furnishingAc;
-
-  /// No description provided for @furnishingGeyser.
-  ///
-  /// In en, this message translates to:
-  /// **'Geyser'**
-  String get furnishingGeyser;
-
-  /// No description provided for @furnishingStudyTable.
-  ///
-  /// In en, this message translates to:
-  /// **'Study table'**
-  String get furnishingStudyTable;
-
-  /// No description provided for @furnishingCurtains.
-  ///
-  /// In en, this message translates to:
-  /// **'Curtains'**
-  String get furnishingCurtains;
-
   /// No description provided for @roomFeaturesLabel.
   ///
   /// In en, this message translates to:
   /// **'Room features'**
   String get roomFeaturesLabel;
-
-  /// No description provided for @roomFeatureBalcony.
-  ///
-  /// In en, this message translates to:
-  /// **'Private balcony'**
-  String get roomFeatureBalcony;
-
-  /// No description provided for @roomFeatureSunlight.
-  ///
-  /// In en, this message translates to:
-  /// **'Window with sunlight'**
-  String get roomFeatureSunlight;
-
-  /// No description provided for @roomFeatureStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage space'**
-  String get roomFeatureStorage;
 
   /// No description provided for @roomPhotosLabel.
   ///
@@ -2329,42 +1753,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flat amenities'**
   String get flatAmenitiesLabel;
-
-  /// No description provided for @amenityRefrigerator.
-  ///
-  /// In en, this message translates to:
-  /// **'Refrigerator'**
-  String get amenityRefrigerator;
-
-  /// No description provided for @amenityMicrowave.
-  ///
-  /// In en, this message translates to:
-  /// **'Microwave'**
-  String get amenityMicrowave;
-
-  /// No description provided for @amenityTv.
-  ///
-  /// In en, this message translates to:
-  /// **'TV'**
-  String get amenityTv;
-
-  /// No description provided for @amenityDiningTable.
-  ///
-  /// In en, this message translates to:
-  /// **'Dining table'**
-  String get amenityDiningTable;
-
-  /// No description provided for @amenitySofa.
-  ///
-  /// In en, this message translates to:
-  /// **'Sofa'**
-  String get amenitySofa;
-
-  /// No description provided for @amenityKitchenEquipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Kitchen equipped'**
-  String get amenityKitchenEquipped;
 
   /// No description provided for @kitchenTypeLabel.
   ///
@@ -2558,59 +1946,11 @@ abstract class AppLocalizations {
   /// **'Preferred flatmate age range'**
   String get ageRangeLabel;
 
-  /// No description provided for @homeNewInCity.
-  ///
-  /// In en, this message translates to:
-  /// **'New in {city}'**
-  String homeNewInCity(String city);
-
   /// No description provided for @homeMovingSoon.
   ///
   /// In en, this message translates to:
   /// **'Moving soon'**
   String get homeMovingSoon;
-
-  /// No description provided for @vibeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get vibeAll;
-
-  /// No description provided for @vibeQuietFocused.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet & Focused'**
-  String get vibeQuietFocused;
-
-  /// No description provided for @vibeSocialLively.
-  ///
-  /// In en, this message translates to:
-  /// **'Social & Lively'**
-  String get vibeSocialLively;
-
-  /// No description provided for @vibeWorkingProf.
-  ///
-  /// In en, this message translates to:
-  /// **'Working Professionals'**
-  String get vibeWorkingProf;
-
-  /// No description provided for @vibeStudents.
-  ///
-  /// In en, this message translates to:
-  /// **'Students'**
-  String get vibeStudents;
-
-  /// No description provided for @vibePetHousehold.
-  ///
-  /// In en, this message translates to:
-  /// **'Pet Household'**
-  String get vibePetHousehold;
-
-  /// No description provided for @cityCounter.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} people looking in {city} right now'**
-  String cityCounter(int count, String city);
 
   /// No description provided for @waitlistTitle.
   ///
@@ -2648,12 +1988,6 @@ abstract class AppLocalizations {
   /// **'Link copied'**
   String get linkCopiedToast;
 
-  /// No description provided for @listingUnderReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing under review'**
-  String get listingUnderReview;
-
   /// No description provided for @listingLive.
   ///
   /// In en, this message translates to:
@@ -2665,18 +1999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get listingPaused;
-
-  /// No description provided for @listingExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get listingExpired;
-
-  /// No description provided for @manageListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage listing'**
-  String get manageListingTitle;
 
   /// No description provided for @postHubTitle.
   ///
@@ -2720,12 +2042,6 @@ abstract class AppLocalizations {
   /// **'Could not load listings'**
   String get couldNotLoadListings;
 
-  /// No description provided for @boostListingCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost listing'**
-  String get boostListingCta;
-
   /// No description provided for @pauseListingCta.
   ///
   /// In en, this message translates to:
@@ -2737,18 +2053,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get editListingCta;
-
-  /// No description provided for @shareCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get shareCta;
-
-  /// No description provided for @verifiedFilterLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get verifiedFilterLabel;
 
   /// No description provided for @qnaNudgeTitle.
   ///
@@ -2864,12 +2168,6 @@ abstract class AppLocalizations {
   /// **'Your number is kept private'**
   String get yourNumberIsPrivate;
 
-  /// No description provided for @privacyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy'**
-  String get privacyTitle;
-
   /// No description provided for @hideLastNameLabel.
   ///
   /// In en, this message translates to:
@@ -2881,12 +2179,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide exact location on listings'**
   String get hideExactLocationLabel;
-
-  /// No description provided for @visitConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm this visit?'**
-  String get visitConfirmTitle;
 
   /// No description provided for @visitConfirmCta.
   ///
@@ -2990,18 +2282,6 @@ abstract class AppLocalizations {
   /// **'Sound on'**
   String get soundOn;
 
-  /// No description provided for @passActionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Pass'**
-  String get passActionLabel;
-
-  /// No description provided for @likeActionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Like'**
-  String get likeActionLabel;
-
   /// No description provided for @photoPendingLabel.
   ///
   /// In en, this message translates to:
@@ -3014,29 +2294,11 @@ abstract class AppLocalizations {
   /// **'Sent'**
   String get readReceiptSent;
 
-  /// No description provided for @readReceiptDelivered.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered'**
-  String get readReceiptDelivered;
-
   /// No description provided for @readReceiptRead.
   ///
   /// In en, this message translates to:
   /// **'Read'**
   String get readReceiptRead;
-
-  /// No description provided for @chatPollingInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages refresh automatically'**
-  String get chatPollingInfo;
-
-  /// No description provided for @flatDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Flat details'**
-  String get flatDetailsTitle;
 
   /// No description provided for @notificationsTitle.
   ///
@@ -3062,29 +2324,11 @@ abstract class AppLocalizations {
   /// **'Help & Safety'**
   String get helpSafetyTitle;
 
-  /// No description provided for @safetyTips.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety tips'**
-  String get safetyTips;
-
-  /// No description provided for @reportProblem.
-  ///
-  /// In en, this message translates to:
-  /// **'Report a problem'**
-  String get reportProblem;
-
   /// No description provided for @contactSupport.
   ///
   /// In en, this message translates to:
   /// **'Contact support'**
   String get contactSupport;
-
-  /// No description provided for @communityGuidelines.
-  ///
-  /// In en, this message translates to:
-  /// **'Community guidelines'**
-  String get communityGuidelines;
 
   /// No description provided for @privacyPolicy.
   ///
@@ -3110,12 +2354,6 @@ abstract class AppLocalizations {
   /// **'Under Review'**
   String get underReview;
 
-  /// No description provided for @reviewTimeline.
-  ///
-  /// In en, this message translates to:
-  /// **'Review timeline'**
-  String get reviewTimeline;
-
   /// No description provided for @goToHomeFeed.
   ///
   /// In en, this message translates to:
@@ -3134,107 +2372,11 @@ abstract class AppLocalizations {
   /// **'Edit & Resubmit'**
   String get editResubmit;
 
-  /// No description provided for @reportListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Report listing'**
-  String get reportListing;
-
-  /// No description provided for @reportListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Report this listing'**
-  String get reportListingTitle;
-
-  /// No description provided for @reportListingReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Why are you reporting this listing?'**
-  String get reportListingReason;
-
-  /// No description provided for @reportListingSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Thank you. We will review this listing.'**
-  String get reportListingSubmitted;
-
-  /// No description provided for @reportReasonInappropriate.
-  ///
-  /// In en, this message translates to:
-  /// **'Inappropriate content'**
-  String get reportReasonInappropriate;
-
-  /// No description provided for @reportReasonScam.
-  ///
-  /// In en, this message translates to:
-  /// **'Suspected scam or fraud'**
-  String get reportReasonScam;
-
-  /// No description provided for @reportReasonOutdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing is outdated or unavailable'**
-  String get reportReasonOutdated;
-
-  /// No description provided for @reportReasonOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get reportReasonOther;
-
-  /// No description provided for @compatibilityScore.
-  ///
-  /// In en, this message translates to:
-  /// **'Compatibility score'**
-  String get compatibilityScore;
-
-  /// No description provided for @aboutMe.
-  ///
-  /// In en, this message translates to:
-  /// **'About me'**
-  String get aboutMe;
-
-  /// No description provided for @flatDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Flat details'**
-  String get flatDetails;
-
-  /// No description provided for @costsBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Costs breakdown'**
-  String get costsBreakdown;
-
-  /// No description provided for @moveInDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Move-in date'**
-  String get moveInDate;
-
-  /// No description provided for @newMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'New match'**
-  String get newMatch;
-
-  /// No description provided for @newMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'New message'**
-  String get newMessage;
-
   /// No description provided for @listingApproved.
   ///
   /// In en, this message translates to:
   /// **'Listing approved'**
   String get listingApproved;
-
-  /// No description provided for @visitScheduled.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit scheduled'**
-  String get visitScheduled;
 
   /// No description provided for @faqTitle.
   ///
@@ -3247,36 +2389,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What happens next'**
   String get whatHappensNext;
-
-  /// No description provided for @aiPreScreen.
-  ///
-  /// In en, this message translates to:
-  /// **'AI pre-screen'**
-  String get aiPreScreen;
-
-  /// No description provided for @manualReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Manual review'**
-  String get manualReview;
-
-  /// No description provided for @youWillBeNotified.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll be notified'**
-  String get youWillBeNotified;
-
-  /// No description provided for @notificationChannelName.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages & Matches'**
-  String get notificationChannelName;
-
-  /// No description provided for @notificationChannelDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications for new messages, matches, and visits'**
-  String get notificationChannelDescription;
 
   /// No description provided for @reviewTitle.
   ///
@@ -3326,12 +2438,6 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get editStep;
 
-  /// No description provided for @filterApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters applied'**
-  String get filterApplied;
-
   /// No description provided for @noListingsMatchFilters.
   ///
   /// In en, this message translates to:
@@ -3356,18 +2462,6 @@ abstract class AppLocalizations {
   /// **'Rejected'**
   String get listingRejected;
 
-  /// No description provided for @reviewSupportText.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll review your listing within 24 hours'**
-  String get reviewSupportText;
-
-  /// No description provided for @reviewStep3Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll receive a notification once your listing is approved and live.'**
-  String get reviewStep3Desc;
-
   /// No description provided for @resendOtpCta.
   ///
   /// In en, this message translates to:
@@ -3385,24 +2479,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll auto-detect the OTP from your SMS.'**
   String get otpAutoReadHint;
-
-  /// No description provided for @societySectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The Society'**
-  String get societySectionTitle;
-
-  /// No description provided for @roomSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The Room'**
-  String get roomSectionTitle;
-
-  /// No description provided for @flatAndFlatmatesSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The Flat & Flatmates'**
-  String get flatAndFlatmatesSectionTitle;
 
   /// No description provided for @costsBreakdownSectionTitle.
   ///
@@ -3427,24 +2503,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maintenance'**
   String get maintenanceRow;
-
-  /// No description provided for @estimatedTotalRow.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated total / month'**
-  String get estimatedTotalRow;
-
-  /// No description provided for @existingFlatmatesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Existing flatmates'**
-  String get existingFlatmatesLabel;
-
-  /// No description provided for @notAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Not specified'**
-  String get notAvailable;
 
   /// No description provided for @perPersonCostLabel.
   ///
@@ -3499,42 +2557,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get notified when you receive a new message'**
   String get notifNewMessagesDesc;
-
-  /// No description provided for @notifVisitReminders.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit Reminders'**
-  String get notifVisitReminders;
-
-  /// No description provided for @notifVisitRemindersDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminders for upcoming property visits'**
-  String get notifVisitRemindersDesc;
-
-  /// No description provided for @notifNewMatches.
-  ///
-  /// In en, this message translates to:
-  /// **'New Matches'**
-  String get notifNewMatches;
-
-  /// No description provided for @notifNewMatchesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Get notified when someone likes your profile'**
-  String get notifNewMatchesDesc;
-
-  /// No description provided for @notifListingUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing Updates'**
-  String get notifListingUpdates;
-
-  /// No description provided for @notifListingUpdatesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates about your listing views and interest'**
-  String get notifListingUpdatesDesc;
 
   /// No description provided for @notifPromotions.
   ///
@@ -3650,12 +2672,6 @@ abstract class AppLocalizations {
   /// **' and '**
   String get termsAgreementConjunction;
 
-  /// No description provided for @searchHelpPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Search for help'**
-  String get searchHelpPlaceholder;
-
   /// No description provided for @faqSubtitle.
   ///
   /// In en, this message translates to:
@@ -3704,23 +2720,11 @@ abstract class AppLocalizations {
   /// **'Get in touch with our support team'**
   String get contactSupportSubtitle;
 
-  /// No description provided for @chatWithUsCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat with Us'**
-  String get chatWithUsCta;
-
   /// No description provided for @comingSoon.
   ///
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoon;
-
-  /// No description provided for @replyTimeNote.
-  ///
-  /// In en, this message translates to:
-  /// **'We usually reply in a few minutes'**
-  String get replyTimeNote;
 
   /// No description provided for @helpFaqIntro.
   ///
@@ -3956,12 +2960,6 @@ abstract class AppLocalizations {
   /// **'Email us at {email}'**
   String supportEmailFallback(String email);
 
-  /// No description provided for @externalLinkUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open this link. Please try again.'**
-  String get externalLinkUnavailable;
-
   /// No description provided for @stepLabel.
   ///
   /// In en, this message translates to:
@@ -4057,12 +3055,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you! Your listing has been submitted for review.'**
   String get reviewSubmittedMessage;
-
-  /// No description provided for @reviewListingCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Review Listing'**
-  String get reviewListingCta;
 
   /// No description provided for @etaHighlight.
   ///
@@ -4238,41 +3230,11 @@ abstract class AppLocalizations {
   /// **'Anytime'**
   String get moveInAnytime;
 
-  /// No description provided for @moveInImmediate.
-  ///
-  /// In en, this message translates to:
-  /// **'Immediate'**
-  String get moveInImmediate;
-
-  /// No description provided for @moveInWithin2Weeks.
-  ///
-  /// In en, this message translates to:
-  /// **'Within 2 Weeks'**
-  String get moveInWithin2Weeks;
-
-  /// No description provided for @moveInThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'This Month'**
-  String get moveInThisMonth;
-
   /// No description provided for @moveInNextMonth.
   ///
   /// In en, this message translates to:
   /// **'Next Month'**
   String get moveInNextMonth;
-
-  /// No description provided for @moveInJustExploring.
-  ///
-  /// In en, this message translates to:
-  /// **'Just Exploring'**
-  String get moveInJustExploring;
-
-  /// No description provided for @moreFiltersLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'More Filters'**
-  String get moreFiltersLabel;
 
   /// No description provided for @petsLabel.
   ///
@@ -4304,18 +3266,6 @@ abstract class AppLocalizations {
   /// **'Smoking'**
   String get smokingLabel;
 
-  /// No description provided for @smokingNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get smokingNo;
-
-  /// No description provided for @smokingYes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get smokingYes;
-
   /// No description provided for @smokingNoPreference.
   ///
   /// In en, this message translates to:
@@ -4327,18 +3277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drinking'**
   String get drinkingLabel;
-
-  /// No description provided for @drinkingNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get drinkingNo;
-
-  /// No description provided for @drinkingYes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get drinkingYes;
 
   /// No description provided for @drinkingNoPreference.
   ///
@@ -4370,18 +3308,6 @@ abstract class AppLocalizations {
   /// **'{count}+'**
   String searchWindowsMinOption(int count);
 
-  /// No description provided for @nearbyChipLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby'**
-  String get nearbyChipLabel;
-
-  /// No description provided for @budgetPlusChipLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Budget+'**
-  String get budgetPlusChipLabel;
-
   /// No description provided for @chatInputHint.
   ///
   /// In en, this message translates to:
@@ -4394,12 +3320,6 @@ abstract class AppLocalizations {
   /// **'Emoji'**
   String get emojiCta;
 
-  /// No description provided for @dismissCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismiss'**
-  String get dismissCta;
-
   /// No description provided for @phoneNotAvailable.
   ///
   /// In en, this message translates to:
@@ -4411,12 +3331,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email not available'**
   String get emailNotAvailable;
-
-  /// No description provided for @emojiPickerComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Emoji picker coming soon'**
-  String get emojiPickerComingSoon;
 
   /// No description provided for @preferencesTitle.
   ///
@@ -4465,12 +3379,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drinking'**
   String get prefDrinkingLabel;
-
-  /// No description provided for @prefMoveInLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Move-in Timeline'**
-  String get prefMoveInLabel;
 
   /// No description provided for @prefNoPreference.
   ///
@@ -4550,18 +3458,6 @@ abstract class AppLocalizations {
   /// **'Legal'**
   String get settingsGroupLegal;
 
-  /// No description provided for @qnaShareAnswers.
-  ///
-  /// In en, this message translates to:
-  /// **'Share Answers'**
-  String get qnaShareAnswers;
-
-  /// No description provided for @qnaSkipForNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip for now'**
-  String get qnaSkipForNow;
-
   /// No description provided for @qnaVeryPrivate.
   ///
   /// In en, this message translates to:
@@ -4598,12 +3494,6 @@ abstract class AppLocalizations {
   /// **'Close search'**
   String get closeSearch;
 
-  /// No description provided for @profileSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile Setup'**
-  String get profileSetup;
-
   /// No description provided for @aboutThisFlatSection.
   ///
   /// In en, this message translates to:
@@ -4628,12 +3518,6 @@ abstract class AppLocalizations {
   /// **'Posted on'**
   String get postedOnLabel;
 
-  /// No description provided for @verifiedListingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified listing'**
-  String get verifiedListingLabel;
-
   /// No description provided for @moveInCountdownBadge.
   ///
   /// In en, this message translates to:
@@ -4645,30 +3529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moving in today'**
   String get moveInToday;
-
-  /// No description provided for @vibeSocial.
-  ///
-  /// In en, this message translates to:
-  /// **'Social & Lively'**
-  String get vibeSocial;
-
-  /// No description provided for @vibeProfessional.
-  ///
-  /// In en, this message translates to:
-  /// **'Professionals'**
-  String get vibeProfessional;
-
-  /// No description provided for @vibeStudent.
-  ///
-  /// In en, this message translates to:
-  /// **'Students'**
-  String get vibeStudent;
-
-  /// No description provided for @vibePet.
-  ///
-  /// In en, this message translates to:
-  /// **'Pet Household'**
-  String get vibePet;
 
   /// No description provided for @addPhotosTitle.
   ///
@@ -4784,12 +3644,6 @@ abstract class AppLocalizations {
   /// **'Select your preferred location'**
   String get locationSelectionTitle;
 
-  /// No description provided for @searchLocationPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Search location'**
-  String get searchLocationPlaceholder;
-
   /// No description provided for @useCurrentLocation.
   ///
   /// In en, this message translates to:
@@ -4807,12 +3661,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Popular cities'**
   String get popularCitiesLabel;
-
-  /// No description provided for @noLocationsAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No locations available'**
-  String get noLocationsAvailable;
 
   /// No description provided for @clusterListingsTitle.
   ///
@@ -4867,18 +3715,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep swiping'**
   String get matchKeepSwiping;
-
-  /// No description provided for @swipeNoMoreProfiles.
-  ///
-  /// In en, this message translates to:
-  /// **'No more profiles'**
-  String get swipeNoMoreProfiles;
-
-  /// No description provided for @swipeCheckBackLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Check back later for new matches'**
-  String get swipeCheckBackLater;
 
   /// No description provided for @swipeLikeLabel.
   ///
@@ -4946,29 +3782,11 @@ abstract class AppLocalizations {
   /// **'Recently'**
   String get recentlyLabel;
 
-  /// No description provided for @safetyCheckedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety Checked'**
-  String get safetyCheckedLabel;
-
   /// No description provided for @couldNotLoadListing.
   ///
   /// In en, this message translates to:
   /// **'Could not load listing'**
   String get couldNotLoadListing;
-
-  /// No description provided for @startAConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a conversation'**
-  String get startAConversation;
-
-  /// No description provided for @sayHelloOrIcebreaker.
-  ///
-  /// In en, this message translates to:
-  /// **'Say hello or use an icebreaker'**
-  String get sayHelloOrIcebreaker;
 
   /// No description provided for @noMessagesYet.
   ///
@@ -4987,12 +3805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Messages are private'**
   String get messagesArePrivate;
-
-  /// No description provided for @viewLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get viewLabel;
 
   /// No description provided for @byOwnerLabel.
   ///
@@ -5035,12 +3847,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to send photo. Please try again.'**
   String get failedToSendPhoto;
-
-  /// No description provided for @couldNotLoadVisits.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load visits'**
-  String get couldNotLoadVisits;
 
   /// No description provided for @blockedUsersAppearHere.
   ///
@@ -5089,24 +3895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications about your matches, visits, and listings will appear here'**
   String get notificationsEmptySubtitle;
-
-  /// No description provided for @couldNotLoadNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load notifications'**
-  String get couldNotLoadNotifications;
-
-  /// No description provided for @yesterdayLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get yesterdayLabel;
-
-  /// No description provided for @daysAgoLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'days ago'**
-  String get daysAgoLabel;
 
   /// No description provided for @notificationNoAction.
   ///
@@ -5180,12 +3968,6 @@ abstract class AppLocalizations {
   /// **'Chat'**
   String get chatTooltip;
 
-  /// No description provided for @listingStatsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing Stats'**
-  String get listingStatsTitle;
-
   /// No description provided for @viewsStatLabel.
   ///
   /// In en, this message translates to:
@@ -5215,12 +3997,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match Count ({count})'**
   String matchCountLabel(int count);
-
-  /// No description provided for @boostAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost'**
-  String get boostAction;
 
   /// No description provided for @viewStatsAction.
   ///
@@ -5300,23 +4076,11 @@ abstract class AppLocalizations {
   /// **'Match'**
   String get matchAction;
 
-  /// No description provided for @waitingForResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting'**
-  String get waitingForResponse;
-
   /// No description provided for @matchCreateFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not create match. Try again.'**
   String get matchCreateFailed;
-
-  /// No description provided for @couldNotLoadConversations.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load conversations'**
-  String get couldNotLoadConversations;
 
   /// No description provided for @downloadToConnect.
   ///
@@ -5822,36 +4586,6 @@ abstract class AppLocalizations {
   /// **'Visit scheduled! Could not send notification.'**
   String get visitScheduledNotificationFailed;
 
-  /// No description provided for @bootstrapErrorRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong. Tap to retry.'**
-  String get bootstrapErrorRetry;
-
-  /// No description provided for @boostListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost Listing'**
-  String get boostListingTitle;
-
-  /// No description provided for @boostListingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing will be shown to more people for the next 24 hours.'**
-  String get boostListingSubtitle;
-
-  /// No description provided for @boostNowCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost Now'**
-  String get boostNowCta;
-
-  /// No description provided for @listingBoosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing boosted for 24 hours!'**
-  String get listingBoosted;
-
   /// No description provided for @pausedStatus.
   ///
   /// In en, this message translates to:
@@ -5966,12 +4700,6 @@ abstract class AppLocalizations {
   /// **'Matching cities'**
   String get matchingCitiesLabel;
 
-  /// No description provided for @noCitiesFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No cities found'**
-  String get noCitiesFound;
-
   /// No description provided for @moreCitiesLabel.
   ///
   /// In en, this message translates to:
@@ -6056,24 +4784,6 @@ abstract class AppLocalizations {
   /// **'Available Now'**
   String get availableNowLabel;
 
-  /// No description provided for @availableLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get availableLabel;
-
-  /// No description provided for @availableFromShort.
-  ///
-  /// In en, this message translates to:
-  /// **'From {date}'**
-  String availableFromShort(String date);
-
-  /// No description provided for @availableFromFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Available from {date}'**
-  String availableFromFull(String date);
-
   /// No description provided for @genderSuffixMaleOnly.
   ///
   /// In en, this message translates to:
@@ -6091,12 +4801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any Gender'**
   String get genderSuffixAny;
-
-  /// No description provided for @activeRecentlyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Active recently'**
-  String get activeRecentlyLabel;
 
   /// No description provided for @couldNotLoadContent.
   ///
@@ -6164,24 +4868,6 @@ abstract class AppLocalizations {
   /// **'patch {number}'**
   String patchLabel(int number);
 
-  /// No description provided for @maintenanceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Under maintenance'**
-  String get maintenanceTitle;
-
-  /// No description provided for @maintenanceMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'re making things better. Please check back in a little while.'**
-  String get maintenanceMessage;
-
-  /// No description provided for @maintenanceRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Check again'**
-  String get maintenanceRetry;
-
   /// No description provided for @deleteAccountCta.
   ///
   /// In en, this message translates to:
@@ -6217,12 +4903,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete My Account'**
   String get deleteAccountButton;
-
-  /// No description provided for @deleteAccountCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Account deletion cancelled.'**
-  String get deleteAccountCancelled;
 
   /// No description provided for @deleteAccountFailed.
   ///
@@ -6277,18 +4957,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password reset successfully. Please sign in.'**
   String get passwordResetSuccess;
-
-  /// No description provided for @phoneNotRegistered.
-  ///
-  /// In en, this message translates to:
-  /// **'This phone number is not registered.'**
-  String get phoneNotRegistered;
-
-  /// No description provided for @loginWithPasswordCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Login with password'**
-  String get loginWithPasswordCta;
 
   /// No description provided for @reportABug.
   ///
@@ -6458,41 +5126,11 @@ abstract class AppLocalizations {
   /// **'Profile updated successfully'**
   String get profileUpdated;
 
-  /// No description provided for @listingPublished.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing published successfully'**
-  String get listingPublished;
-
   /// No description provided for @listingResumed.
   ///
   /// In en, this message translates to:
   /// **'Listing resumed'**
   String get listingResumed;
-
-  /// No description provided for @shortlisted.
-  ///
-  /// In en, this message translates to:
-  /// **'Liked'**
-  String get shortlisted;
-
-  /// No description provided for @shortlistRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Like removed'**
-  String get shortlistRemoved;
-
-  /// No description provided for @contactRequestSentToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact request sent'**
-  String get contactRequestSentToast;
-
-  /// No description provided for @listingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing'**
-  String get listingLabel;
 
   /// No description provided for @liveBadge.
   ///
@@ -6632,12 +5270,6 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get showLessCta;
 
-  /// No description provided for @viewProfileCta.
-  ///
-  /// In en, this message translates to:
-  /// **'View Profile'**
-  String get viewProfileCta;
-
   /// No description provided for @visitScheduledBanner.
   ///
   /// In en, this message translates to:
@@ -6649,12 +5281,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The Place'**
   String get thePlaceSectionTitle;
-
-  /// No description provided for @peopleSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'People'**
-  String get peopleSectionTitle;
 
   /// No description provided for @estimatedTotalLabel.
   ///
@@ -6668,23 +5294,11 @@ abstract class AppLocalizations {
   /// **'/month'**
   String get perMonthSuffix;
 
-  /// No description provided for @viewOnMapLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'View on Map'**
-  String get viewOnMapLabel;
-
   /// No description provided for @andNMore.
   ///
   /// In en, this message translates to:
   /// **'+{count} more'**
   String andNMore(int count);
-
-  /// No description provided for @trendingNeighborhoodsIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Trending in {city}'**
-  String trendingNeighborhoodsIn(String city);
 
   /// No description provided for @meetPotentialFlatmates.
   ///
@@ -6764,18 +5378,6 @@ abstract class AppLocalizations {
   /// **'Food'**
   String get lifestyleDimFood;
 
-  /// No description provided for @lifestyleDimSmoking.
-  ///
-  /// In en, this message translates to:
-  /// **'Smoking'**
-  String get lifestyleDimSmoking;
-
-  /// No description provided for @lifestyleDimDrinking.
-  ///
-  /// In en, this message translates to:
-  /// **'Drinking'**
-  String get lifestyleDimDrinking;
-
   /// No description provided for @lifestyleDimGuests.
   ///
   /// In en, this message translates to:
@@ -6793,12 +5395,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parties'**
   String get lifestyleDimParty;
-
-  /// No description provided for @societyVibesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Society vibes'**
-  String get societyVibesLabel;
 
   /// No description provided for @dealBreakersCountBadge.
   ///
@@ -7094,12 +5690,6 @@ abstract class AppLocalizations {
   /// **'Move-in {amount}'**
   String moveInCostLabel(String amount);
 
-  /// No description provided for @distanceAway.
-  ///
-  /// In en, this message translates to:
-  /// **'{km} km away'**
-  String distanceAway(String km);
-
   /// No description provided for @listedByLabel.
   ///
   /// In en, this message translates to:
@@ -7142,41 +5732,11 @@ abstract class AppLocalizations {
   /// **'Load more'**
   String get loadMoreCta;
 
-  /// No description provided for @loadOlderCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Load older'**
-  String get loadOlderCta;
-
   /// No description provided for @startOfConversation.
   ///
   /// In en, this message translates to:
   /// **'You\'ve reached the start of this conversation'**
   String get startOfConversation;
-
-  /// No description provided for @noMoreListingsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve seen all the matches.'**
-  String get noMoreListingsLabel;
-
-  /// No description provided for @noMoreVisitsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'No more visits to show.'**
-  String get noMoreVisitsLabel;
-
-  /// No description provided for @noMoreNotificationsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re all caught up.'**
-  String get noMoreNotificationsLabel;
-
-  /// No description provided for @noMoreBlockedUsersLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'No more blocked users.'**
-  String get noMoreBlockedUsersLabel;
 
   /// No description provided for @unverifiedAccountHint.
   ///
@@ -7231,18 +5791,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select your date of birth'**
   String get dateOfBirthPickerTitle;
-
-  /// No description provided for @onboardingBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete your profile to start matching'**
-  String get onboardingBannerTitle;
-
-  /// No description provided for @onboardingBannerCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue setup'**
-  String get onboardingBannerCta;
 
   /// No description provided for @onboardingStepsRemaining.
   ///

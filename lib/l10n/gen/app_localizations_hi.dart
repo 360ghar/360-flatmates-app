@@ -37,13 +37,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cancelCta => 'रद्द करें';
 
   @override
-  String get enterPhoneTitle => 'अपना फोन नंबर दर्ज करें';
-
-  @override
-  String get enterPhoneSubtitle =>
-      'शुरू करने के लिए साइन इन करें या खाता बनाएं।';
-
-  @override
   String get authEntryTitle => 'स्वागत है';
 
   @override
@@ -64,12 +57,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneNumberLabel => 'फोन नंबर';
-
-  @override
-  String get loginWithPassword => 'पासवर्ड से लॉगिन करें';
-
-  @override
-  String get continueWithOtp => 'OTP के साथ जारी रखें';
 
   @override
   String get addPhoneTitle => 'अपना फोन नंबर जोड़ें';
@@ -115,9 +102,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get otpTitle => 'OTP सत्यापित करें';
 
   @override
-  String get otpCodeLabel => 'OTP कोड';
-
-  @override
   String get verifyOtpCta => 'सत्यापित करें';
 
   @override
@@ -126,13 +110,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get discoverTitle => 'डिस्कवर';
-
-  @override
   String get emptyListings => 'अभी कोई फ्लैटमेट लिस्टिंग उपलब्ध नहीं है।';
-
-  @override
-  String get homeGreeting => 'नमस्ते';
 
   @override
   String get homeGreetingMorning => 'सुप्रभात';
@@ -145,23 +123,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeGuestName => 'दोस्त';
-
-  @override
-  String homeSubtitle(String city) {
-    return '$city में अपना अगला फ्लैटमेट खोजें';
-  }
-
-  @override
-  String homeMarketInsight(int count) {
-    return 'पास में $count सत्यापित लोग सक्रिय रूप से खोज रहे हैं';
-  }
-
-  @override
-  String get homeMarketInsightCta => 'सक्रिय सीकर देखें';
-
-  @override
-  String get homeLocationFallback =>
-      'डिस्कवरी को बेहतर बनाने के लिए अपना शहर और लोकैलिटी सेट करें।';
 
   @override
   String get locationUpdated => 'स्थान अपडेट किया गया';
@@ -181,13 +142,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSearchHint => 'इलाका, बजट, फ्लैटमेट खोजें...';
 
   @override
-  String get searchMapHint => 'लोकेशन, सेक्टर, सोसाइटी खोजें...';
-
-  @override
   String get homePickedForYou => 'आपके लिए बेहतरीन मैच';
-
-  @override
-  String get homePickedSubtitle => 'आपकी पसंद और वाइब से मेल खाने वाले फ्लैट्स';
 
   @override
   String get homeNoResults => 'इन फ़िल्टर्स से कोई लिस्टिंग नहीं मिली।';
@@ -216,28 +171,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String homeAreaValue(String area) {
-    return '$area वर्ग फुट';
-  }
-
-  @override
   String homeMoveInValue(String date) {
     return 'मूव-इन: $date';
   }
 
   @override
-  String homeInterestCount(int count) {
-    return '$count इच्छुक';
-  }
-
-  @override
   String get badgeNew => 'नया';
-
-  @override
-  String get badgePopular => 'लोकप्रिय';
-
-  @override
-  String get badgeTrending => 'ट्रेंडिंग';
 
   @override
   String unreadMessagesCount(int count) {
@@ -256,11 +195,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String monthlyRentHeadline(String amount) {
-    return '₹$amount / महीना';
-  }
-
-  @override
   String get contactRequestSent =>
       'रुचि भेज दी गई है। अब मालिक आपसे चैट कर सकता है।';
 
@@ -273,12 +207,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get likeListingCta => 'लिस्टिंग पसंद करें';
-
-  @override
-  String get likesChatTitle => 'इनबॉक्स';
-
-  @override
   String get likesTabLabel => 'आपको लाइक किया';
 
   @override
@@ -286,12 +214,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatsTabLabel => 'चैट्स';
-
-  @override
-  String get likesIncomingLabel => 'आपका मैच हो गया। बातचीत शुरू करें।';
-
-  @override
-  String get emptyLikes => 'अभी कोई नया लाइक नहीं है।';
 
   @override
   String get chatsTitle => 'चैट्स';
@@ -311,27 +233,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String yearsOldLabel(int age) {
-    return '$age वर्ष';
-  }
-
-  @override
-  String get emptyChats => 'अभी कोई बातचीत नहीं है।';
-
-  @override
-  String get chatReady => 'जब आप तैयार हों, आपकी चैट भी तैयार है।';
-
-  @override
-  String get messageHint => 'संदेश टाइप करें...';
-
-  @override
   String get sendCta => 'भेजें';
 
   @override
   String get messageAttachment => 'अटैचमेंट';
-
-  @override
-  String get openConversationCta => 'बातचीत खोलें';
 
   @override
   String get todayLabel => 'आज';
@@ -350,9 +255,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपने फ्लैट विज़िट और मीटअप एक ही जगह ट्रैक करें।';
 
   @override
-  String get visitsTitle => 'विज़िट्स';
-
-  @override
   String get emptyVisits => 'अभी कोई विज़िट निर्धारित नहीं है।';
 
   @override
@@ -368,12 +270,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get scheduleVisitCta => 'विज़िट शेड्यूल करें';
 
   @override
-  String get profilePageTitle => 'मैं';
-
-  @override
-  String get profileTitle => 'प्रोफ़ाइल और सेटिंग्स';
-
-  @override
   String profileStrengthTitle(int percent) {
     return 'प्रोफ़ाइल मज़बूती: $percent%';
   }
@@ -381,9 +277,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get profileStrengthSubtitle =>
       '3x ज़्यादा रिस्पॉन्स के लिए 2 स्टेप पूरे करें';
-
-  @override
-  String get completeProfileCta => 'प्रोफ़ाइल पूरी करें';
 
   @override
   String get discoverySectionLabel => 'डिस्कवरी';
@@ -398,19 +291,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileFallbackName => 'आपकी फ्लैटमेट्स प्रोफ़ाइल';
 
   @override
-  String get profileStatListings => 'लिस्टिंग्स';
-
-  @override
-  String get profileStatChats => 'चैट्स';
-
-  @override
-  String get profileStatUnread => 'अनरीड';
-
-  @override
   String get profileMenuVisits => 'मेरा शेड्यूल';
-
-  @override
-  String get profileMenuLikesChat => 'मैच और चैट';
 
   @override
   String get profileMenuPostListing => 'लिस्टिंग पोस्ट करें';
@@ -485,9 +366,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get localityLabel => 'लोकैलिटी';
 
   @override
-  String get subLocalityLabel => 'सब-लोकैलिटी';
-
-  @override
   String get budgetMinLabel => 'न्यूनतम बजट';
 
   @override
@@ -503,12 +381,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bioLabel => 'बायो';
 
   @override
-  String get descriptionLabel => 'विवरण';
-
-  @override
-  String get listingTitleLabel => 'लिस्टिंग शीर्षक';
-
-  @override
   String get monthlyRentInputLabel => 'मासिक किराया';
 
   @override
@@ -516,15 +388,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get maintenanceLabel => 'मेंटेनेंस';
-
-  @override
-  String get areaSqftLabel => 'क्षेत्रफल (वर्ग फुट)';
-
-  @override
-  String get bedroomsLabel => 'बेडरूम';
-
-  @override
-  String get bathroomsLabel => 'बाथरूम';
 
   @override
   String get genderPreferenceLabel => 'पसंदीदा जेंडर';
@@ -554,19 +417,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get visitStatusCancelled => 'रद्द';
 
   @override
-  String get sharingTypeLabel => 'रूम टाइप';
-
-  @override
   String get sharingPrivateRoom => 'प्राइवेट रूम';
 
   @override
   String get sharingSharedRoom => 'शेयर्ड रूम';
-
-  @override
-  String get featuresLabel => 'फीचर्स';
-
-  @override
-  String get featuresHint => 'उदाहरण: furnished, wifi, balcony';
 
   @override
   String get featureFurnished => 'फर्निश्ड';
@@ -593,9 +447,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get featureWashingMachine => 'वॉशिंग मशीन';
 
   @override
-  String get mainImageUrlLabel => 'मुख्य इमेज URL';
-
-  @override
   String get availableFromLabel => 'उपलब्धता';
 
   @override
@@ -609,19 +460,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postListingCta => 'कुछ ही मिनटों में अपना स्पेस लिस्ट करें';
-
-  @override
-  String get postListingSubtitle =>
-      'फ़ोटो, किराया और शिफ्ट होने की तारीख के साथ अपना कमरा जोड़ें।';
-
-  @override
-  String get postListingBasics => 'बेसिक्स';
-
-  @override
-  String get postListingPricing => 'प्राइसिंग';
-
-  @override
-  String get postListingDetails => 'डिटेल्स';
 
   @override
   String get publishListingCta => 'लिस्टिंग प्रकाशित करें';
@@ -639,15 +477,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsTitle => 'सेटिंग्स';
 
   @override
-  String get settingsProfileSection => 'प्रोफ़ाइल';
-
-  @override
-  String get settingsAppearanceSection => 'दिखावट';
-
-  @override
-  String get settingsSessionSection => 'सेशन';
-
-  @override
   String get navHome => 'होम';
 
   @override
@@ -657,9 +486,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navLikesChat => 'इनबॉक्स';
 
   @override
-  String get navSchedule => 'शेड्यूल';
-
-  @override
   String get navPost => 'पोस्ट';
 
   @override
@@ -667,9 +493,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get navProfile => 'मैं';
-
-  @override
-  String get navVisits => 'विज़िट';
 
   @override
   String get onboardingGetStarted => 'शुरू करें';
@@ -724,10 +547,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get modeRoomPosterDesc =>
       'मैं अपना फ्लैट लिस्ट करना चाहता हूं या खाली कमरे के लिए फ्लैटमेट ढूंढ रहा हूं।';
-
-  @override
-  String get modeSeekerDesc =>
-      'मैं साथ मिलकर फ्लैट ढूंढने के लिए फ्लैटमेट खोज रहा हूँ';
 
   @override
   String get modeCoHunterDesc =>
@@ -958,29 +777,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lifestyleQuizTitle => 'जीवनशैली प्राथमिकताएँ';
 
   @override
-  String get emptySwipeDeck =>
-      'अभी दिखाने के लिए कोई प्रोफ़ाइल नहीं है। बाद में दोबारा देखें!';
-
-  @override
-  String get tapToSeeMore => 'पूरी प्रोफ़ाइल देखें';
-
-  @override
-  String get whyThisMatchWorks => 'यह मैच क्यों काम करता है';
-
-  @override
-  String get tapToCollapse => 'छोटा करने के लिए टैप करें';
-
-  @override
-  String get aboutMeSection => 'मेरे बारे में';
-
-  @override
-  String get noBioYet => 'अभी कोई बायो नहीं है।';
-
-  @override
   String get compatibilityBreakdown => 'कंपैटिबिलिटी विवरण';
-
-  @override
-  String get budgetLabel => 'बजट';
 
   @override
   String get blockConfirmTitle => 'इस व्यक्ति को ब्लॉक करें?';
@@ -1034,13 +831,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get unmatchCta => 'अनमैच करें';
 
   @override
-  String get icebreakerTitle => 'बर्फ तोड़ें';
-
-  @override
   String get backCta => 'वापस';
-
-  @override
-  String get listingBuilderTitle => 'अपना स्पेस पोस्ट करें';
 
   @override
   String get listingStepLocation => 'प्रॉपर्टी लोकेशन';
@@ -1070,115 +861,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get societyTypeLabel => 'सोसायटी प्रकार';
 
   @override
-  String get societyTypeGated => 'गेटेड';
-
-  @override
-  String get societyTypeIndependent => 'इंडिपेंडेंट';
-
-  @override
-  String get societyTypeCoLiving => 'को-लिविंग';
-
-  @override
-  String get societyTypePg => 'PG';
-
-  @override
   String get societyAmenitiesLabel => 'सोसायटी सुविधाएँ';
 
   @override
   String get societyVibeLabel => 'सोसायटी वाइब';
 
   @override
-  String get amenityPool => 'स्विमिंग पूल';
-
-  @override
-  String get amenityGym => 'जिम';
-
-  @override
-  String get amenityClubhouse => 'क्लबहाउस';
-
-  @override
-  String get amenitySports => 'स्पोर्ट्स';
-
-  @override
-  String get amenityParking => 'पार्किंग';
-
-  @override
-  String get amenityPowerBackup => 'पावर बैकअप';
-
-  @override
-  String get amenityWaterBackup => 'वॉटर बैकअप';
-
-  @override
-  String get amenitySecurity => 'सिक्योरिटी';
-
-  @override
-  String get amenityLift => 'लिफ्ट';
-
-  @override
-  String get amenityCctv => 'CCTV';
-
-  @override
-  String get amenityVisitorEntry => 'विज़िटर एंट्री';
-
-  @override
-  String get amenityGarden => 'गार्डन';
-
-  @override
-  String get vibeBachelorFriendly => 'बैचलर-फ्रेंडली';
-
-  @override
-  String get vibeQuiet => 'शांत और फोकस्ड';
-
-  @override
-  String get vibeActiveCommunity => 'एक्टिव कम्युनिटी';
-
-  @override
-  String get vibeFamilyDominant => 'फैमिली-डॉमिनेंट';
-
-  @override
-  String get vibePetFriendly => 'पेट-फ्रेंडली';
-
-  @override
-  String get vibeVisitorFriendly => 'विज़िटर-फ्रेंडली';
-
-  @override
   String get roomTypeLabel => 'कमरे का प्रकार';
-
-  @override
-  String get roomTypeMasterBedroom => 'मास्टर बेडरूम';
 
   @override
   String get furnishingLabel => 'कमरे की फर्निशिंग';
 
   @override
-  String get furnishingBed => 'बेड';
-
-  @override
-  String get furnishingWardrobe => 'अलमारी';
-
-  @override
-  String get furnishingAc => 'AC';
-
-  @override
-  String get furnishingGeyser => 'गीज़र';
-
-  @override
-  String get furnishingStudyTable => 'स्टडी टेबल';
-
-  @override
-  String get furnishingCurtains => 'पर्दे';
-
-  @override
   String get roomFeaturesLabel => 'कमरे की सुविधाएँ';
-
-  @override
-  String get roomFeatureBalcony => 'प्राइवेट बालकनी';
-
-  @override
-  String get roomFeatureSunlight => 'खिड़की से धूप';
-
-  @override
-  String get roomFeatureStorage => 'स्टोरेज स्पेस';
 
   @override
   String get roomPhotosLabel => 'कमरे की फ़ोटो';
@@ -1197,24 +892,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get flatAmenitiesLabel => 'फ्लैट की सुविधाएँ';
-
-  @override
-  String get amenityRefrigerator => 'फ्रिज';
-
-  @override
-  String get amenityMicrowave => 'माइक्रोवेव';
-
-  @override
-  String get amenityTv => 'TV';
-
-  @override
-  String get amenityDiningTable => 'डाइनिंग टेबल';
-
-  @override
-  String get amenitySofa => 'सोफ़ा';
-
-  @override
-  String get amenityKitchenEquipped => 'किचन लैग्ज़';
 
   @override
   String get kitchenTypeLabel => 'किचन प्रकार';
@@ -1329,35 +1006,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ageRangeLabel => 'पसंदीदा फ्लैटमेट उम्र सीमा';
 
   @override
-  String homeNewInCity(String city) {
-    return '$city में नया';
-  }
-
-  @override
   String get homeMovingSoon => 'जल्दी शिफ्ट हो रहे हैं';
-
-  @override
-  String get vibeAll => 'सभी';
-
-  @override
-  String get vibeQuietFocused => 'शांत और फोकस्ड';
-
-  @override
-  String get vibeSocialLively => 'सोशल और लाइवली';
-
-  @override
-  String get vibeWorkingProf => 'वर्किंग प्रोफेशनल्स';
-
-  @override
-  String get vibeStudents => 'स्टूडेंट्स';
-
-  @override
-  String get vibePetHousehold => 'पालतू परिवार';
-
-  @override
-  String cityCounter(int count, String city) {
-    return '$city में अभी $count लोग ढूंढ रहे हैं';
-  }
 
   @override
   String get waitlistTitle => 'अभी लोग कम हैं';
@@ -1380,19 +1029,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get linkCopiedToast => 'लिंक कॉपी हो गया';
 
   @override
-  String get listingUnderReview => 'लिस्टिंग समीक्षा में है';
-
-  @override
   String get listingLive => 'लाइव';
 
   @override
   String get listingPaused => 'रोका हुआ';
-
-  @override
-  String get listingExpired => 'एक्सपायर';
-
-  @override
-  String get manageListingTitle => 'लिस्टिंग मैनेज करें';
 
   @override
   String get postHubTitle => 'आपकी लिस्टिंग';
@@ -1421,19 +1061,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get couldNotLoadListings => 'लिस्टिंग लोड नहीं हो सकीं';
 
   @override
-  String get boostListingCta => 'लिस्टिंग बूस्ट करें';
-
-  @override
   String get pauseListingCta => 'रोकें';
 
   @override
   String get editListingCta => 'संपादित करें';
-
-  @override
-  String get shareCta => 'शेयर करें';
-
-  @override
-  String get verifiedFilterLabel => 'वेरिफ़ाइड';
 
   @override
   String get qnaNudgeTitle => 'पहले बातचीत शुरू करें?';
@@ -1502,16 +1133,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get yourNumberIsPrivate => 'आपका नंबर गोपनीय रखा जाता है';
 
   @override
-  String get privacyTitle => 'गोपनीयता';
-
-  @override
   String get hideLastNameLabel => 'सार्वजनिक प्रोफ़ाइल पर उपनाम छिपाएं';
 
   @override
   String get hideExactLocationLabel => 'लिस्टिंग पर सटीक लोकेशन छिपाएं';
-
-  @override
-  String get visitConfirmTitle => 'इस विज़िट की पुष्टि करें?';
 
   @override
   String get visitConfirmCta => 'विज़िट पुष्टि करें';
@@ -1567,28 +1192,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get soundOn => 'आवाज़ चालू';
 
   @override
-  String get passActionLabel => 'पास';
-
-  @override
-  String get likeActionLabel => 'लाइक';
-
-  @override
   String get photoPendingLabel => 'फ़ोटो बाकी है';
 
   @override
   String get readReceiptSent => 'भेजा गया';
 
   @override
-  String get readReceiptDelivered => 'पहुंचाया गया';
-
-  @override
   String get readReceiptRead => 'पढ़ा गया';
-
-  @override
-  String get chatPollingInfo => 'मैसेज अपने आप रिफ्रेश होते हैं';
-
-  @override
-  String get flatDetailsTitle => 'फ्लैट विवरण';
 
   @override
   String get notificationsTitle => 'नोटिफिकेशन';
@@ -1603,16 +1213,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get helpSafetyTitle => 'सहायता और सुरक्षा';
 
   @override
-  String get safetyTips => 'सुरक्षा सुझाव';
-
-  @override
-  String get reportProblem => 'समस्या की रिपोर्ट करें';
-
-  @override
   String get contactSupport => 'सहायता से संपर्क करें';
-
-  @override
-  String get communityGuidelines => 'समुदाय दिशानिर्देश';
 
   @override
   String get privacyPolicy => 'गोपनीयता नीति';
@@ -1627,9 +1228,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get underReview => 'समीक्षा में है';
 
   @override
-  String get reviewTimeline => 'समीक्षा टाइमलाइन';
-
-  @override
   String get goToHomeFeed => 'होम फ़ीड पर जाएं';
 
   @override
@@ -1639,78 +1237,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editResubmit => 'संपादित करें और फिर से भेजें';
 
   @override
-  String get reportListing => 'लिस्टिंग की रिपोर्ट करें';
-
-  @override
-  String get reportListingTitle => 'इस लिस्टिंग की रिपोर्ट करें';
-
-  @override
-  String get reportListingReason => 'आप यह लिस्टिंग क्यों रिपोर्ट कर रहे हैं?';
-
-  @override
-  String get reportListingSubmitted =>
-      'धन्यवाद। हम इस लिस्टिंग की समीक्षा करेंगे।';
-
-  @override
-  String get reportReasonInappropriate => 'अनुपयुक्त सामग्री';
-
-  @override
-  String get reportReasonScam => 'संदिग्ध घोटाला या धोखाधड़ी';
-
-  @override
-  String get reportReasonOutdated => 'लिस्टिंग पुरानी या अनुपलब्ध है';
-
-  @override
-  String get reportReasonOther => 'अन्य';
-
-  @override
-  String get compatibilityScore => 'कंपैटिबिलिटी स्कोर';
-
-  @override
-  String get aboutMe => 'मेरे बारे में';
-
-  @override
-  String get flatDetails => 'फ्लैट विवरण';
-
-  @override
-  String get costsBreakdown => 'लागत विवरण';
-
-  @override
-  String get moveInDate => 'मूव-इन तारीख';
-
-  @override
-  String get newMatch => 'नया मैच';
-
-  @override
-  String get newMessage => 'नया संदेश';
-
-  @override
   String get listingApproved => 'लिस्टिंग स्वीकृत';
-
-  @override
-  String get visitScheduled => 'विज़िट निर्धारित';
 
   @override
   String get faqTitle => 'सामान्य प्रश्न';
 
   @override
   String get whatHappensNext => 'आगे क्या होगा';
-
-  @override
-  String get aiPreScreen => 'AI प्री-स्क्रीन';
-
-  @override
-  String get manualReview => 'मैन्युअल समीक्षा';
-
-  @override
-  String get youWillBeNotified => 'आपको सूचित किया जाएगा';
-
-  @override
-  String get notificationChannelName => 'संदेश और मैच';
-
-  @override
-  String get notificationChannelDescription =>
-      'नए संदेश, मैच और विजिट की सूचनाएं';
 
   @override
   String get reviewTitle => 'अपनी लिस्टिंग की समीक्षा करें';
@@ -1737,9 +1270,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editStep => 'संपादित करें';
 
   @override
-  String get filterApplied => 'फ़िल्टर लागू किए गए';
-
-  @override
   String get noListingsMatchFilters =>
       'आपके फ़िल्टर्स से कोई लिस्टिंग नहीं मिली। उन्हें बदलकर देखें।';
 
@@ -1755,14 +1285,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get listingRejected => 'अस्वीकृत';
 
   @override
-  String get reviewSupportText =>
-      'हम 24 घंटे के भीतर आपकी लिस्टिंग की समीक्षा करेंगे';
-
-  @override
-  String get reviewStep3Desc =>
-      'आपकी लिस्टिंग स्वीकृत और लाइव होने पर आपको सूचना मिलेगी।';
-
-  @override
   String get resendOtpCta => 'OTP फिर से भेजें';
 
   @override
@@ -1772,15 +1294,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get otpAutoReadHint => 'हम आपके SMS से OTP अपने आप पढ़ लेंगे।';
-
-  @override
-  String get societySectionTitle => 'सोसायटी';
-
-  @override
-  String get roomSectionTitle => 'कमरा';
-
-  @override
-  String get flatAndFlatmatesSectionTitle => 'फ्लैट और फ्लैटमेट्स';
 
   @override
   String get costsBreakdownSectionTitle => 'लागत विवरण';
@@ -1793,15 +1306,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get maintenanceRow => 'मेंटेनेंस';
-
-  @override
-  String get estimatedTotalRow => 'अनुमानित कुल / महीना';
-
-  @override
-  String get existingFlatmatesLabel => 'मौजूदा फ्लैटमेट्स';
-
-  @override
-  String get notAvailable => 'उपलब्ध नहीं';
 
   @override
   String get perPersonCostLabel => 'प्रति व्यक्ति (अनुमानित)';
@@ -1830,26 +1334,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifNewMessagesDesc => 'नया संदेश मिलने पर सूचित करें';
-
-  @override
-  String get notifVisitReminders => 'विजिट रिमाइंडर';
-
-  @override
-  String get notifVisitRemindersDesc => 'आगामी प्रॉपर्टी विजिट के रिमाइंडर';
-
-  @override
-  String get notifNewMatches => 'नए मैच';
-
-  @override
-  String get notifNewMatchesDesc =>
-      'जब कोई आपकी प्रोफ़ाइल को पसंद करे तो सूचित करें';
-
-  @override
-  String get notifListingUpdates => 'लिस्टिंग अपडेट';
-
-  @override
-  String get notifListingUpdatesDesc =>
-      'आपकी लिस्टिंग व्यूज़ और रुचि के बारे में अपडेट';
 
   @override
   String get notifPromotions => 'प्रमोशन और टिप्स';
@@ -1909,9 +1393,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get termsAgreementConjunction => ' और ';
 
   @override
-  String get searchHelpPlaceholder => 'सहायता खोजें';
-
-  @override
   String get faqSubtitle => 'सामान्य प्रश्नों के उत्तर खोजें';
 
   @override
@@ -1936,13 +1417,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get contactSupportSubtitle => 'हमारी सहायता टीम से संपर्क करें';
 
   @override
-  String get chatWithUsCta => 'हमसे चैट करें';
-
-  @override
   String get comingSoon => 'जल्द आ रहा है';
-
-  @override
-  String get replyTimeNote => 'हम आमतौर पर कुछ मिनटों में उत्तर देते हैं';
 
   @override
   String get helpFaqIntro =>
@@ -2085,10 +1560,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get externalLinkUnavailable =>
-      'यह लिंक नहीं खुल सका। कृपया फिर कोशिश करें।';
-
-  @override
   String get stepLabel => 'चरण';
 
   @override
@@ -2136,9 +1607,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get reviewSubmittedMessage =>
       'धन्यवाद! आपकी लिस्टिंग समीक्षा के लिए जमा कर दी गई है।';
-
-  @override
-  String get reviewListingCta => 'लिस्टिंग समीक्षा करें';
 
   @override
   String get etaHighlight =>
@@ -2232,22 +1700,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get moveInAnytime => 'कभी भी';
 
   @override
-  String get moveInImmediate => 'तुरंत';
-
-  @override
-  String get moveInWithin2Weeks => '2 सप्ताह में';
-
-  @override
-  String get moveInThisMonth => 'इस महीने';
-
-  @override
   String get moveInNextMonth => 'अगले महीने';
-
-  @override
-  String get moveInJustExploring => 'अभी सिर्फ़ देख रहे हैं';
-
-  @override
-  String get moreFiltersLabel => 'अन्य फ़िल्टर';
 
   @override
   String get petsLabel => 'पालतू';
@@ -2265,22 +1718,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smokingLabel => 'धूम्रपान';
 
   @override
-  String get smokingNo => 'नहीं';
-
-  @override
-  String get smokingYes => 'हाँ';
-
-  @override
   String get smokingNoPreference => 'कोई प्राथमिकता नहीं';
 
   @override
   String get drinkingLabel => 'शराब';
-
-  @override
-  String get drinkingNo => 'नहीं';
-
-  @override
-  String get drinkingYes => 'हाँ';
 
   @override
   String get drinkingNoPreference => 'कोई प्राथमिकता नहीं';
@@ -2300,28 +1741,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get nearbyChipLabel => 'निकटस्थ';
-
-  @override
-  String get budgetPlusChipLabel => 'बजट+';
-
-  @override
   String get chatInputHint => 'संदेश टाइप करें...';
 
   @override
   String get emojiCta => 'इमोजी';
 
   @override
-  String get dismissCta => 'बंद करें';
-
-  @override
   String get phoneNotAvailable => 'फोन नंबर उपलब्ध नहीं है';
 
   @override
   String get emailNotAvailable => 'ईमेल उपलब्ध नहीं है';
-
-  @override
-  String get emojiPickerComingSoon => 'इमोजी पिकर जल्द आ रहा है';
 
   @override
   String get preferencesTitle => 'पसंद';
@@ -2347,9 +1776,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get prefDrinkingLabel => 'शराब';
-
-  @override
-  String get prefMoveInLabel => 'मूव-इन टाइमलाइन';
 
   @override
   String get prefNoPreference => 'कोई प्राथमिकता नहीं';
@@ -2391,12 +1817,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsGroupLegal => 'कानूनी';
 
   @override
-  String get qnaShareAnswers => 'जवाब साझा करें';
-
-  @override
-  String get qnaSkipForNow => 'अभी छोड़ें';
-
-  @override
   String get qnaVeryPrivate => 'बहुत प्राइवेट';
 
   @override
@@ -2415,9 +1835,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get closeSearch => 'खोज बंद करें';
 
   @override
-  String get profileSetup => 'प्रोफ़ाइल सेटअप';
-
-  @override
   String get aboutThisFlatSection => 'इस फ्लैट के बारे में';
 
   @override
@@ -2430,27 +1847,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get postedOnLabel => 'पोस्ट की गई';
 
   @override
-  String get verifiedListingLabel => 'वेरिफ़ाइड लिस्टिंग';
-
-  @override
   String moveInCountdownBadge(int days) {
     return '$days दिनों में शिफ्ट';
   }
 
   @override
   String get moveInToday => 'आज शिफ्ट';
-
-  @override
-  String get vibeSocial => 'सोशल और लाइवली';
-
-  @override
-  String get vibeProfessional => 'प्रोफेशनल्स';
-
-  @override
-  String get vibeStudent => 'स्टूडेंट्स';
-
-  @override
-  String get vibePet => 'पालतू परिवार';
 
   @override
   String get addPhotosTitle => 'फ़ोटो जोड़ें';
@@ -2517,9 +1919,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get locationSelectionTitle => 'अपनी पसंदीदा लोकेशन चुनें';
 
   @override
-  String get searchLocationPlaceholder => 'लोकेशन खोजें';
-
-  @override
   String get useCurrentLocation => 'मेरी वर्तमान लोकेशन का उपयोग करें';
 
   @override
@@ -2527,9 +1926,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get popularCitiesLabel => 'लोकप्रिय शहर';
-
-  @override
-  String get noLocationsAvailable => 'कोई लोकेशन उपलब्ध नहीं';
 
   @override
   String get clusterListingsTitle => 'इस क्षेत्र में लिस्टिंग';
@@ -2561,12 +1957,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get matchKeepSwiping => 'स्वाइप करते रहें';
-
-  @override
-  String get swipeNoMoreProfiles => 'और प्रोफ़ाइल नहीं हैं';
-
-  @override
-  String get swipeCheckBackLater => 'नए मैच के लिए बाद में देखें';
 
   @override
   String get swipeLikeLabel => 'पसंद';
@@ -2603,16 +1993,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recentlyLabel => 'हाल ही में';
 
   @override
-  String get safetyCheckedLabel => 'सुरक्षा जाँच की गई';
-
-  @override
   String get couldNotLoadListing => 'लिस्टिंग लोड नहीं हो सकी';
-
-  @override
-  String get startAConversation => 'बातचीत शुरू करें';
-
-  @override
-  String get sayHelloOrIcebreaker => 'नमस्ते कहें या आइसब्रेकर इस्तेमाल करें';
 
   @override
   String get noMessagesYet => 'अभी कोई संदेश नहीं...';
@@ -2623,9 +2004,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get messagesArePrivate => 'संदेश निजी हैं';
-
-  @override
-  String get viewLabel => 'देखें';
 
   @override
   String byOwnerLabel(String name) {
@@ -2656,9 +2034,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोटो भेजना विफल हुआ। कृपया फिर से प्रयास करें।';
 
   @override
-  String get couldNotLoadVisits => 'विज़िट लोड नहीं हो सकीं';
-
-  @override
   String get blockedUsersAppearHere =>
       'जिन्हें आप ब्लॉक करेंगे वे यहां दिखेंगे';
 
@@ -2684,15 +2059,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notificationsEmptySubtitle =>
       'आपके मैच, विज़िट और लिस्टिंग की सूचनाएं यहां दिखेंगी';
-
-  @override
-  String get couldNotLoadNotifications => 'नोटिफिकेशन लोड नहीं हो सके';
-
-  @override
-  String get yesterdayLabel => 'कल';
-
-  @override
-  String get daysAgoLabel => 'दिन पहले';
 
   @override
   String get notificationNoAction =>
@@ -2734,9 +2100,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatTooltip => 'चैट';
 
   @override
-  String get listingStatsTitle => 'लिस्टिंग आँकड़े';
-
-  @override
   String get viewsStatLabel => 'व्यूज़';
 
   @override
@@ -2752,9 +2115,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String matchCountLabel(int count) {
     return 'मैच गिनती ($count)';
   }
-
-  @override
-  String get boostAction => 'बूस्ट';
 
   @override
   String viewStatsAction(String count) {
@@ -2803,13 +2163,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get matchAction => 'मैच करें';
 
   @override
-  String get waitingForResponse => 'प्रतीक्षा';
-
-  @override
   String get matchCreateFailed => 'मैच नहीं बन सका। फिर से प्रयास करें।';
-
-  @override
-  String get couldNotLoadConversations => 'बातचीत लोड नहीं हो सकी';
 
   @override
   String get downloadToConnect => 'जुड़ने के लिए 360 फ्लैटमेट्स डाउनलोड करें';
@@ -3144,22 +2498,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'यात्रा शेड्यूल की गई! सूचना भेजी नहीं जा सकी।';
 
   @override
-  String get bootstrapErrorRetry => 'कुछ गलत हो गया। पुनः प्रयास करें।';
-
-  @override
-  String get boostListingTitle => 'लिस्टिंग बूस्ट करें';
-
-  @override
-  String get boostListingSubtitle =>
-      'आपकी लिस्टिंग अगले 24 घंटों के लिए अधिक लोगों को दिखाई जाएगी।';
-
-  @override
-  String get boostNowCta => 'अभी बूस्ट करें';
-
-  @override
-  String get listingBoosted => 'लिस्टिंग 24 घंटों के लिए बूस्ट की गई!';
-
-  @override
   String get pausedStatus => 'रोका हुआ';
 
   @override
@@ -3224,9 +2562,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get matchingCitiesLabel => 'मेल खाते शहर';
 
   @override
-  String get noCitiesFound => 'कोई शहर नहीं मिला';
-
-  @override
   String get moreCitiesLabel => 'अन्य शहर';
 
   @override
@@ -3277,19 +2612,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get availableNowLabel => 'अभी उपलब्ध';
 
   @override
-  String get availableLabel => 'उपलब्ध';
-
-  @override
-  String availableFromShort(String date) {
-    return '$date से';
-  }
-
-  @override
-  String availableFromFull(String date) {
-    return '$date से उपलब्ध';
-  }
-
-  @override
   String get genderSuffixMaleOnly => 'केवल पुरुष';
 
   @override
@@ -3297,9 +2619,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get genderSuffixAny => 'कोई भी जेंडर';
-
-  @override
-  String get activeRecentlyLabel => 'हाल ही में सक्रिय';
 
   @override
   String get couldNotLoadContent => 'सामग्री लोड नहीं हो सकी।';
@@ -3342,16 +2661,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get maintenanceTitle => 'मेंटेनेंस चल रहा है';
-
-  @override
-  String get maintenanceMessage =>
-      'हम चीज़ें बेहतर बना रहे हैं। कृपया कुछ देर बाद दोबारा देखें।';
-
-  @override
-  String get maintenanceRetry => 'फिर से जांचें';
-
-  @override
   String get deleteAccountCta => 'खाता हटाएं';
 
   @override
@@ -3369,9 +2678,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountButton => 'मेरा खाता हटाएं';
-
-  @override
-  String get deleteAccountCancelled => 'खाता हटाना रद्द किया गया।';
 
   @override
   String get deleteAccountFailed =>
@@ -3404,12 +2710,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get passwordResetSuccess =>
       'पासवर्ड सफलतापूर्वक रीसेट किया गया। कृपया साइन इन करें।';
-
-  @override
-  String get phoneNotRegistered => 'यह फोन नंबर पंजीकृत नहीं है।';
-
-  @override
-  String get loginWithPasswordCta => 'पासवर्ड से लॉगिन करें';
 
   @override
   String get reportABug => 'बग की रिपोर्ट करें';
@@ -3499,22 +2799,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileUpdated => 'प्रोफ़ाइल सफलतापूर्वक अपडेट की गई';
 
   @override
-  String get listingPublished => 'लिस्टिंग सफलतापूर्वक प्रकाशित हुई';
-
-  @override
   String get listingResumed => 'लिस्टिंग फिर से शुरू की गई';
-
-  @override
-  String get shortlisted => 'लाइक किया गया';
-
-  @override
-  String get shortlistRemoved => 'लाइक हटाया गया';
-
-  @override
-  String get contactRequestSentToast => 'संपर्क अनुरोध भेजा गया';
-
-  @override
-  String get listingLabel => 'लिस्टिंग';
 
   @override
   String get liveBadge => 'लाइव';
@@ -3590,9 +2875,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showLessCta => 'कम दिखाएं';
 
   @override
-  String get viewProfileCta => 'प्रोफ़ाइल देखें';
-
-  @override
   String visitScheduledBanner(String date) {
     return 'आपकी विज़िट $date को है';
   }
@@ -3601,25 +2883,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get thePlaceSectionTitle => 'जगह';
 
   @override
-  String get peopleSectionTitle => 'लोग';
-
-  @override
   String get estimatedTotalLabel => 'अनुमानित कुल';
 
   @override
   String get perMonthSuffix => '/महीना';
 
   @override
-  String get viewOnMapLabel => 'नक्शे पर देखें';
-
-  @override
   String andNMore(int count) {
     return '+$count और';
-  }
-
-  @override
-  String trendingNeighborhoodsIn(String city) {
-    return '$city में ट्रेंडिंग';
   }
 
   @override
@@ -3668,12 +2939,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lifestyleDimFood => 'खाना';
 
   @override
-  String get lifestyleDimSmoking => 'धूम्रपान';
-
-  @override
-  String get lifestyleDimDrinking => 'शराब';
-
-  @override
   String get lifestyleDimGuests => 'मेहमान';
 
   @override
@@ -3681,9 +2946,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lifestyleDimParty => 'पार्टियाँ';
-
-  @override
-  String get societyVibesLabel => 'सोसाइटी वाइब्स';
 
   @override
   String dealBreakersCountBadge(int count) {
@@ -3858,11 +3120,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String distanceAway(String km) {
-    return '$km किमी दूर';
-  }
-
-  @override
   String listedByLabel(String name) {
     return '$name द्वारा सूचीबद्ध';
   }
@@ -3890,23 +3147,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadMoreCta => 'और देखें';
 
   @override
-  String get loadOlderCta => 'पुराने देखें';
-
-  @override
   String get startOfConversation => 'आप इस बातचीत की शुरुआत पर पहुँच गए हैं';
-
-  @override
-  String get noMoreListingsLabel => 'आपने सभी मैच देख लिए हैं।';
-
-  @override
-  String get noMoreVisitsLabel => 'दिखाने के लिए और विज़िट नहीं हैं।';
-
-  @override
-  String get noMoreNotificationsLabel => 'आप पूरी तरह अपडेट हैं।';
-
-  @override
-  String get noMoreBlockedUsersLabel =>
-      'और कोई ब्लॉक किए गए उपयोगकर्ता नहीं हैं।';
 
   @override
   String get unverifiedAccountHint =>
@@ -3937,13 +3178,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dateOfBirthPickerTitle => 'अपनी जन्म तिथि चुनें';
-
-  @override
-  String get onboardingBannerTitle =>
-      'मैचिंग शुरू करने के लिए अपनी प्रोफ़ाइल पूरी करें';
-
-  @override
-  String get onboardingBannerCta => 'सेटअप जारी रखें';
 
   @override
   String onboardingStepsRemaining(int count) {
