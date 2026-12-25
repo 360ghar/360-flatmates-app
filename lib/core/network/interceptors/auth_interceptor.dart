@@ -178,10 +178,8 @@ final class AuthInterceptor extends Interceptor {
       _finishRefresh(true);
       unawaited(_processQueue(newToken));
       final opts = err.requestOptions;
-      opts.extra['_retried'] = true;
-      opts.headers['Authorization'] = 'Bearer $newToken';
       try {
-        handler.resolve(await _dio.fetch(opts));
+        handler.resolve(await _retry(opts, newToken));
       } on DioException catch (e) {
         handler.next(e);
       } catch (e, st) {
@@ -199,6 +197,15 @@ final class AuthInterceptor extends Interceptor {
     _refreshCompleter = null;
   }
 
+  Future<Response<dynamic>> _retry(RequestOptions options, String token) {
+    options.extra['_retried'] = true;
+    options.headers['Authorization'] = 'Bearer $token';
+    // A form can be sent once only: an upload needs a copy for the retry.
+    final body = options.data;
+    if (body is FormData) options.data = body.clone();
+    return _dio.fetch(options);
+  }
+
   static String? _bearer(RequestOptions options) {
     final header = options.headers['Authorization'];
     if (header is! String || !header.startsWith('Bearer ')) return null;
@@ -210,10 +217,7 @@ final class AuthInterceptor extends Interceptor {
     _queuedRequests.clear();
     for (final item in queued) {
       try {
-        item.requestOptions.headers['Authorization'] = 'Bearer $token';
-        item.requestOptions.extra['_retried'] = true;
-        final response = await _dio.fetch(item.requestOptions);
-        item.handler.resolve(response);
+        item.handler.resolve(await _retry(item.requestOptions, token));
       } catch (e) {
         if (e is DioException) {
           item.handler.next(e);
