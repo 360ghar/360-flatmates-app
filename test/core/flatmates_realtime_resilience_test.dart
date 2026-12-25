@@ -8,6 +8,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/fake_supabase.dart';
 
+/// Lets the fake clock run until [done], at most ten minutes.
+Future<void> _runUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; !done(); i++) {
+    if (i == 6000) fail('no new attempt in ten minutes');
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   test('a token that arrives late never joins the channel', () async {
     SharedPreferences.setMockInitialValues({});
@@ -55,6 +63,70 @@ void main() {
       service.dispose();
       await pumpEventQueue();
     }
+  });
+
+  testWidgets('failed attempts wait longer, up to a minute', (tester) async {
+    for (final (error, waits) in [
+      (null, [1, 2, 4, 8, 16, 32, 60, 60]),
+      ('SocketException: Failed host lookup', [5, 10, 20, 40, 60, 60]),
+    ]) {
+      final service = FlatmatesRealtimeService();
+      final attempts = <DateTime>[];
+      service.connect(
+        channelName: 'flatmates:user:1',
+        tokenRefresher: () async {
+          attempts.add(tester.binding.clock.now());
+          return error == null ? null : throw StateError(error);
+        },
+      );
+      List<int> gaps() => [
+        for (var i = 1; i < attempts.length; i++)
+          attempts[i].difference(attempts[i - 1]).inSeconds,
+      ];
+      await _runUntil(tester, () => attempts.length > waits.length);
+      expect(gaps(), waits, reason: '$error');
+
+      // The network comes back: one attempt at once, then from the start.
+      service.setNetworkAvailable(false);
+      await tester.pump(const Duration(minutes: 5));
+      expect(attempts.length, waits.length + 1, reason: 'tries while offline');
+      attempts.clear();
+      service.setNetworkAvailable(true);
+      await _runUntil(tester, () => attempts.length == 3);
+      expect(gaps(), waits.take(2), reason: '$error, back online');
+      service.dispose();
+    }
+  });
+
+  testWidgets('a joined channel starts the wait again', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.runAsync(FakeSupabase().start);
+    final client = Supabase.instance.client;
+    final service = FlatmatesRealtimeService();
+    final attempts = <DateTime>[];
+    String? token;
+    service.connect(
+      channelName: 'flatmates:user:1',
+      tokenRefresher: () async {
+        attempts.add(tester.binding.clock.now());
+        return token;
+      },
+    );
+    await _runUntil(tester, () => attempts.length == 5);
+    token = 'token';
+    await _runUntil(tester, () => client.getChannels().isNotEmpty);
+    final channel = client.getChannels().single;
+    // ignore: invalid_use_of_internal_member
+    channel.joinPush.trigger('ok', {});
+    await tester.pump();
+
+    final before = attempts.length;
+    channel.trigger('phx_error', 'closed by the server');
+    final lost = tester.binding.clock.now();
+    await _runUntil(tester, () => attempts.length > before);
+    expect(attempts.last.difference(lost), const Duration(seconds: 1));
+    service.dispose();
+    await tester.pump(const Duration(minutes: 1));
   });
 
   group('isFlatmatesRealtimeNetworkError', () {
@@ -118,7 +190,7 @@ void main() {
       );
     });
 
-    test('every wait is 1 to 60 seconds and never gets shorter', () {
+    test('the next wait is 1 to 60 seconds and not shorter than this one', () {
       for (var now = 0; now <= kRealtimeMaxReconnectDelaySeconds; now++) {
         for (final isNetworkError in [false, true]) {
           final wait = realtimeReconnectWaitSeconds(
