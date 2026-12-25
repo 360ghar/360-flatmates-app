@@ -336,7 +336,11 @@ class SecureSessionStorage extends LocalStorage {
 
   Future<bool> _prefsDelete() async {
     try {
-      return await _prefs.remove(persistSessionKey);
+      if (await _prefs.remove(persistSessionKey)) return true;
+      // The cache of SharedPreferences forgets the value even when the
+      // platform kept it: read back what is really stored.
+      await _prefs.reload();
+      return false;
     } catch (e) {
       debugPrint('SecureSessionStorage.removePlaintextSession: $e');
       return false;
