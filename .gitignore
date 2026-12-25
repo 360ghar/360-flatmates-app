@@ -39,6 +39,8 @@ migrate_working_dir/
 
 # Local tooling / temp
 /repomix-output.md
+/.playwright-mcp/
+/.claude/scheduled_tasks.lock
 .factory/settings.json
 tmp/
 
