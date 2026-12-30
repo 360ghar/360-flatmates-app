@@ -5,6 +5,7 @@ import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../shared/presentation/test_id.dart';
 
 /// Tappable Skip / Undo / Like controls so the deck is fully operable without
 /// swipe gestures (accessibility requirement). Buttons are disabled while a
@@ -37,8 +38,6 @@ class SwipeActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context);
-    // No horizontal padding: bar is hosted inside the profile card scroll
-    // (card chrome already insets from the screen edge).
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -110,43 +109,46 @@ class _SwipeActionButtonState extends State<_SwipeActionButton> {
   Widget build(BuildContext context) {
     final disabled = widget.onPressed == null;
     final theme = Theme.of(context);
-    return Tooltip(
-      message: widget.tooltip,
-      child: Semantics(
-        button: true,
-        enabled: !disabled,
-        label: widget.semanticLabel,
-        child: Listener(
-          onPointerDown: (_) => _setScale(AppMotion.pressScale),
-          onPointerUp: (_) => _setScale(1.0),
-          onPointerCancel: (_) => _setScale(1.0),
-          child: GestureDetector(
-            onTap: widget.onPressed,
-            child: AnimatedScale(
-              scale: _scale,
-              duration: AppMotion.fast,
-              curve: AppMotion.paperOut,
-              child: Opacity(
-                opacity: disabled ? 0.4 : 1.0,
-                child: Container(
-                  width: widget.size,
-                  height: widget.size,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: widget.color.withValues(alpha: 0.4),
-                      width: 1.5,
+    return withTestId(
+      widget.key,
+      Tooltip(
+        message: widget.tooltip,
+        child: Semantics(
+          button: true,
+          enabled: !disabled,
+          label: widget.semanticLabel,
+          child: Listener(
+            onPointerDown: (_) => _setScale(AppMotion.pressScale),
+            onPointerUp: (_) => _setScale(1.0),
+            onPointerCancel: (_) => _setScale(1.0),
+            child: GestureDetector(
+              onTap: widget.onPressed,
+              child: AnimatedScale(
+                scale: _scale,
+                duration: AppMotion.fast,
+                curve: AppMotion.paperOut,
+                child: Opacity(
+                  opacity: disabled ? 0.4 : 1.0,
+                  child: Container(
+                    width: widget.size,
+                    height: widget.size,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: widget.color.withValues(alpha: 0.4),
+                        width: 1.5,
+                      ),
+                      // Pressed: the sheet sinks from e2 to e1.
+                      boxShadow: _scale < 1
+                          ? AppShadows.e1(theme.brightness)
+                          : AppShadows.e2(theme.brightness),
                     ),
-                    // Pressed: the sheet sinks from e2 to e1.
-                    boxShadow: _scale < 1
-                        ? AppShadows.e1(theme.brightness)
-                        : AppShadows.e2(theme.brightness),
-                  ),
-                  child: Icon(
-                    widget.icon,
-                    color: widget.color,
-                    size: widget.size * 0.42,
+                    child: Icon(
+                      widget.icon,
+                      color: widget.color,
+                      size: widget.size * 0.42,
+                    ),
                   ),
                 ),
               ),

@@ -101,6 +101,59 @@ void main() {
       expect(find.byKey(const Key('swipe_filter_tune')), findsOneWidget);
     });
 
+    testWidgets('Skip, Undo and Like stay under the card while it scrolls', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final apiClient = ApiClient(
+        baseUrl: 'https://api.test.example.com',
+        tokenProvider: FakeAuthTokenProvider(),
+      );
+      apiClient.dio.httpClientAdapter = _ScriptedAdapter((options) {
+        if (options.path == '/flatmates/profiles') {
+          return _ok({
+            'items': [_profileJson(1), _profileJson(2)],
+            'next_cursor': null,
+            'has_more': false,
+          });
+        }
+        return _ok({});
+      });
+      await tester.pumpWidget(
+        await testableWidgetAsync(
+          child: const SwipeDeckPage(),
+          overrides: [apiClientProvider.overrideWithValue(apiClient)],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final card = find.byKey(const Key('swipe_card')).first;
+      const buttons = ['skip', 'undo', 'like'];
+      List<Rect> places() => [
+        for (final name in buttons)
+          tester.getRect(find.byKey(Key('swipe_action_$name')).hitTestable()),
+      ];
+      final before = places();
+      for (final rect in before) {
+        expect(rect.top, greaterThanOrEqualTo(tester.getRect(card).bottom));
+        expect(rect.bottom, lessThanOrEqualTo(844));
+      }
+
+      await tester.drag(card, const Offset(0, -400));
+      await tester.pump();
+      expect(places(), before);
+      for (final name in buttons) {
+        expect(
+          find.bySemanticsIdentifier('swipe_action_$name'),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('renders empty state when no profiles are available', (
       tester,
     ) async {

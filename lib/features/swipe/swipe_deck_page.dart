@@ -416,50 +416,56 @@ class _SwipeDeckPageState extends ConsumerState<SwipeDeckPage>
             screenWidth,
           );
           final progress = calculateDragProgress(interaction.dragOffset);
-          // Card stack fills the full body so the profile is complete on first
-          // paint. Skip / Undo / Like live as trailing scroll content inside
-          // the foreground card (revealed after scrolling to the end).
-          return Stack(
+          return Column(
             children: [
-              withTestId(
-                const Key('swipe_card'),
-                SwipeCardStack(
-                  key: const Key('swipe_card'),
-                  item: item,
-                  compatibility: compatibility,
-                  nextItem: nextItem,
-                  nextCompatibility: nextCompatibility,
-                  thirdItem: thirdItem,
-                  thirdCompatibility: thirdCompatibility,
-                  dragOffset: interaction.dragOffset,
-                  dragProgress: progress,
-                  currentRotation: rotation,
-                  isDragging: interaction.isDragging,
-                  onHorizontalDragStart: _onHorizontalDragStart,
-                  onHorizontalDragUpdate: _onHorizontalDragUpdate,
-                  onHorizontalDragEnd: _onHorizontalDragEnd,
-                  actionBar: SwipeActionBar(
-                    onSkip: () => _triggerButtonSwipe(-1),
-                    onLike: () => _triggerButtonSwipe(1),
-                    onUndo: _undoLastSwipe,
-                    canUndo: deckState.lastSwipedProfile != null,
-                    enabled: !interaction.isBusy,
-                  ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    withTestId(
+                      const Key('swipe_card'),
+                      SwipeCardStack(
+                        key: const Key('swipe_card'),
+                        item: item,
+                        compatibility: compatibility,
+                        nextItem: nextItem,
+                        nextCompatibility: nextCompatibility,
+                        thirdItem: thirdItem,
+                        thirdCompatibility: thirdCompatibility,
+                        dragOffset: interaction.dragOffset,
+                        dragProgress: progress,
+                        currentRotation: rotation,
+                        isDragging: interaction.isDragging,
+                        onHorizontalDragStart: _onHorizontalDragStart,
+                        onHorizontalDragUpdate: _onHorizontalDragUpdate,
+                        onHorizontalDragEnd: _onHorizontalDragEnd,
+                      ),
+                    ),
+                    if (deckState.isLoadingMore)
+                      const Positioned(
+                        top: AppSpacing.sm,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (deckState.isLoadingMore)
-                const Positioned(
-                  top: AppSpacing.sm,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: SwipeActionBar(
+                  onSkip: () => _triggerButtonSwipe(-1),
+                  onLike: () => _triggerButtonSwipe(1),
+                  onUndo: _undoLastSwipe,
+                  canUndo: deckState.lastSwipedProfile != null,
+                  enabled: !interaction.isBusy,
                 ),
+              ),
             ],
           );
         },

@@ -14,16 +14,6 @@ import 'swipe_card_components.dart';
 
 // ── Scrollable Swipe Profile Card ──────────────────────────────────────
 
-/// Profile card for the swipe deck.
-///
-/// Owns a single vertical [ListView]:
-/// 1. [FlatmatesCard] chrome around profile sections only
-/// 2. Optional [trailing] (e.g. [SwipeActionBar]) **outside** the card so
-///    controls read as floating below the closed card edge
-///
-/// When [trailing] is set, the card block is min-height constrained to the
-/// viewport so actions stay below the fold until the user scrolls.
-///
 /// Phone hero height: images read edge-to-edge without feeling cropped or
 /// letterboxed at the 466 / 669 / 678 dp poses.
 const double _swipeCardHeroHeight = 460;
@@ -64,87 +54,57 @@ double swipeCardHeroHeight({
   return math.max(_swipeCardHeroHeight, math.min(aspectHeight, viewportCap));
 }
 
+/// Profile card for the swipe deck: a paper sheet at least as tall as the deck,
+/// with the profile scrolling inside one vertical list.
 class SwipeProfileCard extends StatelessWidget {
   const SwipeProfileCard({
     required this.item,
     required this.compatibility,
-    this.trailing,
     super.key,
   });
 
   final SwipeProfile item;
   final CompatibilityResult compatibility;
 
-  /// Floating actions after the card ends (foreground swipe controls).
-  final Widget? trailing;
-
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final maxHeight = constraints.maxHeight;
-          final forceBelowFold =
-              trailing != null && maxHeight.isFinite && maxHeight > 0;
-
-          // The hero height depends on the card's own width, which is only
-          // known here (the page may cap the card: `FlatmatesScreen` bounds the
-          // body at `AppBreakpoints.contentMaxWidth`), so the sections are
-          // built inside the builder rather than from the viewport width.
-          final profileCard = FlatmatesCard(
-            padding: EdgeInsets.zero,
-            child: ClipRRect(
-              borderRadius: AppRadius.cardBorder,
-              child: _SwipeProfileSections(
-                item: item,
-                compatibility: compatibility,
-                showStatsOnHero: true,
-                heroHeight: swipeCardHeroHeight(
-                  viewportWidth: viewport.width,
-                  viewportHeight: viewport.height,
-                  cardWidth: constraints.maxWidth,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.hasBoundedHeight
+                    ? constraints.maxHeight
+                    : 0,
+              ),
+              child: FlatmatesCard(
+                padding: EdgeInsets.zero,
+                child: ClipRRect(
+                  borderRadius: AppRadius.cardBorder,
+                  child: _SwipeProfileSections(
+                    item: item,
+                    compatibility: compatibility,
+                    showStatsOnHero: true,
+                    // The hero height depends on the card's own width, which is
+                    // only known here (`FlatmatesScreen` bounds the body at
+                    // `AppBreakpoints.contentMaxWidth`).
+                    heroHeight: swipeCardHeroHeight(
+                      viewportWidth: viewport.width,
+                      viewportHeight: viewport.height,
+                      cardWidth: constraints.maxWidth,
+                    ),
+                  ),
                 ),
               ),
             ),
-          );
-
-          return ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            // ignore: deprecated_member_use
-            cacheExtent: forceBelowFold ? maxHeight : null,
-            children: [
-              ConstrainedBox(
-                constraints: forceBelowFold
-                    ? BoxConstraints(minHeight: maxHeight)
-                    : const BoxConstraints(),
-                // Align fills the minHeight box while keeping the card
-                // content-sized at the top — empty space under the card stays
-                // outside chrome so the action bar remains below the fold.
-                child: forceBelowFold
-                    ? Align(alignment: Alignment.topCenter, child: profileCard)
-                    : profileCard,
-              ),
-              if (trailing != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                // Claim horizontal drags on the action strip so the parent
-                // card-level swipe GestureDetector does not compete with taps.
-                GestureDetector(
-                  onHorizontalDragStart: (_) {},
-                  onHorizontalDragUpdate: (_) {},
-                  onHorizontalDragEnd: (_) {},
-                  behavior: HitTestBehavior.opaque,
-                  child: trailing,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
-            ],
-          );
-        },
-      ),
+          ],
+        );
+      },
     );
   }
 }

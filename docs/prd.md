@@ -308,7 +308,7 @@ The card expands into a scrollable bottom sheet with a sticky action bar. Hero a
 
 **Sticky Action Bar (visible in both states)**
 
-The swipe deck is driven entirely by swipe gestures — no on-screen action buttons. Swipe left to Pass, swipe right to Like. Haptic feedback on each action.
+Skip, Undo and Like are pinned under the card, above the bottom tabs, and stay visible while the profile scrolls. The gestures do the same: swipe left to Pass, swipe right to Like. Haptic feedback on each action.
 
 ## **7.2 Listing Builder (Room Poster)**
 

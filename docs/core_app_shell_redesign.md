@@ -122,7 +122,7 @@ Required UI:
 - Mode chip: Looking for a room, Has a room, Looking together
 - Match ring only when data is available, otherwise "New"
 - Match explanation chips below the photo
-- Swipe gestures only (no on-screen action buttons): swipe right to Like, swipe left to Pass
+- Swipe right to Like, swipe left to Pass, and Skip, Undo and Like buttons pinned under the card
 - Expanded profile includes compatibility breakdown, lifestyle, budget, location, trust, and report/block access
 
 Match scores:

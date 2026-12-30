@@ -40,7 +40,6 @@ class SwipeCardStack extends StatelessWidget {
     required this.onHorizontalDragStart,
     required this.onHorizontalDragUpdate,
     required this.onHorizontalDragEnd,
-    this.actionBar,
     super.key,
   });
 
@@ -58,10 +57,6 @@ class SwipeCardStack extends StatelessWidget {
   final void Function(DragStartDetails) onHorizontalDragStart;
   final void Function(DragUpdateDetails) onHorizontalDragUpdate;
   final void Function(DragEndDetails) onHorizontalDragEnd;
-
-  /// Skip / Undo / Like controls, shown only on the foreground card as
-  /// trailing scroll content (below the fold).
-  final Widget? actionBar;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +91,6 @@ class SwipeCardStack extends StatelessWidget {
           onHorizontalDragStart: onHorizontalDragStart,
           onHorizontalDragUpdate: onHorizontalDragUpdate,
           onHorizontalDragEnd: onHorizontalDragEnd,
-          trailing: actionBar,
         ),
       ],
     );
@@ -123,7 +117,6 @@ class _SwipeCardLayer extends StatelessWidget {
     this.onHorizontalDragStart,
     this.onHorizontalDragUpdate,
     this.onHorizontalDragEnd,
-    this.trailing,
   });
 
   final SwipeProfile profile;
@@ -137,16 +130,17 @@ class _SwipeCardLayer extends StatelessWidget {
   final void Function(DragUpdateDetails)? onHorizontalDragUpdate;
   final void Function(DragEndDetails)? onHorizontalDragEnd;
 
-  /// Foreground-only trailing scroll content (e.g. action bar).
-  final Widget? trailing;
-
   bool get isForeground => depth == 0;
 
   /// Foreground resting insets — also used for preloaded layers so promotion
   /// does not animate scale/inset jumps.
   static ({double top, double left, double right, double bottom})
-  get _foregroundInsets =>
-      (top: 0.0, left: 0.0, right: 0.0, bottom: AppSpacing.xs);
+  get _foregroundInsets => (
+    top: 0.0,
+    left: AppSpacing.screen,
+    right: AppSpacing.screen,
+    bottom: AppSpacing.xs,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -181,11 +175,7 @@ class _SwipeCardLayer extends StatelessWidget {
         : AppShadows.e1(brightness);
 
     final card = RepaintBoundary(
-      child: SwipeProfileCard(
-        item: profile,
-        compatibility: compatibility,
-        trailing: trailing,
-      ),
+      child: SwipeProfileCard(item: profile, compatibility: compatibility),
     );
 
     return Positioned(
