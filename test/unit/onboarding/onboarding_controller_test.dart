@@ -7,6 +7,20 @@ import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/onboarding/onboarding_controller.dart';
 import 'package:flatmates_app/features/profile/profile_repository.dart';
 
+class _BootstrapWithPreferences extends BootstrapController {
+  @override
+  Future<BootstrapData?> build() async => const BootstrapData(
+    profile: FlatmatesProfileModel(
+      id: 1,
+      preferences: {
+        'age': 27,
+        'profession': 'Designer',
+        'non_negotiables': ['pets'],
+      },
+    ),
+  );
+}
+
 class _RecordingProfileRepository extends ProfileRepository {
   _RecordingProfileRepository(super.ref);
 
@@ -31,6 +45,7 @@ void main() {
     late _RecordingProfileRepository repository;
     final container = ProviderContainer(
       overrides: [
+        bootstrapControllerProvider.overrideWith(_BootstrapWithPreferences.new),
         profileRepositoryProvider.overrideWith((ref) {
           repository = _RecordingProfileRepository(ref);
           return repository;
@@ -38,6 +53,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    await container.read(bootstrapControllerProvider.future);
 
     await container
         .read(onboardingControllerProvider.notifier)
