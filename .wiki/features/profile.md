@@ -33,8 +33,8 @@ lib/features/profile/
 1. **Compact header** -- avatar (80px, with animated ring on mount) on the left, name/email/phone and location on the right. An edit FAB overlay (terracotta circle) sits at the bottom-right of the avatar.
 2. **Profile strength card** -- circular progress indicator showing completion percentage based on 10 checks (name, photo, city, locality, mode, budget, timeline, bio, cleanliness, food habits). Tapping navigates to edit profile.
 3. **Menu groups** with staggered fade-in animation:
-   - **Discovery** -- Post/Manage Listings, Visits, Shortlisted, Chats
-   - **Trust** -- Documents
+   - **Discovery** -- Manage listings, My Schedule, Likes, My Chats
+   - **Trust** -- Booking & Agreements
    - **Account** -- Settings, Help & Safety
 4. **Logout** -- tertiary destructive button that calls `AuthController.signOut()`
 

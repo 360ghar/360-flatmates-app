@@ -32,7 +32,7 @@ lib/features/shared/presentation/
 ├── flatmates_skeleton.dart            # Shimmer loading placeholders
 ├── flatmates_step_progress.dart       # Multi-step progress indicator
 ├── flatmates_toast.dart               # Toast notifications
-├── flatmates_trust_badge.dart         # Verified/privacy/reviewed badges
+├── flatmates_trust_badge.dart         # Verified and privacy badges
 ├── flatmates_ui.dart                  # Additional UI primitives
 └── flatmates_video_tour_player.dart   # Video tour player
 ```
@@ -56,7 +56,7 @@ lib/features/shared/presentation/
 | `FlatmatesSegmentedControl` | Tab-style selector | `AnimatedPositioned` sliding pill indicator (220ms) |
 | `FlatmatesStepProgress` | Multi-step progress | Thin progress bar with step dots |
 | `FlatmatesPriceText` | Formatted price display | Rupee formatting with locale awareness |
-| `FlatmatesTrustBadge` | Trust indicator badge | `.verified`, `.reviewed`, `.privacy`, `.safe` variants |
+| `FlatmatesTrustBadge` | Trust indicator badge | `.verified`, `.privacy` variants |
 | `FlatmatesListingMiniCard` | Compact listing row | Thumbnail + title + price |
 | `FlatmatesToast` | Toast notifications | `.success()`, `.error()`, `.info()` variants |
 | `FlatmatesButton` | Button variants | `.primary()`, `.secondary()`, `.tertiary()` with press feedback |
