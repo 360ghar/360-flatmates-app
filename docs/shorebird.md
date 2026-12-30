@@ -100,6 +100,9 @@ If you change the pin, change it in all four places at once.
 
 ## Shipping a release
 
+Deploy the backend first when the build relies on new backend behaviour. This
+holds for an OTA patch too. See [Release order](api_contract.md#release-order).
+
 Releases are cut by tagging, exactly as before:
 
 ```bash

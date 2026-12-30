@@ -68,6 +68,10 @@ dart run build_runner build --delete-conflicting-outputs
 
 With a newer global Flutter (3.47), analyzer 7.x fails with `Missing implementation of visitDotShorthandPropertyAccess` on any library that links the Flutter widgets. Use the pinned SDK for `build_runner`. `flutter analyze` and `flutter test` run with either.
 
+### Release order
+
+Deploy the backend before an app release or an OTA patch that relies on its new behaviour. Rule 7 needs a backend that answers `VISIT_CONFIRM_NOT_ALLOWED`. An older backend sets `reschedule_suggested` whoever suggests the new time, so when the person who asked for a flatmate meet moves it, the app offers Confirm to that person and not to the other one.
+
 ### Customer session measurement
 
 Deploy the customer API before enabling release clients. A successful authenticated auth-state read and a recognized deep link can trigger a best-effort `POST /customers/events`. The payload uses product `Flatmates`, kind `Session`, platform and optional campaign labels. The app suppresses repeated auth-state reads for the same account and clears pending labels on logout. The request never drives auth expiry. Disable reporting at build time with `--dart-define=CUSTOMER_ANALYTICS=false`.
