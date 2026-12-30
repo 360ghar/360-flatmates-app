@@ -14,15 +14,21 @@ import 'package:flatmates_app/l10n/gen/app_localizations.dart';
 Future<Widget> _routedTestWidget({
   required Widget child,
   List<Override> overrides = const [],
+  String initialLocation = '/page',
 }) async {
   final prefs = await testAppPreferences;
   final router = GoRouter(
-    initialLocation: '/page',
+    initialLocation: initialLocation,
     routes: [
       GoRoute(
         path: '/',
         builder: (_, _) => const Scaffold(body: Text('host')),
         routes: [GoRoute(path: 'page', builder: (_, _) => child)],
+      ),
+      GoRoute(path: '/alone', builder: (_, _) => child),
+      GoRoute(
+        path: '/discover',
+        builder: (_, _) => const Scaffold(body: Text('home feed')),
       ),
     ],
   );
@@ -59,6 +65,22 @@ void main() {
         find.byKey(const Key('manage_new_listing_button')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('Back opens the home feed when a push tap opened the page', (
+      tester,
+    ) async {
+      final widget = await _routedTestWidget(
+        child: const ManageListingPage(),
+        initialLocation: '/alone',
+      );
+      await tester.pumpWidget(widget);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home feed'), findsOneWidget);
     });
   });
 }

@@ -216,7 +216,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
       if (resolvedRoute != null) {
         if (resolvedRoute.startsWith('/chats/') ||
-            resolvedRoute.startsWith('/flat-details/')) {
+            resolvedRoute.startsWith('/flat-details/') ||
+            resolvedRoute == '/manage-listings') {
           unawaited(context.push(resolvedRoute));
         } else {
           context.go(resolvedRoute);

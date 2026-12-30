@@ -174,6 +174,37 @@ void main() {
       );
     });
 
+    test('a push without a route is opened by its type', () {
+      String? opens(Map<String, dynamic> data) {
+        final target = pushTapTarget(data);
+        return resolveNotificationRoute(route: target, type: target ?? '');
+      }
+
+      expect(
+        opens({'type_key': 'flatmate_visit_scheduled'}),
+        '/profile/visits',
+      );
+      expect(
+        opens({'type_key': 'flatmate_visit_confirmed'}),
+        '/profile/visits',
+      );
+      // An approval carries no listing id: the owner's listings, never the
+      // empty create wizard.
+      expect(
+        opens({'type_key': 'flatmate_listing_approved'}),
+        '/manage-listings',
+      );
+      expect(
+        opens({
+          'type_key': 'flatmate_new_message',
+          'route': '/flatmates/chat/10',
+        }),
+        '/chats/10',
+      );
+      expect(opens({'type_key': 'something_new'}), isNull);
+      expect(opens(const {}), isNull);
+    });
+
     test('legacy shell routes still resolve', () {
       expect(resolveNotificationDeepLink('/visits'), '/profile/visits');
       expect(resolveNotificationDeepLink('/post'), '/post/new');

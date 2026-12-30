@@ -134,7 +134,9 @@ class _ManageListingPageState extends ConsumerState<ManageListingPage> {
 
     return FlatmatesScreen(
       appBar: FlatmatesHeader.logo(
-        onBack: () => context.pop(),
+        // A push tap opens this page with nothing below it.
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go('/discover'),
         actions: [
           FlatmatesChromeIconButton(
             onPressed: () => context.push('/notifications'),

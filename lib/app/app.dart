@@ -484,7 +484,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     final rawRoute = NotificationService.consumePendingRoute();
     if (rawRoute == null || rawRoute.isEmpty) return;
 
-    final route = resolveNotificationDeepLink(rawRoute);
+    final route = resolveNotificationRoute(route: rawRoute, type: rawRoute);
     if (route == null || route.isEmpty) return;
 
     final analytics = ref.read(analyticsServiceProvider);

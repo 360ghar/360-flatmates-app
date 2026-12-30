@@ -239,7 +239,7 @@ class NotificationService {
     showLocalNotification(
       title: title ?? '360 FlatMates',
       body: body ?? '',
-      payload: message.data['route'],
+      payload: pushTapTarget(message.data),
     );
   }
 
@@ -257,7 +257,7 @@ class NotificationService {
   }
 
   void _handleMessageTap(RemoteMessage message) {
-    _setPendingRoute(message.data['route'] as String?);
+    _setPendingRoute(pushTapTarget(message.data));
   }
 
   Future<void> _sendTokenToServer(String token) async {
@@ -346,6 +346,14 @@ bool foregroundPushAllowed(
   if (_messageTypeKeys.contains(key)) return messagesOn;
   if (_promotionTypeKeys.contains(key)) return promotionsOn;
   return true;
+}
+
+/// What a tap on a push opens: its in-app `route`, or its `type_key` when the
+/// push names no route (a visit or an approved listing). The app resolves both.
+@visibleForTesting
+String? pushTapTarget(Map<String, dynamic> data) {
+  final route = data['route']?.toString() ?? '';
+  return route.startsWith('/') ? route : data['type_key']?.toString();
 }
 
 final notificationServiceProvider = Provider<NotificationService>(

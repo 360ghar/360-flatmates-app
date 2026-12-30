@@ -22,7 +22,8 @@ String? resolveNotificationDeepLink(String route) {
   return route;
 }
 
-/// Resolves an in-app notification list item to a GoRouter location.
+/// Resolves an in-app notification list item or a tapped push to a GoRouter
+/// location.
 ///
 /// Prefers an explicit [route] from the backend when present; otherwise falls
 /// back to [type] + [referenceId] conventions.
@@ -50,7 +51,7 @@ String? resolveNotificationRoute({
       if (referenceId != null) {
         return '/flat-details/$referenceId';
       }
-      return '/post/new';
+      return '/manage-listings';
     case 'visit_scheduled':
     case 'flatmate_visit_scheduled':
     case 'visit_confirmed':

@@ -55,8 +55,9 @@ When a notification is tapped:
 1. If unread, marks it as read via `NotificationsRepository.markAsRead()`
 2. Navigates based on the notification's `route` field (if present) or resolves a route from the `type` and `referenceId`:
    - `new_match` / `new_message` -> `/chats/{referenceId}`
-   - `listing_approved` -> `/flat-details/{referenceId}` or `/post`
-   - `visit_scheduled` / `visit_confirmed` -> `/visits`
+   - `listing_approved` -> `/flat-details/{referenceId}` or `/manage-listings` without an id
+   - `visit_scheduled` / `visit_confirmed` -> `/profile/visits`
+   A tapped push follows the same rules; a push without a `route` is resolved by its `type_key`.
 3. If no route can be resolved, shows a toast: "No action available"
 
 ### Time Formatting
