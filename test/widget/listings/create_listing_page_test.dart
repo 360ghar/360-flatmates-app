@@ -16,11 +16,17 @@ import 'package:flatmates_app/l10n/gen/app_localizations.dart';
 Future<Widget> _routedTestWidget({
   required Widget child,
   List<Override> overrides = const [],
+  String initialLocation = '/page',
 }) async {
   final prefs = await testAppPreferences;
   final router = GoRouter(
-    initialLocation: '/page',
+    initialLocation: initialLocation,
     routes: [
+      GoRoute(path: '/alone', builder: (_, _) => child),
+      GoRoute(
+        path: '/discover',
+        builder: (_, _) => const Scaffold(body: Text('home feed')),
+      ),
       GoRoute(
         path: '/',
         builder: (_, _) => const Scaffold(body: Text('host')),
@@ -62,6 +68,32 @@ void main() {
   });
 
   group('CreateListingPage', () {
+    testWidgets(
+      'both Backs open the home feed when a push tap opened the page',
+      (tester) async {
+        final backs = {
+          'header': () => tester.tap(find.byTooltip('Back')),
+          'system': () => tester.binding.handlePopRoute(),
+        };
+        for (final MapEntry(key: name, value: back) in backs.entries) {
+          final widget = await _routedTestWidget(
+            child: CreateListingPage(key: ValueKey(name)),
+            initialLocation: '/alone',
+          );
+          await tester.pumpWidget(
+            KeyedSubtree(key: ValueKey(name), child: widget),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(CreateListingPage), findsOneWidget);
+
+          await back();
+          await tester.pumpAndSettle();
+
+          expect(find.text('home feed'), findsOneWidget, reason: name);
+        }
+      },
+    );
+
     testWidgets('renders society, city, locality inputs on step 0', (
       tester,
     ) async {

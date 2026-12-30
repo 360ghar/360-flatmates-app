@@ -245,7 +245,8 @@ class _CreateListingPageState extends ConsumerState<CreateListingPage> {
   Future<void> _handleBack() async {
     if (await _confirmDiscard()) {
       if (!mounted) return;
-      context.pop();
+      // A push tap opens this page with nothing below it.
+      context.canPop() ? context.pop() : context.go('/discover');
     }
   }
 
