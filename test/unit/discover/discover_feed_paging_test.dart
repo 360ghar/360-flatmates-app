@@ -12,11 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/test_helpers.dart';
 
 /// Serves [pages] of bedroom counts. A test hides rows by filtering on
-/// bedrooms in the app, which the server here ignores.
+/// bedrooms in the app, which the server here ignores unless [filteredPages]
+/// has pages for that filter.
 class _PagedRepository extends DiscoverRepository {
   _PagedRepository(super.ref);
 
   List<List<int>> pages = [];
+  final filteredPages = <int, List<List<int>>>{};
   final requests = <({DiscoverFilters? filters, String? cursor})>[];
 
   /// When set, requests wait here until the test answers them.
@@ -33,6 +35,7 @@ class _PagedRepository extends DiscoverRepository {
   }) async {
     requests.add((filters: filters, cursor: cursor));
     final index = int.parse(cursor ?? '0');
+    final pages = filteredPages[filters?.bedrooms] ?? this.pages;
     if (gate case final waiting?) {
       final answer = Completer<void>();
       waiting.add(answer);
@@ -152,6 +155,59 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(state().hasError, isFalse);
   });
+
+  test('a first page from before a filter change is not shown', () async {
+    repository
+      ..pages = [
+        [3],
+      ]
+      ..filteredPages[2] = [
+        [2, 2],
+      ]
+      ..gate = [];
+    await start();
+    feed().updateFilters(const DiscoverFilters(bedrooms: 2));
+
+    repository.gate![0].complete();
+    await pumpEventQueue();
+    expect(state().listings, isEmpty);
+    expect(state().isLoading, isTrue);
+
+    repository.gate![1].complete();
+    await pumpEventQueue();
+    expect(state().listings.map((l) => l.id), [0, 1]);
+    expect(state().isLoading, isFalse);
+  });
+
+  for (final fails in [false, true]) {
+    test('a next page from before a filter change is dropped when it '
+        '${fails ? 'fails' : 'answers'} late', () async {
+      repository
+        ..pages = [
+          [3],
+          [3],
+        ]
+        ..filteredPages[2] = [
+          [2, 2],
+          [2],
+        ];
+      await start();
+      repository.gate = [];
+      unawaited(feed().loadMore());
+      feed().updateFilters(const DiscoverFilters(bedrooms: 2));
+      await pumpEventQueue();
+      expect(repository.requests, hasLength(3));
+
+      repository.gate![1].complete();
+      await pumpEventQueue();
+      repository.failing = fails;
+      repository.gate![0].complete();
+      await pumpEventQueue();
+      expect(state().listings.map((l) => l.id), [0, 1]);
+      expect(state().hasMore, isTrue);
+      expect(state().hasError, isFalse);
+    });
+  }
 
   test('any order of taps ends on the rows of the last filter', () async {
     for (var run = 0; run < 150; run++) {
