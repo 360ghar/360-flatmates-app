@@ -43,6 +43,11 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   bool _appConfigChecked = false;
   bool _patchCheckInFlight = false;
 
+  // Built once: with a new theme object MaterialApp fades every widget from the
+  // old theme to the new one, frame by frame, even when both look the same.
+  final _lightTheme = AppTheme.build(brightness: Brightness.light);
+  final _darkTheme = AppTheme.build(brightness: Brightness.dark);
+
   // Local notifications are initialized in bootstrap() before runApp().
   // NotificationService.initialize() is called after auth login (see ref.listen below).
 
@@ -239,7 +244,9 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsControllerProvider);
+    final (themeMode, language) = ref.watch(
+      settingsControllerProvider.select((s) => (s.themeMode, s.locale)),
+    );
     final router = ref.watch(appRouterProvider);
 
     // Activate Realtime event stream and provider invalidation router.
@@ -335,10 +342,10 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     return MaterialApp.router(
       title: '360 FlatMates',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(brightness: Brightness.light),
-      darkTheme: AppTheme.build(brightness: Brightness.dark),
-      themeMode: settings.themeMode,
-      locale: settings.locale,
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: themeMode,
+      locale: language,
       routerConfig: router,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
