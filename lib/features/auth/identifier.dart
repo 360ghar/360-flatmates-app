@@ -29,7 +29,9 @@ String normalizeIdentifier(String raw) {
   } else if (digits.startsWith('0')) {
     digits = digits.replaceFirst(RegExp(r'^0+'), '');
   }
-  if (digits.length == 10) {
+  // A country code that was typed is kept: +49 with eight more digits is ten
+  // digits too, but not an Indian number.
+  if (digits.length == 10 && !identifier.startsWith('+')) {
     return '+91$digits';
   }
   if (digits.length == 12 && digits.startsWith('91')) {
