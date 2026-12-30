@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/components.dart';
 import '../../discover_repository.dart';
+import 'listing_facts_text.dart';
 import 'listing_like_action.dart';
 
 class BrowseListingsCard extends ConsumerStatefulWidget {
@@ -36,35 +37,6 @@ class _BrowseListingsCardState extends ConsumerState<BrowseListingsCard> {
         item.subLocality!.trim(),
     ].join(', ');
 
-    final metaItems = <ListingMetaItem>[
-      if (item.bedrooms != null)
-        ListingMetaItem(
-          icon: Icons.bed_outlined,
-          label: locale.homeBedsValue(item.bedrooms!),
-          chipColor: MetaChipColor.blue,
-        ),
-      if (item.bathrooms != null)
-        ListingMetaItem(
-          icon: Icons.bathtub_outlined,
-          label: locale.homeBathsValue(item.bathrooms!),
-          chipColor: MetaChipColor.teal,
-        ),
-      if (item.areaSqft != null)
-        ListingMetaItem(
-          icon: Icons.square_foot_outlined,
-          label: locale.sqftLabel(item.areaSqft!.round()),
-          chipColor: MetaChipColor.purple,
-        ),
-      ListingMetaItem(
-        icon: Icons.people_outline_rounded,
-        label: switch (item.genderPreference) {
-          'male' => locale.genderSuffixMaleOnly,
-          'female' => locale.genderSuffixFemaleOnly,
-          _ => locale.genderSuffixAny,
-        },
-        chipColor: MetaChipColor.orange,
-      ),
-    ];
     final distanceLabel = (item.distanceKm != null && item.distanceKm! > 0)
         ? formatDistanceText(locale, item.distanceKm)
         : null;
@@ -223,10 +195,8 @@ class _BrowseListingsCardState extends ConsumerState<BrowseListingsCard> {
                         ],
                       ),
                     ],
-                    if (metaItems.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      FlatmatesListingMetaChips(items: metaItems),
-                    ],
+                    const SizedBox(height: AppSpacing.xs),
+                    ListingFactsText(item: item),
                   ],
                 ),
               ),

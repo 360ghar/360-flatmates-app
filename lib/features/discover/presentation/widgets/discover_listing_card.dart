@@ -6,11 +6,11 @@ import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/flatmates_like_button.dart';
-import '../../../shared/presentation/flatmates_listing_meta_chips.dart';
 import '../../../shared/presentation/flatmates_network_image.dart';
 import '../../../shared/presentation/flatmates_price_text.dart';
 import '../../discover_repository.dart';
 import '../../../shared/presentation/test_id.dart';
+import 'listing_facts_text.dart';
 
 /// Photo-first property card aligned with Airbnb `property-card`.
 class DiscoverListingCard extends StatelessWidget {
@@ -51,45 +51,6 @@ class DiscoverListingCard extends StatelessWidget {
       if (item.subLocality != null && item.subLocality!.trim().isNotEmpty)
         item.subLocality!.trim(),
     ].join(', ');
-
-    final genderSuffix = switch (item.genderPreference) {
-      'male' => locale.genderSuffixMaleOnly,
-      'female' => locale.genderSuffixFemaleOnly,
-      _ => locale.genderSuffixAny,
-    };
-
-    final metaItems = <ListingMetaItem>[
-      if (item.bedrooms != null)
-        ListingMetaItem(
-          icon: Icons.bed_outlined,
-          label: locale.homeBedsValue(item.bedrooms!),
-          chipColor: MetaChipColor.blue,
-        ),
-      if (item.bathrooms != null)
-        ListingMetaItem(
-          icon: Icons.bathtub_outlined,
-          label: locale.homeBathsValue(item.bathrooms!),
-          chipColor: MetaChipColor.teal,
-        ),
-      if (item.areaSqft != null)
-        ListingMetaItem(
-          icon: Icons.square_foot_outlined,
-          label: locale.sqftLabel(item.areaSqft!.round()),
-          chipColor: MetaChipColor.purple,
-        ),
-      ListingMetaItem(
-        icon: Icons.people_outline_rounded,
-        label: genderSuffix,
-        chipColor: MetaChipColor.orange,
-      ),
-      if (item.isFurnished)
-        ListingMetaItem(
-          icon: Icons.chair_outlined,
-          label: locale.featureFurnished,
-          emphasis: true,
-          chipColor: MetaChipColor.green,
-        ),
-    ];
 
     final moveInTotal =
         item.monthlyRent.round() + (item.securityDeposit?.round() ?? 0);
@@ -230,9 +191,37 @@ class DiscoverListingCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          // Full rent must never be mid-truncated by competing
+                          // flex siblings. Soft-wrap may break before /month;
+                          // move-in is a second line when a deposit exists.
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: FlatmatesPriceText.formatCompact(
+                                    item.monthlyRent.round(),
+                                  ),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: ink,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.25,
+                                  ),
+                                ),
+                                const TextSpan(text: ' '),
+                                TextSpan(
+                                  text: locale.perMonthSuffix,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: body,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            softWrap: true,
+                            maxLines: 2,
+                          ),
                           Text(
                             item.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               color: ink,
                               fontWeight: FontWeight.w600,
                               height: 1.25,
@@ -264,39 +253,8 @@ class DiscoverListingCard extends StatelessWidget {
                               ],
                             ),
                           ],
-                          if (metaItems.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            FlatmatesListingMetaChips(items: metaItems),
-                          ],
-                          const SizedBox(height: AppSpacing.xs),
-                          // Full rent must never be mid-truncated by competing
-                          // flex siblings. Soft-wrap may break before /month;
-                          // move-in is a second line when a deposit exists.
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: FlatmatesPriceText.formatCompact(
-                                    item.monthlyRent.round(),
-                                  ),
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: ink,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.25,
-                                  ),
-                                ),
-                                const TextSpan(text: ' '),
-                                TextSpan(
-                                  text: locale.perMonthSuffix,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: body,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            softWrap: true,
-                            maxLines: 2,
-                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          ListingFactsText(item: item),
                           if (item.securityDeposit != null &&
                               item.securityDeposit! > 0) ...[
                             const SizedBox(height: AppSpacing.xxs),

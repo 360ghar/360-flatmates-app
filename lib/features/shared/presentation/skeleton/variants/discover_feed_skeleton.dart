@@ -136,25 +136,13 @@ class _FeedCard extends StatelessWidget {
 
   final Color bone;
 
-  /// Line heights of the loaded card's text block, in order: its own top
-  /// padding, the title, the 2 dp gap, the locality row, the 4 dp gap, the
-  /// meta-chip run, the 4 dp gap and the rent line.
-  ///
-  /// The block is 104 dp. A loaded card with a locality and no deposit measures
-  /// 98 dp when its rent fits one line and 114 dp when the rent wraps to two
-  /// (it does at the 163 dp card of a 4-column grid), so the row stays within
-  /// ~16 dp of the loaded row at every column count. That residual is inherent:
-  /// the wrap depends on the price string, which the skeleton cannot know. The
-  /// bones are line-shaped rather than exact, so their sum is a fixed 104 dp
-  /// rather than tracking the card's text metrics.
+  /// The loaded card's text block: its own top padding, then rent, title,
+  /// locality and facts, each one line. The rent wraps to a second line on the
+  /// 163 dp card of a 4-column grid, which the skeleton cannot know, so the row
+  /// stays within ~16 dp of the loaded row.
   static const double _topPad = AppSpacing.sm + AppSpacing.xxs;
-  static const double _titleLine = 20;
-  static const double _gapAfterTitle = AppSpacing.xxs;
-  static const double _localityLine = 20;
-  static const double _gapBeforeChips = AppSpacing.xs;
-  static const double _chipRun = 24;
-  static const double _gapBeforeRent = AppSpacing.xs;
-  static const double _rentLine = 20;
+  static const double _line = 20;
+  static const double _gap = AppSpacing.xxs;
 
   @override
   Widget build(BuildContext context) {
@@ -190,13 +178,13 @@ class _FeedCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: _topPad),
-          FlatmatesSkeletonBone(width: 96, height: _titleLine, color: bone),
-          const SizedBox(height: _gapAfterTitle),
-          FlatmatesSkeletonBone(width: 128, height: _localityLine, color: bone),
-          const SizedBox(height: _gapBeforeChips),
-          FlatmatesSkeletonBone(width: 132, height: _chipRun, color: bone),
-          const SizedBox(height: _gapBeforeRent),
-          FlatmatesSkeletonBone(width: 84, height: _rentLine, color: bone),
+          FlatmatesSkeletonBone(width: 84, height: _line, color: bone),
+          const SizedBox(height: _gap),
+          FlatmatesSkeletonBone(width: 132, height: _line, color: bone),
+          const SizedBox(height: _gap),
+          FlatmatesSkeletonBone(width: 96, height: _line, color: bone),
+          const SizedBox(height: _gap),
+          FlatmatesSkeletonBone(width: 128, height: _line, color: bone),
         ],
       ),
     );

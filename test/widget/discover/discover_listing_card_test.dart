@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/features/discover/discover_repository.dart';
 import 'package:flatmates_app/features/discover/domain/property_listing.dart';
+import 'package:flatmates_app/features/discover/presentation/widgets/browse_listings_card.dart';
 import 'package:flatmates_app/features/discover/presentation/widgets/discover_listing_card.dart';
 import 'package:flatmates_app/l10n/gen/app_localizations.dart';
 
@@ -83,6 +85,39 @@ void main() {
         ),
       );
       expect(aspectRatio.aspectRatio, 16 / 10);
+    });
+
+    testWidgets('rent leads, facts are one line, only a limit names gender', (
+      tester,
+    ) async {
+      final cards = <Widget Function(PropertyListing)>[
+        (item) => DiscoverListingCard(item: item, onLike: () {}),
+        (item) => ProviderScope(child: BrowseListingsCard(item: item)),
+      ];
+      for (final card in cards) {
+        for (final (gender, facts) in [
+          ('any', '2 Bed · 2 Bath · 1200 sqft'),
+          ('female', '2 Bed · 2 Bath · 1200 sqft · F Only'),
+        ]) {
+          await tester.pumpWidget(
+            wrap(
+              SizedBox(
+                width: 340,
+                child: card(_listing().copyWith(genderPreference: gender)),
+              ),
+            ),
+          );
+          await tester.pump();
+          final line = find.text(facts, findRichText: true);
+          expect(line, findsOneWidget);
+          final rent = find.textContaining('₹24', findRichText: true).first;
+          final title = find.text(_listing().title).last;
+          expect(
+            tester.getTopLeft(rent).dy,
+            lessThan(tester.getTopLeft(title).dy),
+          );
+        }
+      }
     });
 
     testWidgets('feed card uses 1:1 aspect ratio', (tester) async {

@@ -417,7 +417,7 @@ void main() {
         await pumpAt(tester, mediaSize, body);
         final skeletonHeight = tester.getSize(find.byType(Row).first).height;
 
-        // A card with a locality, no meta chips and no deposit is the shape the
+        // A card with a locality, facts and no deposit is the shape the
         // skeleton's text block describes.
         await tester.pumpWidget(
           testableWidget(
@@ -427,7 +427,10 @@ void main() {
                 body: Center(
                   child: SizedBox(
                     width: cardWidth,
-                    child: DiscoverListingCard(item: _listing(), onLike: () {}),
+                    child: DiscoverListingCard(
+                      item: _listing(bedrooms: 2),
+                      onLike: () {},
+                    ),
                   ),
                 ),
               ),
@@ -440,12 +443,9 @@ void main() {
             .getSize(find.byType(DiscoverListingCard))
             .height;
 
-        // The skeleton's text block is a fixed 104 dp; the loaded card's is
-        // 98 dp when the rent fits one line and 114 dp when it wraps to two
-        // (which it does at the 163 dp card of a 4-column grid). A ~16 dp
-        // residual is inherent — the wrap depends on the price string, which
-        // the skeleton cannot know — and is bounded here so a future fixed
-        // height cannot creep back in.
+        // The rent wraps to two lines at the 163 dp card of a 4-column grid,
+        // and the skeleton cannot know that. The residual is bounded here so a
+        // future fixed height cannot creep back in.
         expect((loadedHeight - skeletonHeight).abs(), lessThanOrEqualTo(16));
       });
     }
