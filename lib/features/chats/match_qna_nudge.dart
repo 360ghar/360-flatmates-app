@@ -19,9 +19,9 @@ class MatchQnANudge extends ConsumerStatefulWidget {
 }
 
 class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
-  /// Height above the keyboard from which the pinned actions still leave most
-  /// of the sheet to the questions: a 568 dp phone with the keyboard closed.
-  static const double _minHeightToPinActions = 560;
+  /// Height of the sheet's content from which the pinned actions still leave
+  /// most of it to the questions: a 568 dp phone with the keyboard closed.
+  static const double _minHeightToPinActions = 400;
 
   final _q1Controller = TextEditingController();
   int _q2Value = 3; // 1-5 scale, default middle
@@ -63,8 +63,19 @@ class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
     }
   }
 
+  // Both actions stay in view while only the questions scroll. With the
+  // keyboard open or in landscape they would take the height of the field
+  // being typed in, so there they scroll as the end of the form. The room is
+  // measured: inside the tab shell MediaQuery does not show the keyboard.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _form(
+      context,
+      pinActions: constraints.maxHeight >= _minHeightToPinActions,
+    ),
+  );
+
+  Widget _form(BuildContext context, {required bool pinActions}) {
     final locale = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
@@ -84,14 +95,6 @@ class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
         ),
       ],
     );
-    // Both actions stay in view while only the questions scroll. With the
-    // keyboard open or in landscape they would take the height of the field
-    // being typed in, so there they scroll as the end of the form.
-    final pinActions =
-        MediaQuery.sizeOf(context).height -
-            MediaQuery.viewInsetsOf(context).bottom >=
-        _minHeightToPinActions;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
