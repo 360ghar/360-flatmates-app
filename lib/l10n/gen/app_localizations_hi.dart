@@ -1450,7 +1450,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpFaqListingBody =>
-      'प्रोफ़ाइल से Post Listing खोलें, जरूरी फ्लैट विवरण पूरे करें, और दूसरे उपयोगकर्ताओं को दिखने से पहले समीक्षा के लिए सबमिट करें।';
+      'प्रोफ़ाइल से \"लिस्टिंग प्रबंधित करें\" खोलें और \"अपना स्पेस पोस्ट करें\" पर टैप करें। जरूरी फ्लैट विवरण पूरे करें, और दूसरे उपयोगकर्ताओं को दिखने से पहले समीक्षा के लिए सबमिट करें।';
 
   @override
   String get helpPopularIntro =>

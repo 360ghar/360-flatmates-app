@@ -1454,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpFaqListingBody =>
-      'Use Post Listing from your profile, complete the required flat details, and submit it for review before it appears to other users.';
+      'Open Manage listings from your profile and tap Post your space. Complete the required flat details and submit it for review before it appears to other users.';
 
   @override
   String get helpPopularIntro =>

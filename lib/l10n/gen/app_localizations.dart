@@ -2765,7 +2765,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFaqListingBody.
   ///
   /// In en, this message translates to:
-  /// **'Use Post Listing from your profile, complete the required flat details, and submit it for review before it appears to other users.'**
+  /// **'Open Manage listings from your profile and tap Post your space. Complete the required flat details and submit it for review before it appears to other users.'**
   String get helpFaqListingBody;
 
   /// No description provided for @helpPopularIntro.
