@@ -1515,6 +1515,12 @@
         "nullable": true,
         "type": "string"
       },
+      "tour_id": {
+        "maxLength": 36,
+        "minLength": 1,
+        "nullable": true,
+        "type": "string"
+      },
       "user_id": {
         "nullable": true,
         "type": "integer"
