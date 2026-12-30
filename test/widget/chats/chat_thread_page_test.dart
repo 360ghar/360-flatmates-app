@@ -35,8 +35,9 @@ class _FakeMessagesController extends MessagesController {
 
 /// Serves a new match and records its Q&A answers, like the backend.
 class _QnARepository extends ChatsRepository {
-  _QnARepository(super.ref);
+  _QnARepository(super.ref, {this.matchedAt});
 
+  final DateTime? matchedAt;
   bool answered = false;
 
   @override
@@ -49,6 +50,7 @@ class _QnARepository extends ChatsRepository {
         id: id,
         source: ConversationSource.profileMatch,
         peer: const ChatPeer(id: 2, fullName: 'Priya Patel'),
+        matchedAt: matchedAt,
         qna: answered
             ? const ConversationQnAState(
                 currentUser: ConversationQnAAnswer(userId: 1, q2: '3'),
@@ -186,6 +188,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     });
 
+    testWidgets('a chat without a match is not asked the match questions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await testableWidgetAsync(
+          overrides: [
+            messagesControllerProvider.overrideWith(
+              () => _FakeMessagesController(const MessagesState()),
+            ),
+            visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
+            chatsRepositoryProvider.overrideWith(_QnARepository.new),
+          ],
+          child: const ChatThreadPage(conversationId: 10, conversation: null),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Priya Patel'), findsWidgets);
+      expect(find.byType(ChatQnANudgeCard), findsNothing);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 100));
+    });
+
     testWidgets(
       'answers saved in the match sheet take the nudge off the open thread',
       (tester) async {
@@ -196,7 +224,10 @@ void main() {
                 () => _FakeMessagesController(const MessagesState()),
               ),
               visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
-              chatsRepositoryProvider.overrideWith(_QnARepository.new),
+              chatsRepositoryProvider.overrideWith(
+                (ref) =>
+                    _QnARepository(ref, matchedAt: DateTime.utc(2026, 9, 30)),
+              ),
             ],
             // Opened from the match celebration: only the id is known.
             child: const ChatThreadPage(conversationId: 10, conversation: null),

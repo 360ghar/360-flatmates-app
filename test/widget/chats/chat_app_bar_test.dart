@@ -6,7 +6,10 @@ import 'package:flatmates_app/features/chats/presentation/widgets/chat_app_bar.d
 
 import '../../helpers/test_helpers.dart';
 
-ConversationSummaryModel _conversation({bool withProperty = true}) {
+ConversationSummaryModel _conversation({
+  bool withProperty = true,
+  DateTime? matchedAt,
+}) {
   return ConversationSummaryModel(
     id: 10,
     source: ConversationSource.profileMatch,
@@ -14,6 +17,7 @@ ConversationSummaryModel _conversation({bool withProperty = true}) {
     contextProperty: withProperty
         ? const ChatPropertyContext(id: 42, title: 'Modern 2BHK')
         : null,
+    matchedAt: matchedAt,
   );
 }
 
@@ -92,6 +96,36 @@ void main() {
 
       expect(find.byKey(const Key('chat_call_button')), findsNothing);
       expect(find.byKey(const Key('chat_more_button')), findsOneWidget);
+    });
+
+    testWidgets('offers Unmatch only for a match, and Block always', (
+      tester,
+    ) async {
+      for (final matchedAt in [null, DateTime.utc(2026, 9, 30)]) {
+        await tester.pumpWidget(
+          _wrap(
+            ChatAppBar(
+              conversation: _conversation(matchedAt: matchedAt),
+              onBlock: () {},
+              onReport: () {},
+              onUnmatch: () {},
+              onScheduleVisit: () {},
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('chat_more_button')));
+        await tester.pumpAndSettle();
+        // Debug only: the sheet paints its background over the ListTile ripples.
+        expect('${tester.takeException()}', contains('exception'));
+
+        expect(
+          find.text('Unmatch'),
+          matchedAt == null ? findsNothing : findsOneWidget,
+        );
+        expect(find.text('Block'), findsOneWidget);
+        await tester.tap(find.text('Block'));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('back button keeps a 48 dp tap target in the leading slot', (

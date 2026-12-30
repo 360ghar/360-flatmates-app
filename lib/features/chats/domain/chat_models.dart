@@ -144,9 +144,11 @@ class ConversationQnAState {
 class ConversationSummaryModel with _$ConversationSummaryModel {
   const ConversationSummaryModel._();
 
-  /// A conversation opened by a mutual like of two profiles. Only these have a
-  /// match, so only these can show the peer's phone.
-  bool get isProfileMatch => source == ConversationSource.profileMatch;
+  /// A conversation of two people who matched. Only these have a match, so only
+  /// these can show the peer's phone. The source alone does not say so: a chat
+  /// opened from a profile without a match has it too, but no [matchedAt].
+  bool get isProfileMatch =>
+      source == ConversationSource.profileMatch && matchedAt != null;
 
   /// Whether the peer's phone may be asked for: a mutual match that is still
   /// open. A missing or unknown status is not open: the call is offered only

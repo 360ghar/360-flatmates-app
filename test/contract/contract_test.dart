@@ -253,6 +253,16 @@ void main() {
       expect(conv.matchedAt, isNull);
     });
 
+    test('a chat opened from a profile without a match is no match', () {
+      final json = apiFixtureItems('conversations', 'list_page').first
+        ..['matched_at'] = null;
+      final conv = ConversationSummaryModel.fromJson(json);
+
+      expect(conv.source, ConversationSource.profileMatch);
+      expect(conv.isProfileMatch, isFalse);
+      expect(conv.canCall, isFalse);
+    });
+
     test('a blocked conversation cannot be called', () {
       final json = apiFixtureItems('conversations', 'list_page').first
         ..['status'] = 'blocked';

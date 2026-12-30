@@ -58,14 +58,16 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                 onReport();
               },
             ),
-            ListTile(
-              leading: const Icon(Icons.link_off_outlined),
-              title: Text(locale.unmatchCta),
-              onTap: () {
-                Navigator.pop(ctx);
-                onUnmatch();
-              },
-            ),
+            // Without a match the server answers "Match not found".
+            if (conversation?.matchedAt != null)
+              ListTile(
+                leading: const Icon(Icons.link_off_outlined),
+                title: Text(locale.unmatchCta),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onUnmatch();
+                },
+              ),
             ListTile(
               leading: Icon(
                 Icons.block_outlined,

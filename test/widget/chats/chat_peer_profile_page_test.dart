@@ -37,11 +37,12 @@ void main() {
     testWidgets('an open profile match has a Call action', (tester) async {
       await _pump(
         tester,
-        conversation: const ConversationSummaryModel(
+        conversation: ConversationSummaryModel(
           id: 1,
           source: ConversationSource.profileMatch,
           status: ConversationStatus.active,
           peer: _peer,
+          matchedAt: DateTime.utc(2026, 9, 30),
         ),
       );
 
@@ -70,11 +71,12 @@ void main() {
     ) async {
       await _pump(
         tester,
-        conversation: const ConversationSummaryModel(
+        conversation: ConversationSummaryModel(
           id: 3,
           source: ConversationSource.profileMatch,
           status: ConversationStatus.archived,
           peer: _peer,
+          matchedAt: DateTime.utc(2026, 9, 30),
         ),
       );
 
