@@ -108,7 +108,7 @@ shorebird preview --platform=android --track=staging
 ```
 lib/
   main.dart                     → entry point
-  bootstrap.dart                → DI setup, Supabase init, Firebase, ProviderScope with 3 overrides
+  bootstrap.dart                → DI setup, Supabase init, Firebase, ProviderScope with 5 overrides
   app/
     app.dart                    → MaterialApp.router + OfflineBanner in Stack, DeepLinkService init
     app_shell.dart              → mode-dependent bottom nav (5 shell branches)
@@ -124,7 +124,7 @@ lib/
     notifications/              → Firebase Messaging (foreground + background)
     storage/                    → SharedPreferences, secure storage, image upload
     theme/                      → Material 3 Paper Diorama theme, tokens, PaperTheme extension
-    compatibility/              → client-side matching algorithm (6 weighted dimensions)
+    compatibility/              → client-side matching algorithm (7 weighted dimensions)
     deep_links/                 → DeepLinkService (app_links, cold+warm start)
     domain/                     → typed enums
     errors/                     → AppFailure sealed class, ErrorPresenter, l10n bridge
@@ -143,7 +143,7 @@ lib/
     profile/                    → profile view/edit
     settings/                   → theme/locale + server-driven notification & privacy settings
     feedback/                   → bug/feature feedback form
-    location_search/            → location search page
+    location/                   → place search, location picker sheet, device location
     shared/presentation/        → Flatmates* reusable widgets, barrel-exported via components.dart
 ```
 
@@ -151,7 +151,7 @@ lib/
 
 - `StatefulShellRoute.indexedStack` with **5 branches**: `/discover` (nested browse), `/tab2` (mode-dependent Explore/Map or Post hub), `/swipe`, `/chats` (nested thread), `/profile` (nested edit/settings/visits)
 - Bottom nav has 5 shape-stable slots; slot 2 swaps by mode: Room Poster sees Home|Post|Swipe|Likes&Chat|Profile; Co-Hunter/Open to Both sees Home|Explore|Swipe|Likes&Chat|Profile
-- Full-screen routes (`parentNavigatorKey`): `/post/new`, `/manage-listings`, `/listing-review/:id`, `/search-filters`, `/schedule-visit`, `/change-password`, `/blocked-users`, `/flat-details`, `/complete-profile`, `/location-search`, `/change-location`, …
+- Full-screen routes (`parentNavigatorKey`): `/post/new`, `/manage-listings`, `/listing-review/:id`, `/schedule-visit`, `/change-password`, `/blocked-users`, `/flat-details`, `/complete-profile`, `/change-location`, …
 - Soft onboarding / profile-completion gate: core feature routes can redirect to `/complete-profile` when mandatory fields are missing; not a hard block on every path
 - Auth redirect chain: checking → `/splash`, unauthenticated → `/enter-phone`, onboarding incomplete → `/onboarding`
 - Router refreshes on `authControllerProvider`, `bootstrapControllerProvider`, and auth routing signals (`addPhonePromptProvider`, onboarding override)
@@ -225,7 +225,7 @@ Two invariants that silently break patching if violated:
 
 - Shared component library: `Flatmates*` widgets in `features/shared/presentation/` barrel-exported via `components.dart`. Key widgets: `FlatmatesScreen`, `FlatmatesAsyncView`, `FlatmatesNetworkImage`, `FlatmatesCard`, `FlatmatesChip`, `FlatmatesSkeleton`, `FlatmatesErrorState`, `FlatmatesEmptyState`, `FlatmatesChromeIconButton`, `FlatmatesLocationChip`. Shell chrome uses solid surfaces + hairline borders (no `BackdropFilter` frost). Two shared files in the same folder are deliberately **not** in the barrel and are imported directly: `profile_sections.dart` (`LifestyleCell`, `LifestyleGrid`, `PreferencesCard`, `SectionHeader`) and `lifestyle_labels.dart` (localized lifestyle dimension names, values and icons — the single source shared by the chat peer profile and the discover owner sheet).
 - Image uploads go through the backend API (Cloudinary) via `ImageUploadService`.
-- Compatibility scoring runs client-side in `core/compatibility/` with 6 weighted dimensions.
+- Compatibility scoring runs client-side in `core/compatibility/` with 7 weighted dimensions.
 - Chat reads `GET /flatmates/conversations/{id}/messages` (CursorPage, `cursor` for older pages). There is no table stream on `public.messages`: the open thread refetches when Realtime Broadcast on `flatmates:user:{id}` delivers `new_message` or `conversation_updated`. `MessagesController` merges refetched rows with optimistic pending sends and refetches after a successful POST.
 - **Check `mounted` before using `context` or `setState` after `await`.**
 
@@ -237,8 +237,8 @@ Two invariants that silently break patching if violated:
 ## Riverpod Guidance
 
 - Prefer Riverpod providers over singleton services.
-- For complex state with named methods, prefer `Notifier`/`AsyncNotifier`/`FamilyNotifier` subclasses over raw `FutureProvider`.
-- Use `PagedState<T>` for paginated data and `OptimisticUpdate.perform<T>()` for optimistic writes with rollback.
+- For complex state with named methods, prefer `Notifier`/`AsyncNotifier`/`AutoDisposeFamilyNotifier` subclasses over raw `FutureProvider`.
+- Use `CursorListController` (`core/utils/`) for paginated lists.
 - Invalidate feature providers after write operations instead of manually syncing widget trees.
 - Avoid global mutable state outside provider-controlled objects.
 - **Use `ref.watch()` in `build()` to read state; `ref.read()` in callbacks to write.** Never use `ref.read()` to read state inside `build()` — it creates non-reactive snapshots. Never mutate state inside `build()` — move mutations to event handlers.
@@ -246,11 +246,11 @@ Two invariants that silently break patching if violated:
 **Controllers / app state**
 
 - `NotifierProvider` / `AsyncNotifierProvider` for controllers with explicit state and named methods (`DiscoverFeedController`, `MessagesController`, `AuthController`, `BootstrapController`, `OnboardingController`, `SettingsController`, …)
-- `FamilyNotifier` for parameterized controllers (`MessagesController` per conversation)
+- `AutoDisposeFamilyNotifier` for parameterized controllers (`MessagesController` per conversation)
 - `Provider` for repositories and services (injected via `ref.watch`)
 - `FutureProvider` / `FutureProvider.family` for one-shot async data
 - `StreamProvider` for streams (`connectivityProvider`)
-- Three providers overridden at `ProviderScope` root: `appConfigProvider`, `appPreferencesProvider`, `secureStoreProvider`
+- Five providers overridden at `ProviderScope` root: `appConfigProvider`, `appPreferencesProvider`, `secureStoreProvider`, `notificationServiceProvider`, `analyticsServiceProvider`
 
 **State tiers (required)**
 
@@ -386,7 +386,7 @@ The project uses `package:flutter_lints/flutter.yaml` with 23 additional strict 
 - `prefer_const_constructors` / `prefer_const_literals_to_create_immutables` — enforces widget reuse
 - `unawaited_futures` — catches fire-and-forget async calls
 - `avoid_print` — use `debugPrint()` instead of `print()`
-- `avoid_dynamic`, `prefer_final_locals`, `prefer_single_quotes` — code quality
+- `avoid_dynamic_calls`, `prefer_final_locals`, `prefer_single_quotes` — code quality
 
 Run `dart fix --apply lib/` periodically to auto-fix `prefer_const_constructors` and `avoid_redundant_argument_values` issues.
 
