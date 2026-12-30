@@ -96,6 +96,9 @@ class _FlatDetailsPageState extends ConsumerState<FlatDetailsPage> {
     }
   }
 
+  /// A link or a push opens this page with nothing below.
+  void _back() => context.canPop() ? context.pop() : context.go('/discover');
+
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context);
@@ -129,11 +132,20 @@ class _FlatDetailsPageState extends ConsumerState<FlatDetailsPage> {
         currentUserId: currentUserId,
       );
     }
+    // The loaded page has its Back over the photos; these two need a header.
+    final header = FlatmatesHeader.backTitle(
+      title: locale.listingDetails,
+      onBack: _back,
+    );
     if (listingState.isLoading) {
-      return const FlatmatesScreen(body: FlatmatesSkeleton.flatDetails());
+      return FlatmatesScreen(
+        appBar: header,
+        body: const FlatmatesSkeleton.flatDetails(),
+      );
     }
     final error = listingState.error;
     return FlatmatesScreen(
+      appBar: header,
       body: FlatmatesErrorState(
         message: error is AppFailure
             ? error.userMessage(locale.toUserMessageL10n())
@@ -186,10 +198,7 @@ class _FlatDetailsPageState extends ConsumerState<FlatDetailsPage> {
                       currentIndex: currentImageIndex,
                       onPageChanged: (index) =>
                           setState(() => _currentImageIndex = index),
-                      // A link or a push opens this page with nothing below.
-                      onBack: () => context.canPop()
-                          ? context.pop()
-                          : context.go('/discover'),
+                      onBack: _back,
                       onShare: () => _showShareSheet(listing),
                       // No heart on your own listing.
                       onFavorite: isSelfOwned

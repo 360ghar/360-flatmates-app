@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flatmates_app/core/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +8,7 @@ import 'package:flatmates_app/features/chats/chats_repository.dart';
 import 'package:flatmates_app/features/discover/domain/property_listing.dart';
 import 'package:flatmates_app/features/discover/flat_details_page.dart';
 
+import '../../helpers/recording_api.dart';
 import '../../helpers/test_helpers.dart';
 
 PropertyListing _listing(int id, {required int imageCount}) => PropertyListing(
@@ -123,5 +127,56 @@ void main() {
     await tester.pump(settle);
 
     expect(find.text('home feed'), findsOneWidget);
+  });
+
+  testWidgets('Back leaves a listing that is loading or cannot be opened', (
+    tester,
+  ) async {
+    for (final gone in [false, true]) {
+      final answer = Completer<FakeAnswer>();
+      final api = RecordingApi((_) => answer.future);
+      final router = GoRouter(
+        initialLocation: '/flat-details/1',
+        routes: [
+          GoRoute(
+            path: '/flat-details/:id',
+            builder: (_, _) => const FlatDetailsPage(listingId: 1),
+          ),
+          GoRoute(
+            path: '/discover',
+            builder: (_, _) => const Text('home feed'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: ValueKey(gone),
+          child: testableWidget(
+            overrides: [apiClientProvider.overrideWithValue(api.client)],
+            child: Router.withConfig(config: router),
+          ),
+        ),
+      );
+      const settle = Duration(milliseconds: 500);
+      final notFound = failure(404, {
+        'error': {'code': 'NOT_FOUND', 'message': 'Property not found'},
+      });
+      await tester.pump(settle);
+      if (gone) {
+        answer.complete(notFound);
+        await tester.pump(settle);
+        await tester.pump(settle);
+      }
+      expect(find.text('Retry'), gone ? findsOneWidget : findsNothing);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(settle);
+
+      expect(find.text('home feed'), findsOneWidget);
+      if (!gone) answer.complete(notFound);
+      await tester.pump(settle);
+    }
   });
 }
