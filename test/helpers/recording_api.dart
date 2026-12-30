@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -26,7 +27,7 @@ FakeAnswer failure(
 class _RecordingAdapter implements HttpClientAdapter {
   _RecordingAdapter(this.respond, this.requests);
 
-  final FakeAnswer Function(RequestOptions) respond;
+  final FutureOr<FakeAnswer> Function(RequestOptions) respond;
   final List<RequestOptions> requests;
 
   @override
@@ -39,7 +40,7 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final answer = respond(options);
+    final answer = await respond(options);
     final body = answer.body;
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
@@ -57,7 +58,7 @@ class _RecordingAdapter implements HttpClientAdapter {
 /// to read (path, query, body).
 class RecordingApi {
   RecordingApi(
-    FakeAnswer Function(RequestOptions) respond, {
+    FutureOr<FakeAnswer> Function(RequestOptions) respond, {
     List<Override> overrides = const [],
   }) {
     client = ApiClient(
