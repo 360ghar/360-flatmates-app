@@ -244,14 +244,9 @@ class _VisitRequestCard extends StatelessWidget {
     final scheduleText = scheduledDate == null
         ? message.body ?? locale.visitRequested
         : messageTimestamp(locale, scheduledDate);
-    // Respond only while the visit still needs counterparty action.
-    // Wire values: requested | reschedule_suggested (not legacy scheduled/rescheduled).
+    // The list passes the handlers only when the visit waits for the viewer.
     final canRespond =
-        !isMine &&
-        visit != null &&
-        onConfirmVisit != null &&
-        onRescheduleVisit != null &&
-        (status == 'requested' || status == 'reschedule_suggested');
+        visit != null && onConfirmVisit != null && onRescheduleVisit != null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.base),

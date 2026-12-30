@@ -37,7 +37,7 @@ class VisitCard extends StatelessWidget {
   /// triggering chip and disables the rest).
   final bool busy;
 
-  /// Null when the viewer asked for the visit: the other side confirms it.
+  /// Null when the visit waits for the other person to confirm.
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
   final VoidCallback? onReschedule;
@@ -137,7 +137,8 @@ class VisitCard extends StatelessWidget {
       destructive: true,
       onPressed: busy ? null : onCancel,
     );
-    // requested / reschedule_suggested: the counterparty confirms or cancels.
+    // requested / reschedule_suggested: confirm (when it waits for the
+    // viewer) or cancel.
     if (item.status == VisitStatus.requested ||
         item.status == VisitStatus.rescheduleSuggested) {
       return [

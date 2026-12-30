@@ -57,7 +57,7 @@ class VisitItem {
   final VisitContext? visitContext;
   final int? conversationId;
 
-  /// Who asked for the visit. Only the other side can confirm a request.
+  /// Who asked for the visit. See [waitsFor].
   final int? requesterUserId;
   final int? counterpartyUserId;
 
@@ -68,6 +68,23 @@ class VisitItem {
 
   /// The reason sent with a cancel (or a reschedule).
   final String? cancellationReason;
+
+  /// Whether the visit is open and [userId] is the one who may confirm it.
+  ///
+  /// The server's rule for a flatmate meet: `requested` waits for the person
+  /// who did not ask, `reschedule_suggested` for the person who asked. A new
+  /// time from either one sets the status that waits for the other. For a
+  /// property tour the server does not say who suggested the new time.
+  bool waitsFor(int? userId) {
+    if (userId == null) return false;
+    final isMeet = visitContext == VisitContext.flatmateMeet;
+    return switch (status) {
+      VisitStatus.requested =>
+        isMeet ? userId == counterpartyUserId : userId != requesterUserId,
+      VisitStatus.rescheduleSuggested => !isMeet || userId == requesterUserId,
+      _ => false,
+    };
+  }
 
   /// This visit with the fields the server changes taken from [fresh] (the
   /// visit a confirm, reschedule or cancel call returned). The property title
@@ -250,8 +267,8 @@ class VisitsRepository {
   }
 
   /// Suggests a new visit time via `POST /visits/{id}/reschedule`. The server
-  /// moves the visit to `reschedule_suggested` and returns it. [reason] is
-  /// optional.
+  /// moves the visit to the status that waits for the other person (see
+  /// [VisitItem.waitsFor]) and returns it. [reason] is optional.
   Future<VisitItem> rescheduleVisit(
     int visitId,
     DateTime newDate, {

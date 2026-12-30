@@ -85,7 +85,7 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
             } else if ((v.status == VisitStatus.requested ||
                     v.status == VisitStatus.rescheduleSuggested) &&
                 !isPastDated(v)) {
-              // Both need counterparty confirm (or cancel).
+              // One of the two has to confirm (or cancel).
               requested.add(v);
             } else {
               // completed / cancelled / unknown / past-dated active statuses
@@ -136,12 +136,9 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                         theme: theme,
                         busy: pending.contains(item.id),
                         sectionStatus: VisitStatus.requested,
-                        onConfirm:
-                            item.status == VisitStatus.requested &&
-                                item.requesterUserId != null &&
-                                item.requesterUserId == myId
-                            ? null
-                            : () => _confirmVisit(item),
+                        onConfirm: item.waitsFor(myId)
+                            ? () => _confirmVisit(item)
+                            : null,
                         onCancel: () => _cancelVisit(item),
                         onReschedule: () => _rescheduleVisit(item),
                       ),

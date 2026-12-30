@@ -115,8 +115,8 @@ but not run in this pass.
 |----|-------|--------------|-------------------|--------|--------------|-----------|
 | VISIT-01 | Visits list | `/visits` `visits_page.dart` | `visitsListControllerProvider`; 3 sections (Confirmed/Scheduled, Requested, Completed); cards with title/date/status; pull-to-refresh; empty state. | Cataloged | | |
 | VISIT-02 | Schedule visit | `/schedule-visit?conversationId=` `schedule_visit_page.dart` | Conversation metadata; property card; calendar (default tomorrow, 90d range); time slots (Morning/Afternoon/Evening); note (180 char); privacy badge; `scheduleVisitAndNotify()` → `POST /visits` + best-effort chat message; invalidates visits + messages; two-stage error handling. | Cataloged | | |
-| VISIT-03 | Confirm visit | visits page confirm button | `confirmVisit(id)` → `PUT /visits/{id}` status=confirmed; invalidate; toast. | Cataloged | | |
-| VISIT-04 | Reschedule visit | visits page reschedule button | Date + time picker; `rescheduleVisit(id, newDate)` → `PUT /visits/{id}` scheduled_date (UTC) + status=requested; invalidate; toast. | Cataloged | | |
+| VISIT-03 | Confirm visit | confirm button on the visits page and on the chat card, only for the person the visit waits for (`VisitItem.waitsFor`) | `confirmVisit(id)` → `PUT /visits/{id}` status=confirmed; invalidate; toast. | Cataloged | | |
+| VISIT-04 | Reschedule visit | visits page reschedule button | Date + time picker; `rescheduleVisit(id, newDate)` → `POST /visits/{id}/reschedule` with new_date (UTC); the server sets the status that waits for the other person; invalidate; toast. | Cataloged | | |
 | VISIT-05 | Cancel visit | visits page cancel button | Confirmation dialog; `cancelVisit(id)` → `PUT /visits/{id}` status=cancelled; invalidate; toast. | Cataloged | | |
 
 ## LISTINGS

@@ -10,7 +10,7 @@ The backend is the source of the contract. The app follows it in code and proves
 4. Send and read enum values exactly as the backend sends them (`lib/core/domain/wire_enums.dart`). A value this build does not know is `null`. It never becomes a real member.
 5. Platform is `ios` or `android` (never the Dart name `iOS`). `build_number` is an integer. Date-only fields are `YYYY-MM-DD`. Datetimes are UTC with `Z`.
 6. A peer phone is never in a peer payload. The app reads it from `GET /flatmates/matches/{match_id}/contact`, and only for an open match. An owner contact number is shown to the owner only.
-7. A visit counterparty is a name and an avatar (`PublicUserRef`). Cancel uses `POST /visits/{id}/cancel` with a reason. Reschedule uses `POST /visits/{id}/reschedule`.
+7. A visit counterparty is a name and an avatar (`PublicUserRef`). Cancel uses `POST /visits/{id}/cancel` with a reason. Reschedule uses `POST /visits/{id}/reschedule`. Only the other person may confirm a flatmate meet: `requested` waits for the person who did not ask, `reschedule_suggested` waits for the person who asked, and a new time from either one sets the status that waits for the other (`VisitItem.waitsFor`). The server answers anyone else with a 403 `VISIT_CONFIRM_NOT_ALLOWED`.
 8. A content edit (title, rent, description, photos) puts a live listing back in review. An availability toggle does not. The app shows the review state.
 9. Push data has `type_key` and `route` at the top level. The Android channel is `flatmates_messages`.
 10. Chat has no table stream. The open thread reads REST pages and refetches on a Broadcast event.

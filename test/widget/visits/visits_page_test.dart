@@ -176,6 +176,8 @@ void main() {
             .toUtc()
             .toIso8601String(),
         'user_id': requester,
+        'counterparty_user_id': requester == myId ? myId + 1 : myId,
+        'visit_context': 'flatmate_meet',
         'property': {'title': 'Flat $id'},
       });
       await tester.pumpWidget(

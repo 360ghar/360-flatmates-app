@@ -360,14 +360,16 @@ class _MessageListState extends ConsumerState<MessageList>
         // A message with no sender is a system notice, never a bubble.
         final isMine = !item.isSystem && item.senderId == currentUserId;
         final visit = item.visitId == null ? null : visitsById[item.visitId];
+        // The person the meet waits for answers it, on either side of the chat.
+        final canRespond = visit?.waitsFor(currentUserId) ?? false;
         final bubble = ChatMessageBubble(
           message: item,
           isMine: isMine,
           peerName: conversation?.peer.fullName,
           peerImageUrl: conversation?.peer.profileImageUrl,
           visit: visit,
-          onConfirmVisit: widget.onConfirmVisit,
-          onRescheduleVisit: widget.onRescheduleVisit,
+          onConfirmVisit: canRespond ? widget.onConfirmVisit : null,
+          onRescheduleVisit: canRespond ? widget.onRescheduleVisit : null,
         );
         // Optimistic messages (negative ids) render dimmed until confirmed.
         if (item.id < 0) {
