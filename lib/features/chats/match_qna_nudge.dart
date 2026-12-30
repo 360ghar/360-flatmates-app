@@ -64,123 +64,141 @@ class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
     final locale = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(locale.qnaNudgeTitle, style: theme.textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            locale.qnaNudgeSubtitle,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: AppSemanticColors.textSecondaryFor(theme.brightness),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.screen),
-          FlatmatesCard(
+    // Both actions stay in view; only the questions scroll.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(locale.qnaQuestion1, style: theme.textTheme.titleMedium),
+                Text(
+                  locale.qnaNudgeTitle,
+                  style: theme.textTheme.headlineMedium,
+                ),
                 const SizedBox(height: AppSpacing.sm),
-                TextField(
-                  controller: _q1Controller,
-                  maxLength: 100,
-                  enabled: !_isSubmitting,
-                  decoration: InputDecoration(
-                    hintText: locale.qnaQuestion1Hint,
-                    counterStyle: theme.textTheme.bodySmall,
+                Text(
+                  locale.qnaNudgeSubtitle,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: AppSemanticColors.textSecondaryFor(theme.brightness),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.screen),
+                FlatmatesCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        locale.qnaQuestion1,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextField(
+                        controller: _q1Controller,
+                        maxLength: 100,
+                        enabled: !_isSubmitting,
+                        decoration: InputDecoration(
+                          hintText: locale.qnaQuestion1Hint,
+                          counterStyle: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FlatmatesCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        locale.qnaQuestion2,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Slider(
+                        value: _q2Value.toDouble(),
+                        min: 1,
+                        max: 5,
+                        divisions: 4,
+                        label: _q2Label(locale),
+                        // Screen readers pass the value being announced, which can be ahead of
+                        // the state while a drag or increment is in flight.
+                        semanticFormatterCallback: (v) =>
+                            _q2Label(locale, v.round()),
+                        onChanged: _isSubmitting
+                            ? null
+                            : (v) => setState(() => _q2Value = v.round()),
+                      ),
+                      // End labels under the slider, so the track keeps its width
+                      // on a narrow phone or at large text.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              locale.qnaVeryPrivate,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppSemanticColors.textSecondaryFor(
+                                  theme.brightness,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              locale.qnaVerySocial,
+                              textAlign: TextAlign.end,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppSemanticColors.textSecondaryFor(
+                                  theme.brightness,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FlatmatesCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        locale.qnaQuestion3,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextField(
+                        controller: _q3Controller,
+                        maxLength: 60,
+                        enabled: !_isSubmitting,
+                        decoration: InputDecoration(
+                          hintText: locale.qnaQuestion3Hint,
+                          counterStyle: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          FlatmatesCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(locale.qnaQuestion2, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
-                Slider(
-                  value: _q2Value.toDouble(),
-                  min: 1,
-                  max: 5,
-                  divisions: 4,
-                  label: _q2Label(locale),
-                  // Screen readers pass the value being announced, which can be ahead of
-                  // the state while a drag or increment is in flight.
-                  semanticFormatterCallback: (v) => _q2Label(locale, v.round()),
-                  onChanged: _isSubmitting
-                      ? null
-                      : (v) => setState(() => _q2Value = v.round()),
-                ),
-                // End labels under the slider, so the track keeps its width
-                // on a narrow phone or at large text.
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        locale.qnaVeryPrivate,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppSemanticColors.textSecondaryFor(
-                            theme.brightness,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        locale.qnaVerySocial,
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppSemanticColors.textSecondaryFor(
-                            theme.brightness,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          FlatmatesCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(locale.qnaQuestion3, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
-                TextField(
-                  controller: _q3Controller,
-                  maxLength: 60,
-                  enabled: !_isSubmitting,
-                  decoration: InputDecoration(
-                    hintText: locale.qnaQuestion3Hint,
-                    counterStyle: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.screen),
-          FlatmatesButton(
-            label: locale.qnaAnswerCta,
-            onPressed: _isSubmitting ? null : _handleSubmit,
-            icon: Icons.check_rounded,
-            fullWidth: true,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Center(
-            child: FlatmatesButton.tertiary(
-              label: locale.qnaSkipCta,
-              onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.screen),
+        FlatmatesButton(
+          label: locale.qnaAnswerCta,
+          onPressed: _isSubmitting ? null : _handleSubmit,
+          icon: Icons.check_rounded,
+          fullWidth: true,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FlatmatesButton.tertiary(
+          label: locale.qnaSkipCta,
+          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 }
