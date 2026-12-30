@@ -21,7 +21,7 @@ One private Supabase Realtime Broadcast channel per user, `flatmates:user:{id}`,
 |---|---|
 | `new_match` | Conversations and both like lists |
 | `new_message`, `conversation_updated` | Conversations, and the thread if it is open |
-| `new_notification` | Notifications and the unread count; for a message or match, also the rows above |
+| `new_notification` | Notifications and the unread count; for a match, also the chat and like lists |
 | `visit_updated` | Visits |
 | `listing_status_changed` | Nothing here: the listing review page listens for it |
 

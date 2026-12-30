@@ -128,6 +128,10 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
   int _nextOptimisticId = -1;
   bool _seeding = false;
 
+  /// The refetch that is running, if any, and whether another must follow it.
+  Future<void>? _refetching;
+  bool _refetchAgain = false;
+
   /// The newest message with nothing missing before it. It is behind the last
   /// row only after a page between them failed to load.
   int _completeUntil = 0;
@@ -218,24 +222,34 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
   }
 
   /// Authoritative HTTP refetch of the newest page (Broadcast live updates,
-  /// post-send confirmation, pull to refresh).
-  Future<void> refetchLatest() async {
+  /// post-send confirmation, pull to refresh). One message arrives as several
+  /// events: calls made while a refetch runs share one more after it.
+  Future<void> refetchLatest() {
+    _refetchAgain = true;
+    return _refetching ??= _refetchLatest();
+  }
+
+  Future<void> _refetchLatest() async {
     final conversationId = arg;
-    try {
-      final added = await _loadNewest();
-      // While this autoDispose controller is alive the thread is open. Re-mark
-      // as read only when new inbound rows arrive (not on the first load) so
-      // list badges stay clear without spamming the endpoint.
-      final hasNewInbound = added.any(
-        (m) => m.id > 0 && m.senderId != null && m.senderId != _currentUserId,
-      );
-      if (hasNewInbound) unawaited(markAsRead());
-    } catch (e) {
-      debugPrint(
-        'MessagesController.refetchLatest failed for conversation '
-        '$conversationId: $e',
-      );
+    while (_refetchAgain) {
+      _refetchAgain = false;
+      try {
+        final added = await _loadNewest();
+        // While this autoDispose controller is alive the thread is open.
+        // Re-mark as read only when new inbound rows arrive (not on the first
+        // load) so list badges stay clear without spamming the endpoint.
+        final hasNewInbound = added.any(
+          (m) => m.id > 0 && m.senderId != null && m.senderId != _currentUserId,
+        );
+        if (hasNewInbound) unawaited(markAsRead());
+      } catch (e) {
+        debugPrint(
+          'MessagesController.refetchLatest failed for conversation '
+          '$conversationId: $e',
+        );
+      }
     }
+    _refetching = null;
   }
 
   /// Loads the next older page with the cursor from the previous page and puts

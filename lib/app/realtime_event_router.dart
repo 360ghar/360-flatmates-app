@@ -75,14 +75,8 @@ void _routeNotificationEvent(Ref ref, Map<String, dynamic> data) {
   switch (typeKey) {
     case 'flatmate_new_message':
     case 'new_message':
-      _refreshConversations(ref);
-      final route =
-          _stringAt(data, const ['route']) ??
-          _stringAt(data, const ['data', 'route']);
-      final conversationId = conversationIdFromRoute(route);
-      if (conversationId != null) {
-        _refreshConversationThread(ref, conversationId);
-      }
+      // The backend also sends `new_message` and `conversation_updated` for the
+      // message: those refresh the chats.
       break;
     case 'flatmate_new_match':
     case 'new_match':
@@ -108,19 +102,6 @@ void _refreshConversationThread(Ref ref, int conversationId) {
           .refetchLatest(),
     );
   }
-}
-
-/// The conversation id of an in-app route (`/chats/{id}`) or a push route
-/// (`/flatmates/chat/{id}`).
-int? conversationIdFromRoute(String? route) {
-  if (route == null) return null;
-  final uri = Uri.tryParse(route);
-  if (uri == null) return null;
-  final segments = uri.pathSegments;
-  var index = segments.indexOf('chats');
-  if (index < 0) index = segments.indexOf('chat');
-  if (index < 0 || index + 1 >= segments.length) return null;
-  return int.tryParse(segments[index + 1]);
 }
 
 String? _stringAt(Map<String, dynamic> data, List<String> path) {

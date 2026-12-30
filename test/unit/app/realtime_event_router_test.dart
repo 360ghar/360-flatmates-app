@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flatmates_app/core/network/flatmates_realtime_service.dart';
 import 'package:flatmates_app/app/realtime_event_router.dart';
+import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
+import 'package:flatmates_app/features/chats/application/messages_controller.dart';
 
 import '../../helpers/recording_api.dart';
+import '../../helpers/test_helpers.dart';
 
 /// A test-only provider that exposes its [Ref] so tests can call
 /// [routeFlatmatesRealtimeEvent] with a real ref.
@@ -22,17 +25,6 @@ void main() {
   });
 
   group('routeFlatmatesRealtimeEvent', () {
-    test(
-      'flatmate_new_message refreshes conversations and thread messages',
-      () {
-        const event = FlatmatesRealtimeEvent(
-          type: 'new_notification',
-          data: {'type_key': 'flatmate_new_message', 'route': '/chats/42'},
-        );
-        expect(() => routeFlatmatesRealtimeEvent(ref, event), returnsNormally);
-      },
-    );
-
     test('flatmate_new_match refreshes conversations and like tabs', () {
       const event = FlatmatesRealtimeEvent(
         type: 'new_notification',
@@ -134,29 +126,57 @@ void main() {
     expect(api.to('GET', '/flatmates/conversations'), hasLength(2));
   });
 
-  group('conversationIdFromRoute', () {
-    test('extracts conversation ids from chat routes', () {
-      expect(conversationIdFromRoute('/chats/42'), 42);
-    });
+  test(
+    'one new message reads the open thread and the list twice at most',
+    () async {
+      final api = RecordingApi(
+        (request) => ok({
+          'items': [
+            if (request.path.endsWith('/messages'))
+              {'id': 5, 'conversation_id': 7, 'sender_id': 0, 'body': 'Hi'},
+          ],
+          'next_cursor': null,
+          'has_more': false,
+        }),
+        overrides: [
+          bootstrapControllerProvider.overrideWith(FakeBootstrapController.new),
+        ],
+      );
+      api.container
+        ..read(conversationsListControllerProvider)
+        ..listen(messagesControllerProvider(7), (_, _) {});
+      await pumpEventQueue();
+      api.requests.clear();
 
-    test('extracts conversation ids from full URL chat routes', () {
-      expect(conversationIdFromRoute('https://the360ghar.com/chats/123'), 123);
-    });
-
-    test('returns null for non-chat routes', () {
-      expect(conversationIdFromRoute('/discover'), isNull);
-    });
-
-    test('returns null when chats segment has no following id', () {
-      expect(conversationIdFromRoute('/chats'), isNull);
-    });
-
-    test('returns null for null route', () {
-      expect(conversationIdFromRoute(null), isNull);
-    });
-
-    test('returns null for invalid id', () {
-      expect(conversationIdFromRoute('/chats/abc'), isNull);
-    });
-  });
+      // What the backend sends to the receiver of one message.
+      for (final event in const [
+        FlatmatesRealtimeEvent(
+          type: 'new_message',
+          data: {'conversation_id': 7, 'message_id': 6},
+        ),
+        FlatmatesRealtimeEvent(
+          type: 'conversation_updated',
+          data: {'conversation_id': 7},
+        ),
+        FlatmatesRealtimeEvent(
+          type: 'new_notification',
+          data: {
+            'type_key': 'flatmate_new_message',
+            'route': '/flatmates/chat/7',
+          },
+        ),
+      ]) {
+        routeFlatmatesRealtimeEvent(
+          api.container.read(_testRefProvider),
+          event,
+        );
+      }
+      await pumpEventQueue();
+      expect(
+        api.to('GET', '/flatmates/conversations/7/messages'),
+        hasLength(2),
+      );
+      expect(api.to('GET', '/flatmates/conversations'), hasLength(2));
+    },
+  );
 }
