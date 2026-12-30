@@ -14,7 +14,6 @@ import '../shared/presentation/flatmates_header.dart';
 import '../shared/presentation/flatmates_screen.dart';
 import '../shared/presentation/flatmates_skeleton.dart';
 import '../shared/presentation/flatmates_toast.dart';
-import '../shared/presentation/flatmates_trust_badge.dart';
 import '../shared/presentation/flatmates_ui.dart';
 import '../shared/presentation/profile_sections.dart';
 import '../shared/presentation/visit_date_picker_bounds.dart';
@@ -113,7 +112,7 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                         locale: locale,
                         theme: theme,
                         busy: pending.contains(item.id),
-                        badgeVariant: FlatmatesTrustBadgeVariant.verified,
+                        sectionStatus: VisitStatus.confirmed,
                         onConfirm: () => _confirmVisit(item),
                         onCancel: () => _cancelVisit(item),
                         onReschedule: () => _rescheduleVisit(item),
@@ -132,7 +131,7 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                         locale: locale,
                         theme: theme,
                         busy: pending.contains(item.id),
-                        badgeVariant: FlatmatesTrustBadgeVariant.reviewed,
+                        sectionStatus: VisitStatus.requested,
                         onConfirm: () => _confirmVisit(item),
                         onCancel: () => _cancelVisit(item),
                         onReschedule: () => _rescheduleVisit(item),
@@ -150,7 +149,6 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                         item: item,
                         locale: locale,
                         theme: theme,
-                        badgeVariant: FlatmatesTrustBadgeVariant.safe,
                       ),
                     ),
                   ),

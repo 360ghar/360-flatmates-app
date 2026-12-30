@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
+import 'package:flatmates_app/core/theme/app_semantic_colors.dart';
 import 'package:flatmates_app/core/utils/cursor_list_controller.dart';
 import 'package:flatmates_app/features/visits/application/visits_list_controller.dart';
 import 'package:flatmates_app/features/shared/presentation/flatmates_button.dart';
 import 'package:flatmates_app/features/visits/visits_page.dart';
 import 'package:flatmates_app/features/visits/visits_repository.dart';
+import 'package:intl/intl.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -108,6 +110,57 @@ void main() {
       expect(find.text('Flat A'), findsOneWidget);
       expect(find.text('Flat B'), findsOneWidget);
       expect(find.text('Flat C'), findsOneWidget);
+    });
+
+    testWidgets('a visit leads with its date and names a status only when the '
+        'heading does not say it', (tester) async {
+      VisitItem visit(int id, VisitStatus status, {int days = 2}) => VisitItem(
+        id: id,
+        propertyTitle: 'Flat $id',
+        status: status,
+        scheduledDate: DateTime.now().add(Duration(days: days)),
+        visitContext: VisitContext.propertyTour,
+      );
+      await tester.pumpWidget(
+        testableWidget(
+          overrides: [
+            visitsListControllerProvider.overrideWith(
+              () => _FakeVisitsListController([
+                visit(1, VisitStatus.confirmed),
+                visit(2, VisitStatus.requested),
+                visit(3, VisitStatus.rescheduleSuggested),
+                visit(4, VisitStatus.completed, days: -2),
+                visit(5, VisitStatus.cancelled, days: -3),
+              ]),
+            ),
+          ],
+          child: const VisitsPage(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Once: the heading, not again on the card.
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('Requested'), findsOneWidget);
+      expect(find.text('New time suggested'), findsOneWidget);
+      final title = tester.getRect(find.text('Flat 1'));
+      final month = DateFormat(
+        'EEEE d MMM',
+      ).format(DateTime.now().add(const Duration(days: 2)));
+      expect(
+        tester.getRect(find.textContaining(month).first).bottom,
+        lessThanOrEqualTo(title.top),
+      );
+
+      await tester.scrollUntilVisible(find.text('Flat 5'), 200);
+      Color? color(String text) =>
+          tester.widget<Text>(find.text(text)).style?.color;
+      expect(color('Completed'), AppSemanticColors.pineFor(Brightness.light));
+      expect(
+        color('Cancelled'),
+        AppSemanticColors.textSecondaryFor(Brightness.light),
+      );
     });
 
     testWidgets('renders empty state when no visits', (tester) async {

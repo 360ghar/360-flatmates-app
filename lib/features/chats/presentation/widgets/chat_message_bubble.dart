@@ -8,9 +8,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/flatmates_card.dart';
 import '../../../shared/presentation/flatmates_network_image.dart';
-import '../../../shared/presentation/flatmates_trust_badge.dart';
 import '../../../shared/presentation/flatmates_ui.dart';
 import '../../../visits/visits_repository.dart';
+import '../../../visits/widgets/visit_status_text.dart';
 import '../../chats_repository.dart';
 
 class ChatMessageBubble extends StatelessWidget {
@@ -233,17 +233,6 @@ class _VisitRequestCard extends StatelessWidget {
     }
   }
 
-  FlatmatesTrustBadgeVariant _badgeVariant(String status) {
-    switch (status) {
-      case 'confirmed':
-        return FlatmatesTrustBadgeVariant.verified;
-      case 'cancelled':
-        return FlatmatesTrustBadgeVariant.safe;
-      default:
-        return FlatmatesTrustBadgeVariant.reviewed;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -356,20 +345,7 @@ class _VisitRequestCard extends StatelessWidget {
                       runSpacing: AppSpacing.xs,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        FlatmatesTrustBadge(
-                          label: status == 'confirmed'
-                              ? locale.visitStatusConfirmed
-                              : status == 'cancelled'
-                              ? locale.visitStatusCancelled
-                              : status == 'completed'
-                              ? locale.visitStatusCompleted
-                              : status == 'requested' ||
-                                    status == 'reschedule_suggested'
-                              ? locale.visitStatusRequested
-                              : locale.visitStatusScheduled,
-                          variant: _badgeVariant(status),
-                          compact: true,
-                        ),
+                        VisitStatusText(status: status),
                         _MessageMeta(
                           message: message,
                           isMine: isMine,

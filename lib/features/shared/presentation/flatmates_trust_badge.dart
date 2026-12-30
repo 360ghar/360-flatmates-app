@@ -6,17 +6,13 @@ import '../../../core/theme/app_spacing.dart';
 /// Trust badge variant — determines icon and color tint.
 enum FlatmatesTrustBadgeVariant {
   verified(Icons.verified_rounded),
-  reviewed(Icons.rate_review_rounded),
-  safe(Icons.shield_rounded),
   privacy(Icons.lock_outline_rounded);
 
   const FlatmatesTrustBadgeVariant(this.icon);
   final IconData icon;
 }
 
-/// Trust badge: verified, reviewed, safe, privacy states.
-///
-/// Used for listing trust indicators, safety banners, privacy notes.
+/// Trust badge: verified and privacy notes.
 class FlatmatesTrustBadge extends StatelessWidget {
   const FlatmatesTrustBadge({
     required this.label,
@@ -67,10 +63,7 @@ class FlatmatesTrustBadge extends StatelessWidget {
   Color _resolveColor(ThemeData theme) {
     switch (variant) {
       case FlatmatesTrustBadgeVariant.verified:
-      case FlatmatesTrustBadgeVariant.safe:
         return AppSemanticColors.pineFor(theme.brightness);
-      case FlatmatesTrustBadgeVariant.reviewed:
-        return AppSemanticColors.clayFor(theme.brightness);
       case FlatmatesTrustBadgeVariant.privacy:
         return AppSemanticColors.textSecondaryFor(theme.brightness);
     }

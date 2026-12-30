@@ -81,6 +81,8 @@ String localizedFlatmatesVisitStatusLabel(
       return locale.visitStatusCancelled;
     case 'requested':
       return locale.visitStatusRequested;
+    case 'reschedule_suggested':
+      return locale.visitRescheduled;
     default:
       return humanizeFlatmatesToken(value);
   }

@@ -5,19 +5,19 @@ import 'package:intl/intl.dart';
 import '../../../core/domain/wire_enums.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../shared/presentation/flatmates_card.dart';
-import '../../shared/presentation/flatmates_trust_badge.dart';
 import '../../shared/presentation/flatmates_ui.dart';
 import '../visits_repository.dart';
+import 'visit_status_text.dart';
 
-/// A single visit row used by the visits list. Renders the property, schedule
-/// time, context and status, plus inline confirm / reschedule / cancel actions
+/// A single visit row used by the visits list. Leads with the date and time,
+/// then the property, context and status, plus inline confirm / reschedule / cancel actions
 /// for actionable statuses.
 class VisitCard extends StatelessWidget {
   const VisitCard({
     required this.item,
     required this.locale,
     required this.theme,
-    required this.badgeVariant,
+    this.sectionStatus,
     this.busy = false,
     this.onConfirm,
     this.onCancel,
@@ -28,7 +28,10 @@ class VisitCard extends StatelessWidget {
   final VisitItem item;
   final AppLocalizations locale;
   final ThemeData theme;
-  final FlatmatesTrustBadgeVariant badgeVariant;
+
+  /// The status the section heading already says; the card repeats no more
+  /// than that.
+  final VisitStatus? sectionStatus;
 
   /// True while an action for this visit is in flight (shows a spinner on the
   /// triggering chip and disables the rest).
@@ -64,40 +67,9 @@ class VisitCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  item.propertyTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: AppSemanticColors.textPrimaryFor(b),
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              // Flexible: at large text sizes the status ellipsizes instead
-              // of pushing the row past its width.
-              // A status this build does not know has no label: no badge.
-              if (item.status != null)
-                Flexible(
-                  child: FlatmatesTrustBadge(
-                    variant: badgeVariant,
-                    label: localizedFlatmatesVisitStatusLabel(
-                      locale,
-                      item.status!.wire,
-                    ),
-                    compact: true,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
           Text(
             DateFormat('EEEE d MMM, h:mm a', locale.localeName).format(local),
-            style: theme.textTheme.bodyMedium?.copyWith(
+            style: theme.textTheme.titleMedium?.copyWith(
               color: AppSemanticColors.textPrimaryFor(b),
             ),
           ),
@@ -111,6 +83,15 @@ class VisitCard extends StatelessWidget {
               style: meta,
             ),
           ],
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            item.propertyTitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppSemanticColors.textPrimaryFor(b),
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: AppSpacing.xxs),
           Row(
             children: [
@@ -130,6 +111,11 @@ class VisitCard extends StatelessWidget {
               ),
             ],
           ),
+          // A status this build does not know has no label: no line.
+          if (item.status != null && item.status != sectionStatus) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            VisitStatusText(status: item.status!.wire),
+          ],
           if (hasActions) ...[
             const SizedBox(height: AppSpacing.md),
             Wrap(
