@@ -107,9 +107,9 @@ class ListingCreateRequest {
   final int? floorNumber;
   final int? totalFloors;
 
-  /// Preferred roommate age range and hard filters. The backend keeps only the
-  /// public `listing_preferences` keys of an owner write, so these are sent but
-  /// not stored today (see the handoff note).
+  /// Preferred roommate age range and hard filters. The backend keeps these and
+  /// the electricity, cook and maid answers in `listing_preferences` and
+  /// returns them to the owner only, for the edit form.
   final int? ageMin;
   final int? ageMax;
   final List<String> nonNegotiables;
@@ -189,14 +189,13 @@ class ListingCreateRequest {
         ]
       else
         'rooms': const <Map<String, dynamic>>[],
-      if (ageMin != null) 'preferred_age_min': ageMin,
-      if (ageMax != null) 'preferred_age_max': ageMax,
-      if (nonNegotiables.isNotEmpty) 'non_negotiables': nonNegotiables,
-      if (electricityIncluded != null && electricityIncluded!.isNotEmpty)
-        'electricity_included': electricityIncluded,
-      'electricity_est': ?electricityEst,
-      'cook_cost': ?cookCost,
-      'maid_cost': ?maidCost,
+      'preferred_age_min': ageMin,
+      'preferred_age_max': ageMax,
+      'non_negotiables': nonNegotiables,
+      'electricity_included': electricityIncluded,
+      'electricity_est': electricityEst,
+      'cook_cost': cookCost,
+      'maid_cost': maidCost,
     };
 
     return {
@@ -245,11 +244,11 @@ class ListingCreateRequest {
   /// The `POST /properties` body: only the keys that have a value.
   Map<String, dynamic> toJson() {
     final fields = _fields();
-    final preferences = Map<String, dynamic>.from(
-      fields['listing_preferences'] as Map,
-    )..removeWhere((_, value) => value == null);
-    // A new listing has no rooms to clear.
-    if (furnishingLevel == null) preferences.remove('rooms');
+    final preferences =
+        Map<String, dynamic>.from(fields['listing_preferences'] as Map)
+          ..removeWhere(
+            (_, value) => value == null || value is List && value.isEmpty,
+          );
     return {
       for (final entry in fields.entries)
         if (entry.value != null &&
@@ -262,7 +261,8 @@ class ListingCreateRequest {
 
   /// The `PUT /properties/{id}` body (a patch). A blank control sends an
   /// explicit `null` (an empty list for a list) so the stored value is
-  /// cleared; a key the form never touches is left out.
+  /// cleared, in `listing_preferences` too (the server merges that map); a key
+  /// the form never touches is left out.
   Map<String, dynamic> toUpdateJson() {
     final fields = _fields();
     return {

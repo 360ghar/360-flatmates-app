@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -55,9 +56,14 @@ PropertyListing _listing({
   String society,
   String address,
   Set<String> roomFurnishing,
+  String electricityEst,
+  String cookCost,
+  String maidCost,
+  Set<String> nonNegotiables,
 })
 _populate(PropertyListing listing, {Set<String>? societyVibeTags}) {
   final roomFurnishing = <String>{};
+  final nonNegotiables = <String>{};
   final society = TextEditingController();
   final address = TextEditingController();
   final city = TextEditingController();
@@ -125,7 +131,7 @@ _populate(PropertyListing listing, {Set<String>? societyVibeTags}) {
     roomFeatures: <String>{},
     societyAmenities: <String>{},
     societyVibeTags: societyVibeTags ?? <String>{},
-    nonNegotiables: <String>{},
+    nonNegotiables: nonNegotiables,
     roomPhotoUrls: <String>[],
     fallbackRoomType: 'private_room',
     fallbackSocietyType: 'apartment',
@@ -136,6 +142,10 @@ _populate(PropertyListing listing, {Set<String>? societyVibeTags}) {
     society: society.text,
     address: address.text,
     roomFurnishing: roomFurnishing,
+    electricityEst: electricityEst.text,
+    cookCost: cookCost.text,
+    maidCost: maidCost.text,
+    nonNegotiables: nonNegotiables,
   );
 }
 
@@ -145,6 +155,13 @@ ListingFormData _formData({
   FurnishingLevel? keptFurnishingLevel,
   String floor = '',
   String totalFloors = '',
+  String electricityIncluded = 'included',
+  String electricityEst = '',
+  String cookCost = '',
+  String maidCost = '',
+  double ageMin = 18,
+  double ageMax = 40,
+  Set<String> nonNegotiables = const {},
 }) {
   TextEditingController text(String value) {
     final controller = TextEditingController(text: value);
@@ -177,18 +194,18 @@ ListingFormData _formData({
     rentController: text('25000'),
     depositController: text(''),
     maintenanceController: text(''),
-    electricityIncluded: 'included',
-    electricityEstController: text(''),
-    cookCostController: text(''),
-    maidCostController: text(''),
+    electricityIncluded: electricityIncluded,
+    electricityEstController: text(electricityEst),
+    cookCostController: text(cookCost),
+    maidCostController: text(maidCost),
     setupCostController: text(''),
     otherChargesController: text(''),
     otherChargesDescriptionController: text(''),
     typicalDayController: text(''),
     genderPreference: 'any',
-    ageMin: 18,
-    ageMax: 40,
-    nonNegotiables: <String>{},
+    ageMin: ageMin,
+    ageMax: ageMax,
+    nonNegotiables: {...nonNegotiables},
     availableFrom: null,
     keptFurnishingLevel: keptFurnishingLevel,
   );
@@ -222,6 +239,55 @@ void main() {
       final flags = computeStepValidation(data, 4);
       expect(flags.floor, !floorOk, reason: reason);
       expect(flags.totalFloors, !totalOk, reason: reason);
+    });
+  });
+
+  test('an edit form shows the owner answers of the last save again', () async {
+    const dealBreakers = ['no_smoking', 'no_pets', 'veg_only'];
+    String amount(Random random) => random.pick([
+      '',
+      '0',
+      '${random.nextInt(20000)}',
+      '${random.nextInt(20000)}.${1 + random.nextInt(9)}',
+    ]);
+
+    await checkRandom(500, (random) async {
+      // Saved, then edited: the server merges each map over the stored one.
+      var stored = <String, dynamic>{};
+      for (var save = 0; save < 3; save++) {
+        final low = 18 + random.nextInt(33);
+        final form = _formData(
+          electricityIncluded: random.pick(['included', 'separate']),
+          electricityEst: amount(random),
+          cookCost: amount(random),
+          maidCost: amount(random),
+          ageMin: low.toDouble(),
+          ageMax: (low + random.nextInt(51 - low)).toDouble(),
+          nonNegotiables: dealBreakers.where((_) => random.nextBool()).toSet(),
+        );
+        final request = form.toRequest();
+        final body = save == 0 ? request.toJson() : request.toUpdateJson();
+        final sent = jsonDecode(jsonEncode(body['listing_preferences'])) as Map;
+        stored = {...stored, ...Map<String, dynamic>.from(sent)};
+
+        final shown = _populate(_listing(preferences: stored));
+        final reason = 'save $save sent $sent';
+        expect(
+          shown.scalars.electricityIncluded,
+          form.electricityIncluded,
+          reason: reason,
+        );
+        expect(
+          shown.electricityEst,
+          form.electricityEstController.text,
+          reason: reason,
+        );
+        expect(shown.cookCost, form.cookCostController.text, reason: reason);
+        expect(shown.maidCost, form.maidCostController.text, reason: reason);
+        expect(shown.scalars.ageMin, form.ageMin, reason: reason);
+        expect(shown.scalars.ageMax, form.ageMax, reason: reason);
+        expect(shown.nonNegotiables, form.nonNegotiables, reason: reason);
+      }
     });
   });
 
@@ -318,8 +384,7 @@ void main() {
     });
 
     test('the street of an earlier build (a preference) is not read', () {
-      // The server keeps only public listing_preferences keys for an owner,
-      // so a street kept there never came back; the typed field is the source.
+      // The server keeps only the declared listing_preferences keys, so a street kept there never came back; the typed field is the source.
       final result = _populate(
         _listing(preferences: {'full_address': 'in preferences'}),
       );

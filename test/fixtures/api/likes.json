@@ -206,13 +206,20 @@
           "liked": true,
           "listing_preferences": {
             "cleanliness": null,
+            "cook_cost": null,
+            "electricity_est": null,
+            "electricity_included": null,
             "expires_at": null,
             "food_habits": null,
             "gender_preference": "any",
             "guests_policy": null,
+            "maid_cost": null,
             "moderation_status": "live",
+            "non_negotiables": null,
             "parties_at_home": "occasional_weekends",
             "pets": "no",
+            "preferred_age_max": null,
+            "preferred_age_min": null,
             "rooms": [
               {
                 "furnishing_level": "furnished"

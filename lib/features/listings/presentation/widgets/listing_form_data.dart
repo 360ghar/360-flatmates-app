@@ -190,17 +190,9 @@ ListingEditScalars populateListingControllers({
     ventilationShafts.text = '${listing.ventilationShafts}';
   }
   final electricityIncluded = prefs['electricity_included'] as String? ?? '';
-  if (prefs['electricity_est'] is num) {
-    electricityEst.text = (prefs['electricity_est'] as num)
-        .toDouble()
-        .toStringAsFixed(0);
-  }
-  if (prefs['cook_cost'] is num) {
-    cookCost.text = (prefs['cook_cost'] as num).toDouble().toStringAsFixed(0);
-  }
-  if (prefs['maid_cost'] is num) {
-    maidCost.text = (prefs['maid_cost'] as num).toDouble().toStringAsFixed(0);
-  }
+  electricityEst.text = _amountText(prefs['electricity_est']);
+  cookCost.text = _amountText(prefs['cook_cost']);
+  maidCost.text = _amountText(prefs['maid_cost']);
   roomFurnishing
     ..clear()
     ..addAll(restoredFurnishingPicks(listing));
@@ -280,6 +272,13 @@ String _typedStreet(PropertyListing listing) {
   );
   return saved == composed ? '' : saved;
 }
+
+/// A stored amount as the owner typed it: `1500.0` is `1500`, `1500.5` stays.
+String _amountText(Object? value) => value is! num
+    ? ''
+    : value == value.roundToDouble()
+    ? value.toStringAsFixed(0)
+    : '$value';
 
 /// Parses one preferred-age preference defensively.
 ///

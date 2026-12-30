@@ -627,6 +627,21 @@
       "422"
     ]
   },
+  "GET /api/v1/bookings/{booking_id}/messages": {
+    "body": null,
+    "query": {
+      "cursor": {},
+      "include_total": {},
+      "limit": {
+        "maximum": 100,
+        "minimum": 1
+      }
+    },
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
   "GET /api/v1/bugs": {
     "body": null,
     "query": {
@@ -1751,6 +1766,14 @@
       "422"
     ]
   },
+  "GET /api/v1/pm/documents/{document_id}/download": {
+    "body": null,
+    "query": {},
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
   "GET /api/v1/pm/expenses": {
     "body": null,
     "query": {
@@ -1985,6 +2008,32 @@
         "maximum": 100,
         "minimum": 1
       },
+      "owner_id": {}
+    },
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
+  "GET /api/v1/pm/tenants": {
+    "body": null,
+    "query": {
+      "cursor": {},
+      "include_total": {},
+      "limit": {
+        "maximum": 100,
+        "minimum": 1
+      },
+      "owner_id": {}
+    },
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
+  "GET /api/v1/pm/tenants/{tenant_user_id}": {
+    "body": null,
+    "query": {
       "owner_id": {}
     },
     "responses": [
@@ -2873,6 +2922,14 @@
       "422"
     ]
   },
+  "PATCH /api/v1/pm/assignments/{owner_user_id}": {
+    "body": "OwnerRMAssignmentUpdate",
+    "query": {},
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
   "PATCH /api/v1/pm/documents/{document_id}": {
     "body": "DocumentUpdate",
     "query": {},
@@ -3200,6 +3257,14 @@
     "query": {},
     "responses": [
       "200",
+      "422"
+    ]
+  },
+  "POST /api/v1/bookings/{booking_id}/messages": {
+    "body": "BookingMessageCreate",
+    "query": {},
+    "responses": [
+      "201",
       "422"
     ]
   },
@@ -3563,6 +3628,14 @@
     "query": {},
     "responses": [
       "200",
+      "422"
+    ]
+  },
+  "POST /api/v1/pm/assignments": {
+    "body": "OwnerRMAssignmentCreate",
+    "query": {},
+    "responses": [
+      "201",
       "422"
     ]
   },
@@ -4370,8 +4443,24 @@
       "422"
     ]
   },
+  "PUT /api/v1/users/notifications": {
+    "body": "NotificationSettingsWrite",
+    "query": {},
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
   "PUT /api/v1/users/preferences": {
     "body": "UserPreferencesPatch",
+    "query": {},
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
+  "PUT /api/v1/users/privacy": {
+    "body": "PrivacySettingsPatch",
     "query": {},
     "responses": [
       "200",
