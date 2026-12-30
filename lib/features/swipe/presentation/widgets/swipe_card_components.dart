@@ -276,12 +276,11 @@ class MatchPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context);
     final percentage = this.percentage;
+    // The scrim is dark in both themes.
+    const onScrim = Brightness.dark;
     final color = percentage != null
-        ? compatibilityScoreColor(
-            percentage,
-            brightness: Theme.of(context).brightness,
-          )
-        : AppSemanticColors.clayFor(Theme.of(context).brightness);
+        ? compatibilityScoreColor(percentage, brightness: onScrim)
+        : AppSemanticColors.clayFor(onScrim);
     final pctLabel = percentage != null
         ? '${percentage.round()}%'
         : locale.badgeNew;
@@ -686,7 +685,7 @@ class AboutSection extends StatelessWidget {
     final locale = AppLocalizations.of(context);
     final hasBio = bio != null && bio!.isNotEmpty;
     final hasVideo = videoTourUrl != null && videoTourUrl!.isNotEmpty;
-    final chips = compatibility.topMatchChips.take(3).toList();
+    final chips = compatibility.topMatchChips.take(3).toSet();
     if (!hasBio && !hasVideo && chips.isEmpty) return const SizedBox.shrink();
 
     return Column(

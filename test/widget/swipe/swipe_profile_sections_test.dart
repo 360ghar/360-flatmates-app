@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/compatibility/compatibility_engine.dart';
+import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_card_components.dart';
 import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_profile_card.dart';
 import 'package:flatmates_app/features/swipe/swipe_repository.dart';
 import 'package:flatmates_app/l10n/gen/app_localizations.dart';
@@ -101,5 +102,52 @@ void main() {
         expect(find.byType(SwipeProfileCard), findsOneWidget);
       },
     );
+
+    testWidgets('each fact and each habit is named once', (tester) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      CompatibilityDimension habit(String key) => CompatibilityDimension(
+        key: key,
+        weight: 0.2,
+        userValue: 'never',
+        peerValue: 'never',
+        score: 100,
+        isMatch: true,
+        summary: CompatSummaryKey.lifestyleAligned,
+      );
+      await tester.pumpWidget(
+        wrap(
+          SwipeProfileDetailBody(
+            item: _profile(),
+            compatibility: CompatibilityResult(
+              percentage: 80,
+              dimensions: [habit('smoking'), habit('drinking')],
+              topMatchChips: const [
+                CompatSummaryKey.lifestyleAligned,
+                CompatSummaryKey.lifestyleAligned,
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Male'), findsOneWidget);
+      expect(find.text('Aligned lifestyle'), findsOneWidget);
+      final breakdown = find.byType(CompactCompatibilityBreakdown);
+      for (final name in ['Smoking', 'Drinking']) {
+        expect(
+          find.descendant(of: breakdown, matching: find.text(name)),
+          findsOneWidget,
+        );
+      }
+      // The scrim under the badge is dark in both themes.
+      final heart = tester.widget<Icon>(find.byIcon(Icons.favorite_rounded));
+      expect(
+        heart.color,
+        compatibilityScoreColor(80, brightness: Brightness.dark),
+      );
+    });
   });
 }

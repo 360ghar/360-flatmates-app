@@ -248,14 +248,16 @@ class _SwipeProfileSections extends StatelessWidget {
           compatibility: compatibility,
           item: item,
           heroHeight: heroHeight,
-          quickStats: buildQuickStatPills(
-            context: context,
-            item: item,
-            roomType: roomType,
-            flatConfig: flatConfig,
-            furnishing: furnishing,
-            availableFrom: availableFrom,
-          ),
+          quickStats: !showStatsOnHero
+              ? const []
+              : buildQuickStatPills(
+                  context: context,
+                  item: item,
+                  roomType: roomType,
+                  flatConfig: flatConfig,
+                  furnishing: furnishing,
+                  availableFrom: availableFrom,
+                ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (!showStatsOnHero)

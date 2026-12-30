@@ -428,7 +428,11 @@ class CompatBreakdownSection extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          compatSummaryLabel(locale, dim.summary),
+                          // Both habits share one summary ("Aligned
+                          // lifestyle"), so they go by their own name.
+                          dim.key == 'smoking' || dim.key == 'drinking'
+                              ? lifestyleDimLabel(locale, dim.key)
+                              : compatSummaryLabel(locale, dim.summary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
