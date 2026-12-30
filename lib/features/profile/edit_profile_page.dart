@@ -431,13 +431,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         bioController: _bioController,
         nativePlaceController: _nativePlaceController,
         linkedInController: _linkedInController,
-        existingPreferences:
-            ref
-                .read(bootstrapControllerProvider)
-                .valueOrNull
-                ?.profile
-                .preferences ??
-            const {},
       );
       await ref.read(editProfileActionsControllerProvider).save(payload);
       if (!mounted) return;

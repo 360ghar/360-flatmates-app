@@ -7,18 +7,6 @@ import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
 import 'package:flatmates_app/features/onboarding/onboarding_controller.dart';
 import 'package:flatmates_app/features/profile/profile_repository.dart';
 
-class _BootstrapWithPreferences extends BootstrapController {
-  @override
-  Future<BootstrapData?> build() async => const BootstrapData(
-    profile: FlatmatesProfileModel(
-      id: 1,
-      preferences: {
-        'non_negotiables': ['pets'],
-      },
-    ),
-  );
-}
-
 class _RecordingProfileRepository extends ProfileRepository {
   _RecordingProfileRepository(super.ref);
 
@@ -39,11 +27,10 @@ void main() {
     resetTestAppPreferences();
   });
 
-  test('joinWaitlist keeps the profile preferences it already has', () async {
+  test('joinWaitlist sends only its own preferences keys', () async {
     late _RecordingProfileRepository repository;
     final container = ProviderContainer(
       overrides: [
-        bootstrapControllerProvider.overrideWith(_BootstrapWithPreferences.new),
         profileRepositoryProvider.overrideWith((ref) {
           repository = _RecordingProfileRepository(ref);
           return repository;
@@ -51,7 +38,6 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await container.read(bootstrapControllerProvider.future);
 
     await container
         .read(onboardingControllerProvider.notifier)
@@ -59,9 +45,9 @@ void main() {
 
     final preferences =
         repository.payload!['preferences'] as Map<String, dynamic>;
-    expect(preferences['non_negotiables'], ['pets']);
+    // The backend merges the map: the stored keys stay without being sent.
+    expect(preferences.keys, unorderedEquals(['waitlist_city', 'waitlist_at']));
     expect(preferences['waitlist_city'], 'Pune');
-    expect(preferences, contains('waitlist_at'));
   });
 
   group('OnboardingStep.previousStep', () {

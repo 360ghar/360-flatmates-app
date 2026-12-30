@@ -64,6 +64,27 @@ class _NoContactBootstrapController extends FakeBootstrapController {
   }
 }
 
+/// A profile whose stored preferences also hold the age and profession, as the
+/// backend keeps them there.
+class _StoredPreferencesBootstrapController extends FakeBootstrapController {
+  @override
+  Future<BootstrapData?> build() async {
+    final base = fakeBootstrapData();
+    final data = base.copyWith(
+      profile: base.profile.copyWith(
+        preferences: {
+          'age': 25,
+          'profession': 'Engineer',
+          'gender': 'female',
+          'non_negotiables': ['no_smoking'],
+        },
+      ),
+    );
+    state = AsyncValue.data(data);
+    return data;
+  }
+}
+
 Future<Widget> _routedTestWidget({
   required Widget child,
   List<Override> overrides = const [],
@@ -180,6 +201,52 @@ void main() {
         expect(body['bio'], 'Early riser, quiet evenings');
         expect(body.containsKey('email'), isFalse);
         expect(body.containsKey('phone'), isFalse);
+        expectBodyMatchesContract(body, 'FlatmatesProfileUpdate');
+      },
+    );
+
+    testWidgets(
+      'a new age and profession are not undone by the stored preferences',
+      (tester) async {
+        // Tall enough to build every field of the tab at once.
+        tester.view.physicalSize = const Size(1200, 6000);
+        addTearDown(tester.view.reset);
+        final recorder = RecordingApi(
+          (options) =>
+              ok(<String, dynamic>{'id': 1, 'profile_status': 'active'}),
+        );
+        final widget = await _routedTestWidget(
+          child: const EditProfilePage(),
+          overrides: [
+            apiClientProvider.overrideWithValue(recorder.client),
+            bootstrapControllerProvider.overrideWith(
+              () => _StoredPreferencesBootstrapController(),
+            ),
+          ],
+        );
+        await tester.pumpWidget(widget);
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.widgetWithText(TextField, '25'), '31');
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Engineer'),
+          'Architect',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_save_button')));
+        await tester.pumpAndSettle();
+
+        final put = recorder.to('PUT', '/flatmates/profile');
+        expect(put, hasLength(1));
+        final body = Map<String, dynamic>.from(put.single.data as Map);
+        expect(body['age'], 31);
+        expect(body['profession'], 'Architect');
+        // The backend applies this map after the fields above and keeps the
+        // keys it does not name.
+        expect(body['preferences'], {
+          'non_negotiables': ['no_smoking'],
+        });
         expectBodyMatchesContract(body, 'FlatmatesProfileUpdate');
       },
     );

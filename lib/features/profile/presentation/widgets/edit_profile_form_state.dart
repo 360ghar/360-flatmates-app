@@ -61,7 +61,6 @@ Map<String, dynamic> buildEditProfileSavePayload({
   required TextEditingController bioController,
   required TextEditingController nativePlaceController,
   required TextEditingController linkedInController,
-  required Map<String, dynamic> existingPreferences,
 }) {
   final payload = <String, dynamic>{
     'full_name': nullableText(nameController),
@@ -83,8 +82,9 @@ Map<String, dynamic> buildEditProfileSavePayload({
     'guests_policy': ref.read(editProfileGuestsPolicyProvider),
     'native_place': nullableText(nativePlaceController),
     'linkedin_url': nullableText(linkedInController),
+    // Only the key this form edits. The backend merges the map over the fields
+    // above, so a stored age or profession in it would undo the new one.
     'preferences': {
-      ...existingPreferences,
       'non_negotiables': ref.read(editProfileNonNegotiablesProvider),
     },
   };
