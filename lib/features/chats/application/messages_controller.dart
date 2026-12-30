@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/wire_enums.dart';
+import '../../../core/network/connectivity_monitor.dart';
 import '../../bootstrap/bootstrap_controller.dart';
 import '../chats_repository.dart';
 import '../../../core/utils/cursor_list_controller.dart';
@@ -151,6 +152,12 @@ class MessagesController extends AutoDisposeFamilyNotifier<MessagesState, int> {
     // `conversation_updated` for this conversation (see realtime_event_router.dart).
     // There is no table stream on public.messages.
     Future.microtask(_seed);
+    // No event tells of the messages that came while the phone was offline.
+    ref.listen(connectivityProvider, (previous, next) {
+      if (previous?.valueOrNull == false && next.valueOrNull == true) {
+        unawaited(refetchLatest());
+      }
+    });
     return const MessagesState(isLoading: true);
   }
 

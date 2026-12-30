@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flatmates_app/core/network/connectivity_monitor.dart';
 import 'package:flatmates_app/core/network/flatmates_realtime_service.dart';
 import 'package:flatmates_app/app/realtime_event_router.dart';
 import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
@@ -252,5 +253,32 @@ void main() {
     await tester.pump(Duration.zero);
     expect(shown().last, 9);
     expect(markedAsRead, 2);
+  });
+
+  test('back online, the open thread is read again', () async {
+    final online = StreamController<bool>();
+    addTearDown(online.close);
+    final api = RecordingApi(
+      (_) => ok({'items': [], 'next_cursor': null, 'has_more': false}),
+      overrides: [
+        bootstrapControllerProvider.overrideWith(FakeBootstrapController.new),
+        connectivityProvider.overrideWith((_) => online.stream),
+      ],
+    );
+    api.container.listen(messagesControllerProvider(7), (_, _) {});
+    online.add(true);
+    await pumpEventQueue();
+    Iterable<Object> reads() =>
+        api.to('GET', '/flatmates/conversations/7/messages');
+    expect(reads(), hasLength(1));
+
+    online.add(false);
+    await pumpEventQueue();
+    expect(reads(), hasLength(1));
+
+    // No event told of the messages that came while the phone was offline.
+    online.add(true);
+    await pumpEventQueue();
+    expect(reads(), hasLength(2));
   });
 }

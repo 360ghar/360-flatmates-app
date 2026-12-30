@@ -81,6 +81,9 @@ class _SkewedServer extends ChatsRepository {
 }
 
 void main() {
+  // An open thread listens to the network state, which is a plugin.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test(
     'a sent message is shown once, whatever the device clock says',
     () async {

@@ -26,3 +26,5 @@ One private Supabase Realtime Broadcast channel per user, `flatmates:user:{id}`,
 | `listing_status_changed` | Nothing here: the listing review page listens for it |
 
 An open thread merges the page it reads with messages still being sent (`MessagesController`).
+
+Nothing tells of events that were missed while the device was offline. Back online, `App` reads the open lists again and an open thread reads itself again.

@@ -79,6 +79,9 @@ class _Server extends ChatsRepository {
 }
 
 void main() {
+  // An open thread listens to the network state, which is a plugin.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   /// An open thread on a reliable [_Server] with [count] messages.
   Future<(_Server, MessagesController, List<int> Function())> openThread(
     int count,
