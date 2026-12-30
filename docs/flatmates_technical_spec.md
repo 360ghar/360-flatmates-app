@@ -87,7 +87,7 @@ The existing `/api/v1/visits` resource is extended rather than duplicated. It no
 
 The Flutter app currently reuses the existing `/api/v1/properties` endpoint for room discovery, filtered to flatmate inventory. Move-in timeline chips use the backend `move_in` query parameter (`immediate`, `this_month`, `next_month`, with `flexible` treated as no availability filter) and retain the same client-side window check for already-loaded feed and map data. The swipe deck passes the same `move_in` value to `/api/v1/flatmates/profiles` for profile timeline filtering.
 
-Admin moderation uses `/api/v1/flatmates/moderation/listings` and `/api/v1/flatmates/moderation/prescreen/{listing_id}`. New and resubmitted room listings are pre-screened by a deterministic backend classifier that stores `ai_prescreen_result`, `ai_prescreen_flags`, and `ai_prescreen_reason` in `listing_preferences` before human review.
+Admin moderation uses `GET /api/v1/flatmates/moderation/listings` and `PUT /api/v1/flatmates/moderation/listings/{listing_id}`. New and resubmitted room listings are pre-screened by a deterministic backend classifier that stores `ai_prescreen_result`, `ai_prescreen_flags`, and `ai_prescreen_reason` in `listing_preferences` before human review.
 
 On first approval, a flatmate listing receives a 24-hour launch boost marker in `listing_preferences` (`approval_boost_granted_at`, `boosted_until`, `boost_reason`) and the approval notification tells the Room Poster the listing is live and boosted.
 
