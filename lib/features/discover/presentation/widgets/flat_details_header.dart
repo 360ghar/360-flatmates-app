@@ -100,16 +100,21 @@ class FlatDetailsHeader extends StatelessWidget {
                           color: AppSemanticColors.pineFor(theme.brightness),
                         ),
                       ),
-                    const Spacer(),
-                    if (l.createdAt != null)
-                      Text(
-                        '${locale.postedOnLabel} ${DateFormat.yMMMd(locale.localeName).format(l.createdAt!.toLocal())}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppSemanticColors.textTertiaryFor(
-                            theme.brightness,
+                    // The date wraps beside the status on a narrow phone.
+                    if (l.createdAt != null) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          '${locale.postedOnLabel} ${DateFormat.yMMMd(locale.localeName).format(l.createdAt!.toLocal())}',
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppSemanticColors.textTertiaryFor(
+                              theme.brightness,
+                            ),
                           ),
                         ),
                       ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
