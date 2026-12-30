@@ -15,9 +15,11 @@ class _FakeSettingsRepository implements SettingsRepository {
   final Map<String, dynamic> remotePrivacy;
   final notificationWrites = <Map<String, dynamic>>[];
   final privacyWrites = <Map<String, bool>>[];
+  int reads = 0;
 
   @override
   Future<RemoteNotificationSettings> fetchNotificationSettings() async {
+    reads++;
     return RemoteNotificationSettings.fromJson(const {});
   }
 
@@ -30,6 +32,7 @@ class _FakeSettingsRepository implements SettingsRepository {
 
   @override
   Future<RemotePrivacySettings> fetchPrivacySettings() async {
+    reads++;
     return RemotePrivacySettings.fromJson(remotePrivacy);
   }
 
@@ -77,6 +80,18 @@ void main() {
       expect(state.themeMode, ThemeMode.light);
       expect(state.locale, const Locale('en'));
       expect(state.loaded, isTrue);
+    });
+
+    test('the server settings are read once, after sign-in', () async {
+      final repository = _FakeSettingsRepository();
+      final container = _container(repository);
+      final settings = container.read(settingsControllerProvider.notifier);
+      await pumpEventQueue();
+      expect(container.read(settingsControllerProvider).loaded, isTrue);
+      expect(repository.reads, 0);
+      // `App` does this when the user is signed in.
+      await settings.load();
+      expect(repository.reads, 2);
     });
 
     test('updateThemeMode updates state', () async {

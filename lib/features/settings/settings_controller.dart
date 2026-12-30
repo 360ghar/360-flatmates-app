@@ -25,7 +25,8 @@ class SettingsController extends Notifier<SettingsState> {
 
   @override
   SettingsState build() {
-    Future.microtask(() => load());
+    // The server values wait for the sign-in: `App` calls [load] then.
+    Future.microtask(_loadLocal);
     return const SettingsState();
   }
 
@@ -33,8 +34,16 @@ class SettingsController extends Notifier<SettingsState> {
 
   SettingsRepository get _repo => ref.read(settingsRepositoryProvider);
 
+  /// Reads the values on the device, then those of the account.
   Future<void> load() async {
     final generation = _accountGeneration;
+    if (!_loadLocal()) return;
+    // Best-effort remote merge — local prefs already applied above.
+    await _mergeRemoteNotificationSettings(generation);
+    await _mergeRemotePrivacySettings(generation);
+  }
+
+  bool _loadLocal() {
     try {
       final themeRaw = _prefs.getString(PrefKeys.themeMode);
       final languageCode = _prefs.getString(PrefKeys.localeLanguageCode);
@@ -63,13 +72,11 @@ class SettingsController extends Notifier<SettingsState> {
         loaded: true,
         loadFailed: false,
       );
-
-      // Best-effort remote merge — local prefs already applied above.
-      await _mergeRemoteNotificationSettings(generation);
-      await _mergeRemotePrivacySettings(generation);
+      return true;
     } catch (e) {
-      debugPrint('SettingsController.load: $e');
+      debugPrint('SettingsController._loadLocal: $e');
       state = state.copyWith(loadFailed: true);
+      return false;
     }
   }
 
