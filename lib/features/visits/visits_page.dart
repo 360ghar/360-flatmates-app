@@ -8,6 +8,7 @@ import '../../core/errors/l10n_bridge.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../core/utils/cursor_list_controller.dart';
+import '../bootstrap/bootstrap_controller.dart';
 import '../shared/presentation/flatmates_async_view.dart';
 import '../shared/presentation/flatmates_empty_state.dart';
 import '../shared/presentation/flatmates_header.dart';
@@ -43,6 +44,9 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
     // The list controller loads itself on first build and after invalidation.
     final visitsState = ref.watch(visitsListControllerProvider);
     final pending = _pending;
+    final myId = ref.watch(
+      bootstrapControllerProvider.select((s) => s.valueOrNull?.profile.id),
+    );
     final locale = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
@@ -132,7 +136,12 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                         theme: theme,
                         busy: pending.contains(item.id),
                         sectionStatus: VisitStatus.requested,
-                        onConfirm: () => _confirmVisit(item),
+                        onConfirm:
+                            item.status == VisitStatus.requested &&
+                                item.requesterUserId != null &&
+                                item.requesterUserId == myId
+                            ? null
+                            : () => _confirmVisit(item),
                         onCancel: () => _cancelVisit(item),
                         onReschedule: () => _rescheduleVisit(item),
                       ),

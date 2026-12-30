@@ -36,6 +36,8 @@ class VisitCard extends StatelessWidget {
   /// True while an action for this visit is in flight (shows a spinner on the
   /// triggering chip and disables the rest).
   final bool busy;
+
+  /// Null when the viewer asked for the visit: the other side confirms it.
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
   final VoidCallback? onReschedule;
@@ -139,10 +141,11 @@ class VisitCard extends StatelessWidget {
     if (item.status == VisitStatus.requested ||
         item.status == VisitStatus.rescheduleSuggested) {
       return [
-        FlatmatesButton(
-          label: locale.visitConfirmCta,
-          onPressed: busy ? null : onConfirm,
-        ),
+        if (onConfirm != null)
+          FlatmatesButton(
+            label: locale.visitConfirmCta,
+            onPressed: busy ? null : onConfirm,
+          ),
         cancel,
       ];
     }

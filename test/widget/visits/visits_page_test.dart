@@ -8,6 +8,7 @@ import 'package:flatmates_app/features/visits/application/visits_list_controller
 import 'package:flatmates_app/features/shared/presentation/flatmates_button.dart';
 import 'package:flatmates_app/features/visits/visits_page.dart';
 import 'package:flatmates_app/features/visits/visits_repository.dart';
+import 'package:flatmates_app/features/visits/widgets/visit_card.dart';
 import 'package:intl/intl.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -161,6 +162,48 @@ void main() {
         color('Cancelled'),
         AppSemanticColors.textSecondaryFor(Brightness.light),
       );
+    });
+
+    testWidgets('only the other side can confirm a requested visit', (
+      tester,
+    ) async {
+      const myId = 1; // FakeBootstrapController's profile
+      VisitItem visit(int id, int requester) => VisitItem.fromJson({
+        'id': id,
+        'status': 'requested',
+        'scheduled_date': DateTime.now()
+            .add(const Duration(days: 2))
+            .toUtc()
+            .toIso8601String(),
+        'user_id': requester,
+        'property': {'title': 'Flat $id'},
+      });
+      await tester.pumpWidget(
+        testableWidget(
+          overrides: [
+            visitsListControllerProvider.overrideWith(
+              () => _FakeVisitsListController([
+                visit(1, myId),
+                visit(2, myId + 1),
+              ]),
+            ),
+          ],
+          child: const VisitsPage(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      Finder inCard(String title, String label) => find.descendant(
+        of: find.ancestor(
+          of: find.text(title),
+          matching: find.byType(VisitCard),
+        ),
+        matching: find.text(label),
+      );
+      expect(inCard('Flat 1', 'Confirm visit'), findsNothing);
+      expect(inCard('Flat 1', 'Cancel visit'), findsOneWidget);
+      expect(inCard('Flat 2', 'Confirm visit'), findsOneWidget);
     });
 
     testWidgets('renders empty state when no visits', (tester) async {

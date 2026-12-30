@@ -39,6 +39,7 @@ class VisitItem {
     required this.scheduledDate,
     required this.visitContext,
     this.conversationId,
+    this.requesterUserId,
     this.counterpartyUserId,
     this.timeSlotLabel,
     this.counterparty,
@@ -55,6 +56,9 @@ class VisitItem {
   /// Null for a context this build does not know.
   final VisitContext? visitContext;
   final int? conversationId;
+
+  /// Who asked for the visit. Only the other side can confirm a request.
+  final int? requesterUserId;
   final int? counterpartyUserId;
 
   /// The slot the visitor chose (`morning`, an hour range, ...), as stored by
@@ -75,6 +79,7 @@ class VisitItem {
     scheduledDate: fresh.scheduledDate,
     visitContext: fresh.visitContext ?? visitContext,
     conversationId: conversationId,
+    requesterUserId: requesterUserId,
     counterpartyUserId: counterpartyUserId,
     timeSlotLabel: fresh.timeSlotLabel ?? timeSlotLabel,
     counterparty: counterparty,
@@ -105,6 +110,7 @@ class VisitItem {
       scheduledDate: scheduled,
       visitContext: VisitContext.fromJson(json['visit_context']),
       conversationId: (json['conversation_id'] as num?)?.toInt(),
+      requesterUserId: (json['user_id'] as num?)?.toInt(),
       counterpartyUserId: (json['counterparty_user_id'] as num?)?.toInt(),
       timeSlotLabel: slot == null || slot.isEmpty ? null : slot,
       counterparty: VisitCounterparty.tryParse(json['counterparty_user']),
