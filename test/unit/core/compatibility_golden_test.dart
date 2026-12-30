@@ -24,7 +24,7 @@ void main() {
         peer: (testCase['peer'] as Map).cast(),
       );
 
-      expect(result.percentage, expected['percentage'] ?? 0);
+      expect(result.percentage, expected['percentage']);
 
       // The backend also lists the questions nobody can compare.
       final compared = (expected['dimensions'] as List)

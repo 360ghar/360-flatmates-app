@@ -139,8 +139,7 @@ class _OwnerProfileBody extends StatelessWidget {
     // No score next to a profile that did not load.
     final matchPercentage =
         (showError ? null : compatResult?.percentage) ??
-        (peerData?['match_percentage'] as num?)?.toDouble() ??
-        0;
+        (peerData?['match_percentage'] as num?)?.toDouble();
     final budgetMin = (peerData?['budget_min'] as num?)?.toDouble();
     final budgetMax = (peerData?['budget_max'] as num?)?.toDouble();
     final moveIn = peerData?['move_in_timeline'] as String?;
@@ -259,7 +258,7 @@ class _OwnerProfileBody extends StatelessWidget {
                       FlatmatesAvatar(name: name, imageUrl: imageUrl, size: 80),
                     ],
                   ),
-                  if (!showError && matchPercentage > 0) ...[
+                  if (!showError && matchPercentage != null) ...[
                     const SizedBox(height: AppSpacing.sm),
                     // Same colour thresholds as every other match score.
                     Text(

@@ -268,23 +268,24 @@ class ModeChip extends StatelessWidget {
 class MatchPill extends StatelessWidget {
   const MatchPill({super.key, required this.percentage, this.showTone = false});
 
-  final double percentage;
+  /// Null shows "New": there is no score yet.
+  final double? percentage;
   final bool showTone;
 
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context);
-    final hasReliableScore = percentage > 0;
-    final color = hasReliableScore
+    final percentage = this.percentage;
+    final color = percentage != null
         ? compatibilityScoreColor(
             percentage,
             brightness: Theme.of(context).brightness,
           )
         : AppSemanticColors.clayFor(Theme.of(context).brightness);
-    final pctLabel = hasReliableScore
+    final pctLabel = percentage != null
         ? '${percentage.round()}%'
         : locale.badgeNew;
-    final tone = hasReliableScore && showTone
+    final tone = percentage != null && showTone
         ? matchToneLabel(locale, percentage)
         : null;
 

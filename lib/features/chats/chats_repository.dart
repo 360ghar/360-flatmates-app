@@ -260,7 +260,7 @@ class ChatsRepository {
       if (dimensions.isEmpty) return null;
 
       return CompatibilityResult(
-        percentage: overallPct ?? 0,
+        percentage: overallPct,
         dimensions: dimensions,
         topMatchChips:
             (data['summary'] as List?)?.whereType<String>().toList() ??

@@ -76,4 +76,34 @@ void main() {
       expect(sweep, closeTo(settledSweep, 0.01));
     });
   });
+
+  group('CompatibilityRing score', () {
+    Future<void> pumpScore(
+      WidgetTester tester,
+      double? score, {
+      String language = 'en',
+    }) => tester.pumpWidget(
+      testableWidget(
+        child: Builder(
+          builder: (context) => Localizations.override(
+            context: context,
+            locale: Locale(language),
+            child: CompatibilityRing(percentage: score),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('a real 0% is a score', (tester) async {
+      await pumpScore(tester, 0);
+      expect(find.text('0%'), findsOneWidget);
+    });
+
+    testWidgets('no score yet is said in the language of the app', (
+      tester,
+    ) async {
+      await pumpScore(tester, null, language: 'hi');
+      expect(find.text('नया'), findsOneWidget);
+    });
+  });
 }

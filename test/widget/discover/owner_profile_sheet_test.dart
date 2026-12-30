@@ -7,16 +7,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_helpers.dart';
 
-Future<void> _pump(WidgetTester tester, Map<String, dynamic>? profile) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Map<String, dynamic>? profile, {
+  double score = 82,
+}) async {
   await tester.pumpWidget(
     await testableWidgetAsync(
       overrides: [
         peerProfileProvider.overrideWith((ref, id) async => profile),
         peerCompatibilityProvider.overrideWith(
-          (ref, id) async => const CompatibilityResult(
-            percentage: 82,
-            dimensions: [],
-            topMatchChips: [],
+          (ref, id) async => CompatibilityResult(
+            percentage: score,
+            dimensions: const [],
+            topMatchChips: const [],
           ),
         ),
       ],
@@ -53,5 +57,11 @@ void main() {
     await _pump(tester, null);
 
     expect(find.textContaining('82%'), findsNothing);
+  });
+
+  testWidgets('a real 0% is shown like every other score', (tester) async {
+    await _pump(tester, {'id': 201}, score: 0);
+
+    expect(find.text('0% Match'), findsOneWidget);
   });
 }

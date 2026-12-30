@@ -324,14 +324,17 @@ class CompatBreakdownSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final locale = AppLocalizations.of(context);
-    if (result.dimensions.isEmpty) return const SizedBox.shrink();
+    final percentage = result.percentage;
+    if (percentage == null || result.dimensions.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     final buckets = dimensionBuckets(result.dimensions);
     final overallColor = compatibilityScoreColor(
-      result.percentage,
+      percentage,
       brightness: Theme.of(context).brightness,
     );
-    final tone = matchToneLabel(locale, result.percentage);
+    final tone = matchToneLabel(locale, percentage);
 
     return Container(
       width: double.infinity,
@@ -347,7 +350,7 @@ class CompatBreakdownSection extends StatelessWidget {
           Row(
             children: [
               CompatibilityRing(
-                percentage: result.percentage,
+                percentage: percentage,
                 size: 52,
                 strokeWidth: 3,
               ),

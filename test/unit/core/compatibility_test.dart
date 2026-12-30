@@ -180,7 +180,7 @@ void main() {
         user: {'cleanliness': 'tidy'},
         peer: <String, String>{},
       );
-      expect(result.percentage, 0);
+      expect(result.percentage, isNull);
       expect(result.dimensions, isEmpty);
       expect(result.topMatchChips, isEmpty);
     });

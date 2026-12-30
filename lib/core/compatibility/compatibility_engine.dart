@@ -96,7 +96,8 @@ class CompatibilityResult {
     required this.topMatchChips,
   });
 
-  final double percentage;
+  /// Null when the two answered no question in common.
+  final double? percentage;
   final List<CompatibilityDimension> dimensions;
   final List<String> topMatchChips;
 }
@@ -121,7 +122,7 @@ class CompatibilityEngine {
 
   /// Weighted average over the questions both people answered. A question that
   /// one of them left open is not in the result; with none in common the
-  /// percentage is 0, which every surface shows as "no score yet".
+  /// percentage is null, like the backend: no score yet, not 0%.
   static CompatibilityResult calculate({
     required Map<String, String?> user,
     required Map<String, String?> peer,
@@ -156,7 +157,7 @@ class CompatibilityEngine {
     return CompatibilityResult(
       percentage: weightTotal > 0
           ? _roundHalfToEven(weightedSum / weightTotal)
-          : 0,
+          : null,
       dimensions: dimensions,
       topMatchChips: [for (final dim in byScore.take(3)) dim.summary],
     );

@@ -3,6 +3,7 @@ import 'dart:math' as math show pi;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../compatibility/compatibility_engine.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_semantic_colors.dart';
@@ -15,7 +16,8 @@ class CompatibilityRing extends ConsumerStatefulWidget {
     super.key,
   });
 
-  final double percentage;
+  /// Null shows "New": there is no score yet.
+  final double? percentage;
   final double size;
   final double strokeWidth;
 
@@ -79,18 +81,13 @@ class _CompatibilityRingState extends ConsumerState<CompatibilityRing>
     super.dispose();
   }
 
-  bool get _hasReliableScore => widget.percentage > 0;
-
-  Color _color() {
-    final brightness = Theme.of(context).brightness;
-    if (!_hasReliableScore) return AppSemanticColors.clayFor(brightness);
-    return compatibilityScoreColor(widget.percentage, brightness: brightness);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final color = _color();
     final theme = Theme.of(context);
+    final percentage = widget.percentage;
+    final color = percentage == null
+        ? AppSemanticColors.clayFor(theme.brightness)
+        : compatibilityScoreColor(percentage, brightness: theme.brightness);
 
     return SizedBox(
       width: widget.size,
@@ -101,9 +98,8 @@ class _CompatibilityRingState extends ConsumerState<CompatibilityRing>
           AnimatedBuilder(
             animation: _animation,
             builder: (context, _) {
-              final animatedValue = _hasReliableScore
-                  ? (widget.percentage / 100) * _animation.value
-                  : 0.0;
+              final animatedValue =
+                  ((percentage ?? 0) / 100) * _animation.value;
               return CustomPaint(
                 size: Size(widget.size, widget.size),
                 painter: _ArcPainter(
@@ -116,13 +112,15 @@ class _CompatibilityRingState extends ConsumerState<CompatibilityRing>
             },
           ),
           Text(
-            _hasReliableScore ? '${widget.percentage.round()}%' : 'New',
+            percentage == null
+                ? AppLocalizations.of(context).badgeNew
+                : '${percentage.round()}%',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
               color: color,
-              fontSize: _hasReliableScore
-                  ? widget.size * 0.22
-                  : widget.size * 0.20,
+              fontSize: percentage == null
+                  ? widget.size * 0.20
+                  : widget.size * 0.22,
             ),
           ),
         ],

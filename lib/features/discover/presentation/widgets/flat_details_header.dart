@@ -201,7 +201,7 @@ class _OwnerCard extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (matchPercentage != null && matchPercentage! > 0)
+              if (matchPercentage != null)
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -216,7 +216,7 @@ class _OwnerCard extends StatelessWidget {
               else
                 FlatmatesAvatar(name: name, size: 40),
               // Match pill sits under the ring, matching owner profile layout.
-              if (matchPercentage != null && matchPercentage! > 0) ...[
+              if (matchPercentage != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Container(
                   padding: const EdgeInsets.symmetric(
