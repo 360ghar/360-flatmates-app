@@ -23,7 +23,7 @@ lib/features/settings/
 
 ## Key Abstractions
 
-- **`SettingsState`** -- Freezed immutable state class holding all user preferences: `themeMode`, `locale`, `hideLastName`, `hideExactLocation`, and five notification toggles.
+- **`SettingsState`** -- Freezed immutable state class holding all user preferences: `themeMode`, `locale`, `hideLastName`, `hideExactLocation`, and two notification toggles.
 - **`SettingsController`** -- `Notifier<SettingsState>` that loads preferences from `SharedPreferences` on build and exposes named update methods for each preference.
 - **`settingsControllerProvider`** -- global Riverpod provider for the settings controller, consumed by the theme system, locale delegate, and settings page.
 
@@ -41,9 +41,6 @@ The `SettingsState` Freezed class defines:
 | `hideLastName` | `false` | Privacy toggle to hide last name |
 | `hideExactLocation` | `false` | Privacy toggle to hide exact location |
 | `notifNewMessages` | `true` | Notification toggle for new messages |
-| `notifVisitReminders` | `true` | Notification toggle for visit reminders |
-| `notifNewMatches` | `true` | Notification toggle for new matches |
-| `notifListingUpdates` | `true` | Notification toggle for listing updates |
 | `notifPromotions` | `false` | Notification toggle for promotions |
 
 ### SettingsController

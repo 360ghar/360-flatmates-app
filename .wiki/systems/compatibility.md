@@ -41,12 +41,12 @@ percentage = (sum of dimension.score * dimension.weight) / (sum of weights)
 - 40-69% -- amber
 - < 40% -- red
 
-**Missing answers:** a question that one of the two left open is not in the result and does not count. With no question in common the percentage is 0, which shows as "New". A tie rounds to the even number, like Python's `round()`. A score of 60 or more is a match.
+**Missing answers:** a question that one of the two left open is not in the result and does not count. With no question in common the percentage is null. A null percentage and a score of 0% both show as "New" (`shownScore`). A tie rounds to the even number, like Python's `round()`. A score of 60 or more is a match.
 
 ### CompatibilityResult
 
 The return type containing:
-- `percentage` -- the overall match score (0-100)
+- `percentage` -- the overall match score (0-100), or null when the two have no answered question in common
 - `dimensions` -- one `CompatibilityDimension` for each question both people answered (with key, weight, user/peer values, score, isMatch, summary)
 - `topMatchChips` -- up to 3 summary strings from the highest-scoring matching dimensions (e.g., "Sleep habits", "Food preferences")
 
@@ -59,7 +59,7 @@ A `ConsumerStatefulWidget` that renders an animated circular progress ring:
 - Uses `CustomPaint` with `_ArcPainter` for the arc drawing
 - Animates from 0 to the target percentage over 300ms (ease-out)
 - Color is determined by the score threshold (green/amber/red)
-- When `percentage` is 0 (no reliable score), shows "New" label instead of a number
+- When `percentage` is null (no score yet) or 0%, shows "New" label instead of a number
 - Re-animates when `percentage` changes via `didUpdateWidget`
 
 Default size: 72px, stroke width: 5px.
