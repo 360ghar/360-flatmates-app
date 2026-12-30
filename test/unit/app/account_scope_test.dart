@@ -1,7 +1,9 @@
 import 'package:flatmates_app/app/account_scope.dart';
+import 'package:flatmates_app/core/location/location_data.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/core/storage/app_preferences.dart';
 import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
+import 'package:flatmates_app/features/location/application/location_controller.dart';
 import 'package:flatmates_app/features/notifications/notifications_list_controller.dart';
 import 'package:flatmates_app/features/settings/data/blocked_users_list_controller.dart';
 import 'package:flatmates_app/features/settings/settings_controller.dart';
@@ -133,5 +135,22 @@ void main() {
     final deck = container.read(swipeDeckControllerProvider);
     expect(deck.profiles.map((p) => p.id), [5]);
     expect(deck.hasSwiped, isFalse);
+  });
+
+  test('the next account starts without the place the last one chose', () {
+    final container = RecordingApi((_) => ok({})).container;
+    container
+        .read(locationControllerProvider.notifier)
+        .selectLocation(
+          const LocationData(
+            name: 'Koramangala',
+            latitude: 12.93,
+            longitude: 77.62,
+          ),
+        );
+
+    resetAccountScopedProviders(container);
+
+    expect(container.read(locationControllerProvider).selectedLocation, isNull);
   });
 }

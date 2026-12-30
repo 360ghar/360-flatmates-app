@@ -11,6 +11,7 @@ import '../features/discover/application/discover_feed_controller.dart';
 import '../features/discover/discover_repository.dart';
 import '../features/listings/listings_repository.dart';
 import '../features/listings/my_listings_controller.dart';
+import '../features/location/application/location_controller.dart';
 import '../features/notifications/notifications_list_controller.dart';
 import '../features/notifications/notifications_repository.dart';
 import '../features/onboarding/onboarding_controller.dart';
@@ -91,6 +92,8 @@ void resetAccountScopedProviders(ProviderContainer container) {
     ..invalidate(discoverFeedControllerProvider)
     ..invalidate(mapListingsProvider)
     ..invalidate(discoverFiltersProvider)
+    // The place chosen for the search.
+    ..invalidate(locationControllerProvider)
     ..invalidate(swipeDeckControllerProvider)
     // The onboarding flow and its in-memory completion gate.
     ..invalidate(onboardingControllerProvider)
