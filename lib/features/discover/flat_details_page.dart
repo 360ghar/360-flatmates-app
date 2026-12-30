@@ -186,7 +186,10 @@ class _FlatDetailsPageState extends ConsumerState<FlatDetailsPage> {
                       currentIndex: currentImageIndex,
                       onPageChanged: (index) =>
                           setState(() => _currentImageIndex = index),
-                      onBack: () => context.pop(),
+                      // A link or a push opens this page with nothing below.
+                      onBack: () => context.canPop()
+                          ? context.pop()
+                          : context.go('/discover'),
                       onShare: () => _showShareSheet(listing),
                       // No heart on your own listing.
                       onFavorite: isSelfOwned

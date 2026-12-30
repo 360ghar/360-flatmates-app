@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flatmates_app/features/chats/chats_repository.dart';
 import 'package:flatmates_app/features/discover/domain/property_listing.dart';
 import 'package:flatmates_app/features/discover/flat_details_page.dart';
@@ -86,4 +87,41 @@ void main() {
       expect(find.text('2 / 2'), findsNothing);
     },
   );
+
+  testWidgets('Back opens the home feed when a link or push opened the page', (
+    tester,
+  ) async {
+    // Both open the page with router.go: nothing is below it.
+    final router = GoRouter(
+      initialLocation: '/flat-details/1',
+      routes: [
+        GoRoute(
+          path: '/flat-details/:id',
+          builder: (_, _) => FlatDetailsPage(
+            listingId: 1,
+            seededListing: _listing(1, imageCount: 2),
+          ),
+        ),
+        GoRoute(path: '/discover', builder: (_, _) => const Text('home feed')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testableWidget(
+        overrides: [
+          peerProfileProvider.overrideWith((ref, userId) async => null),
+        ],
+        child: Router.withConfig(config: router),
+      ),
+    );
+    const settle = Duration(milliseconds: 500);
+    await tester.pump();
+    await tester.pump(settle);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    await tester.pump(settle);
+
+    expect(find.text('home feed'), findsOneWidget);
+  });
 }
