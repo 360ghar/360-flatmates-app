@@ -2236,6 +2236,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingCostInvalid => 'Enter a valid amount';
 
   @override
+  String numberRangeError(int min, int max) {
+    return 'Use $min to $max';
+  }
+
+  @override
   String listingSummaryLocation(String society, String city) {
     return '$society, $city';
   }

@@ -969,6 +969,17 @@
   "listingDepositInvalid": "सही राशि दर्ज करें",
   "listingMaintenanceInvalid": "सही राशि दर्ज करें",
   "listingCostInvalid": "सही राशि दर्ज करें",
+  "numberRangeError": "{min} से {max} तक लिखें",
+  "@numberRangeError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "@@listing_step_summary": {},
   "listingSummaryLocation": "{society}, {city}",
   "@listingSummaryLocation": {

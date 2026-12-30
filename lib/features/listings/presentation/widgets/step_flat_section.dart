@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../bootstrap/catalog_helpers.dart';
 import '../../../shared/presentation/components.dart';
+import 'listing_form_data.dart';
 
 /// Step 4 — Flat configuration, kitchen/ventilation, floor, windows,
 /// ventilation shafts, flat amenities.
@@ -18,6 +19,8 @@ class StepFlatSection extends StatelessWidget {
     required this.ventilationType,
     required this.windowsController,
     required this.ventilationShaftsController,
+    required this.showFloorValidation,
+    required this.showTotalFloorsValidation,
     required this.catalog,
     required this.iconForOption,
     required this.onFlatConfigChanged,
@@ -36,6 +39,8 @@ class StepFlatSection extends StatelessWidget {
   final String? ventilationType;
   final TextEditingController windowsController;
   final TextEditingController ventilationShaftsController;
+  final bool showFloorValidation;
+  final bool showTotalFloorsValidation;
   final List<CatalogOption> Function(String key) catalog;
   final IconData Function(String id) iconForOption;
   final ValueChanged<String> onFlatConfigChanged;
@@ -78,22 +83,46 @@ class StepFlatSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: TextFormField(
+                  key: const Key('listing_floor_input'),
                   controller: floorController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: locale.floorLabel),
+                  // Signed: a basement is below 0.
+                  keyboardType: const TextInputType.numberWithOptions(
+                    signed: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: locale.floorLabel,
+                    errorMaxLines: 3,
+                    errorText: showFloorValidation
+                        ? locale.numberRangeError(
+                            ListingFormData.floorMin,
+                            ListingFormData.floorMax,
+                          )
+                        : null,
+                  ),
+                  onChanged: (_) => onChanged(),
                 ),
               ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: TextFormField(
+                  key: const Key('listing_total_floors_input'),
                   controller: totalFloorsController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: locale.totalFloorsLabel,
+                    errorMaxLines: 3,
+                    errorText: showTotalFloorsValidation
+                        ? locale.numberRangeError(
+                            ListingFormData.totalFloorsMin,
+                            ListingFormData.floorMax,
+                          )
+                        : null,
                   ),
+                  onChanged: (_) => onChanged(),
                 ),
               ),
             ],

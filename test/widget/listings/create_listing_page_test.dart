@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../contract/api_fixtures.dart';
+import '../../helpers/recording_api.dart';
 import '../../helpers/test_helpers.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/auth/auth_controller.dart';
@@ -43,6 +45,16 @@ Future<Widget> _routedTestWidget({
   );
 }
 
+/// The listing the edit form loads, complete enough to pass the steps before
+/// the flat step.
+Map<String, dynamic> _storedListing() => {
+  ...apiFixture('properties', 'detail'),
+  'image_urls': [
+    'https://cdn.example.com/a.jpg',
+    'https://cdn.example.com/b.jpg',
+  ],
+};
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -77,6 +89,45 @@ void main() {
 
       // On step 0, the back button should not be present.
       expect(find.byKey(const Key('listing_back_button')), findsNothing);
+    });
+
+    testWidgets('a floor the server refuses is shown at its field', (
+      tester,
+    ) async {
+      // Tall enough to build every field of a step at once.
+      tester.view.physicalSize = const Size(1200, 6000);
+      addTearDown(tester.view.reset);
+      final recorder = RecordingApi((_) => ok(_storedListing()));
+      await tester.pumpWidget(
+        await _routedTestWidget(
+          child: const CreateListingPage(listingId: 42),
+          overrides: [apiClientProvider.overrideWithValue(recorder.client)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> next() async {
+        await tester.tap(find.byKey(const Key('listing_next_button')));
+        await tester.pumpAndSettle();
+      }
+
+      for (var step = 0; step < 4; step++) {
+        await next();
+      }
+      final floor = find.widgetWithText(TextFormField, 'Floor');
+      final totalFloors = find.widgetWithText(TextFormField, 'Total floors');
+
+      await tester.enterText(floor, '-6');
+      await tester.enterText(totalFloors, '201');
+      await next();
+      expect(floor, findsOneWidget, reason: 'stays on the flat step');
+      expect(find.text('Use -5 to 200'), findsOneWidget);
+      expect(find.text('Use 0 to 200'), findsOneWidget);
+
+      await tester.enterText(floor, '-1');
+      await tester.enterText(totalFloors, '4');
+      await next();
+      expect(floor, findsNothing);
+      expect(find.byKey(const Key('listing_rent_input')), findsOneWidget);
     });
   });
 }

@@ -1,8 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flatmates_app/core/domain/wire_enums.dart';
 import 'package:flatmates_app/features/discover/domain/property_listing.dart';
 import 'package:flatmates_app/features/listings/presentation/widgets/listing_form_data.dart';
+
+import '../../helpers/random_check.dart';
 
 PropertyListing _listing({
   Map<String, dynamic>? preferences,
@@ -139,6 +143,8 @@ _populate(PropertyListing listing, {Set<String>? societyVibeTags}) {
 ListingFormData _formData({
   Set<String> roomFurnishing = const {},
   FurnishingLevel? keptFurnishingLevel,
+  String floor = '',
+  String totalFloors = '',
 }) {
   TextEditingController text(String value) {
     final controller = TextEditingController(text: value);
@@ -161,8 +167,8 @@ ListingFormData _formData({
     videoTourUrl: null,
     videoUploading: false,
     flatConfig: '2BHK',
-    floorController: text(''),
-    totalFloorsController: text(''),
+    floorController: text(floor),
+    totalFloorsController: text(totalFloors),
     flatAmenities: <String>{},
     kitchenType: null,
     ventilationType: null,
@@ -189,6 +195,36 @@ ListingFormData _formData({
 }
 
 void main() {
+  test('only floors the server accepts pass the flat step', () async {
+    // The bounds of PropertyCreate and PropertyUpdate.
+    bool accepted(String text, int min) {
+      if (text.isEmpty) return true;
+      final value = int.tryParse(text);
+      return value != null && value >= min && value <= 200;
+    }
+
+    String typed(Random random) => random.pick([
+      '',
+      random.pick(['-6', '-5', '-1', '0', '200', '201']),
+      '${random.nextInt(600) - 200}',
+      random.text(['-', '.', '1', '2', 'G'], 5),
+    ]);
+
+    await checkRandom(2000, (random) async {
+      final floor = typed(random);
+      final totalFloors = typed(random);
+      final data = _formData(floor: floor, totalFloors: totalFloors);
+      final floorOk = accepted(floor, -5);
+      final totalOk = accepted(totalFloors, 0);
+      final reason = 'floor "$floor", total "$totalFloors"';
+
+      expect(data.canProceed(4), floorOk && totalOk, reason: reason);
+      final flags = computeStepValidation(data, 4);
+      expect(flags.floor, !floorOk, reason: reason);
+      expect(flags.totalFloors, !totalOk, reason: reason);
+    });
+  });
+
   group('the update body keeps the stored furnishing', () {
     test('a picked chip sends the level and the rooms', () {
       final body = _formData(

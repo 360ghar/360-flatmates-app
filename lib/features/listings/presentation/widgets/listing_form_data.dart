@@ -17,6 +17,8 @@ typedef ListingStepValidation = ({
   bool cost,
   bool electricity,
   bool photos,
+  bool floor,
+  bool totalFloors,
 });
 
 const ListingStepValidation kNoListingValidation = (
@@ -29,6 +31,8 @@ const ListingStepValidation kNoListingValidation = (
   cost: false,
   electricity: false,
   photos: false,
+  floor: false,
+  totalFloors: false,
 );
 
 /// Computes which inline validation hints to show for [step]. Optional numeric
@@ -47,10 +51,18 @@ ListingStepValidation computeStepValidation(ListingFormData data, int step) {
       cost: false,
       electricity: false,
       photos: false,
+      floor: false,
+      totalFloors: false,
     );
   }
   if (step == 3) {
-    return (kNoListingValidation).copyWithPhotos(data.roomPhotoUrls.length < 2);
+    return kNoListingValidation.copyWith(photos: data.roomPhotoUrls.length < 2);
+  }
+  if (step == 4) {
+    return kNoListingValidation.copyWith(
+      floor: !data.floorIsValid,
+      totalFloors: !data.totalFloorsIsValid,
+    );
   }
   if (step != 5) return kNoListingValidation;
   final estText = data.electricityEstController.text.trim();
@@ -70,11 +82,17 @@ ListingStepValidation computeStepValidation(ListingFormData data, int step) {
         data.electricityIncluded == 'separate' &&
         (estText.isEmpty || double.tryParse(estText) == null),
     photos: false,
+    floor: false,
+    totalFloors: false,
   );
 }
 
 extension on ListingStepValidation {
-  ListingStepValidation copyWithPhotos(bool value) => (
+  ListingStepValidation copyWith({
+    bool? photos,
+    bool? floor,
+    bool? totalFloors,
+  }) => (
     society: society,
     city: city,
     locality: locality,
@@ -83,7 +101,9 @@ extension on ListingStepValidation {
     maintenance: maintenance,
     cost: cost,
     electricity: electricity,
-    photos: value,
+    photos: photos ?? this.photos,
+    floor: floor ?? this.floor,
+    totalFloors: totalFloors ?? this.totalFloors,
   );
 }
 
@@ -383,6 +403,19 @@ class ListingFormData {
   String get typicalDay => typicalDayController.text.trim();
   String get floor => floorController.text.trim();
   String get totalFloors => totalFloorsController.text.trim();
+
+  /// The range the server accepts; it refuses the whole listing outside it.
+  static const floorMin = -5, totalFloorsMin = 0, floorMax = 200;
+  bool get floorIsValid => _isEmptyOrIn(floor, floorMin, floorMax);
+  bool get totalFloorsIsValid =>
+      _isEmptyOrIn(totalFloors, totalFloorsMin, floorMax);
+
+  static bool _isEmptyOrIn(String text, int min, int max) {
+    if (text.isEmpty) return true;
+    final value = int.tryParse(text);
+    return value != null && value >= min && value <= max;
+  }
+
   String get otherChargesDescription =>
       otherChargesDescriptionController.text.trim();
 
@@ -417,6 +450,7 @@ class ListingFormData {
     return switch (step) {
       0 => society.isNotEmpty && city.isNotEmpty && locality.isNotEmpty,
       3 => roomPhotoUrls.length >= 2,
+      4 => floorIsValid && totalFloorsIsValid,
       5 =>
         rent.isNotEmpty &&
             double.tryParse(rent) != null &&
@@ -424,14 +458,15 @@ class ListingFormData {
                 (electricityEstController.text.trim().isNotEmpty &&
                     double.tryParse(electricityEstController.text.trim()) !=
                         null)),
-      1 || 2 || 4 || 6 || 7 => true,
+      1 || 2 || 6 || 7 => true,
       _ => false,
     };
   }
 
   /// Whether the form has the minimum data required to publish a listing
-  /// (location, ≥2 photos, valid rent / electricity when separate).
-  bool get canPublish => canProceed(0) && canProceed(3) && canProceed(5);
+  /// (location, ≥2 photos, floors in range, valid rent / electricity when
+  /// separate).
+  bool get canPublish => [0, 3, 4, 5].every(canProceed);
 
   /// The furnishing level the owner's picks say, or null when they say none.
   /// `furnished` and `semi_furnished` are the picks that carry a level. No pick

@@ -2246,6 +2246,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get listingCostInvalid => 'सही राशि दर्ज करें';
 
   @override
+  String numberRangeError(int min, int max) {
+    return '$min से $max तक लिखें';
+  }
+
+  @override
   String listingSummaryLocation(String society, String city) {
     return '$society, $city';
   }

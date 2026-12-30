@@ -77,6 +77,8 @@ class ListingStepView extends StatelessWidget {
     required this.showCostValidation,
     required this.showElectricityValidation,
     required this.showPhotosValidation,
+    required this.showFloorValidation,
+    required this.showTotalFloorsValidation,
     required this.callbacks,
     super.key,
   });
@@ -94,6 +96,8 @@ class ListingStepView extends StatelessWidget {
   final bool showCostValidation;
   final bool showElectricityValidation;
   final bool showPhotosValidation;
+  final bool showFloorValidation;
+  final bool showTotalFloorsValidation;
   final ListingStepCallbacks callbacks;
 
   @override
@@ -147,6 +151,8 @@ class ListingStepView extends StatelessWidget {
         ventilationType: data.ventilationType,
         windowsController: data.windowsController,
         ventilationShaftsController: data.ventilationShaftsController,
+        showFloorValidation: showFloorValidation,
+        showTotalFloorsValidation: showTotalFloorsValidation,
         catalog: catalog,
         iconForOption: listingIconForOption,
         onFlatConfigChanged: callbacks.onFlatConfigChanged,

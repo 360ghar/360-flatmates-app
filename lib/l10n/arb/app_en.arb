@@ -981,6 +981,17 @@
   "listingDepositInvalid": "Enter a valid amount",
   "listingMaintenanceInvalid": "Enter a valid amount",
   "listingCostInvalid": "Enter a valid amount",
+  "numberRangeError": "Use {min} to {max}",
+  "@numberRangeError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "@@listing_step_summary": {},
   "listingSummaryLocation": "{society}, {city}",
   "@listingSummaryLocation": {

@@ -82,6 +82,9 @@ Future<void> submitListingForm({
     } else if (!formData.canProceed(3)) {
       setStep(3);
       setValidation(computeStepValidation(formData, 3));
+    } else if (!formData.canProceed(4)) {
+      setStep(4);
+      setValidation(computeStepValidation(formData, 4));
     } else if (!formData.canProceed(5)) {
       setStep(5);
       setValidation(computeStepValidation(formData, 5));

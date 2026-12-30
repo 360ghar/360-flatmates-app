@@ -4196,6 +4196,12 @@ abstract class AppLocalizations {
   /// **'Enter a valid amount'**
   String get listingCostInvalid;
 
+  /// No description provided for @numberRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {min} to {max}'**
+  String numberRangeError(int min, int max);
+
   /// No description provided for @listingSummaryLocation.
   ///
   /// In en, this message translates to:

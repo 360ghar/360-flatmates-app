@@ -261,7 +261,6 @@ class _CreateListingPageState extends ConsumerState<CreateListingPage> {
     final validation = _validation;
 
     final summary = _formData.stepSummary(locale, step, _catalogLabel);
-    final canAdvance = _formData.canProceed(step) && !uploading;
 
     return PopScope(
       canPop: false,
@@ -303,6 +302,8 @@ class _CreateListingPageState extends ConsumerState<CreateListingPage> {
                     showCostValidation: validation.cost,
                     showElectricityValidation: validation.electricity,
                     showPhotosValidation: validation.photos,
+                    showFloorValidation: validation.floor,
+                    showTotalFloorsValidation: validation.totalFloors,
                     callbacks: _stepCallbacks,
                   ),
                 ),
@@ -334,9 +335,7 @@ class _CreateListingPageState extends ConsumerState<CreateListingPage> {
           onPressed: submitting || uploading
               ? null
               : (step < totalSteps - 1
-                    ? (canAdvance
-                          ? () => _goToStep(step + 1)
-                          : () => _showInlineValidation(step))
+                    ? _next
                     // _submit itself gates canPublish and jumps to the first
                     // incomplete required step instead of posting empty data.
                     : _submit),
@@ -353,8 +352,13 @@ class _CreateListingPageState extends ConsumerState<CreateListingPage> {
     );
   }
 
-  void _showInlineValidation(int step) {
-    setState(() => _validation = computeStepValidation(_formData, step));
+  /// Reads the fields when tapped: typing does not rebuild the page.
+  void _next() {
+    if (_formData.canProceed(_step)) {
+      _goToStep(_step + 1);
+    } else {
+      setState(() => _validation = computeStepValidation(_formData, _step));
+    }
   }
 
   ListingStepCallbacks get _stepCallbacks => ListingStepCallbacks(
