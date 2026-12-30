@@ -174,10 +174,6 @@ class _SwipeCardLayer extends StatelessWidget {
               AppShadows.e2(brightness)
         : AppShadows.e1(brightness);
 
-    final card = RepaintBoundary(
-      child: SwipeProfileCard(item: profile, compatibility: compatibility),
-    );
-
     return Positioned(
       top: top,
       left: left,
@@ -211,7 +207,10 @@ class _SwipeCardLayer extends StatelessWidget {
                           borderRadius: AppRadius.cardBorder,
                           boxShadow: shadows,
                         ),
-                        child: card,
+                        child: _StillCard(
+                          profile: profile,
+                          compatibility: compatibility,
+                        ),
                       ),
                       if (foreground && isDragging && dragOffset.dx != 0)
                         _DirectionalTint(
@@ -240,6 +239,41 @@ class _SwipeCardLayer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hands out the same [SwipeProfileCard] widget until the person changes, so a
+/// drag frame moves the card and does not build the whole profile again.
+class _StillCard extends StatefulWidget {
+  const _StillCard({required this.profile, required this.compatibility});
+
+  final SwipeProfile profile;
+  final CompatibilityResult compatibility;
+
+  @override
+  State<_StillCard> createState() => _StillCardState();
+}
+
+class _StillCardState extends State<_StillCard> {
+  late Widget _card = _build();
+
+  Widget _build() => RepaintBoundary(
+    child: SwipeProfileCard(
+      item: widget.profile,
+      compatibility: widget.compatibility,
+    ),
+  );
+
+  @override
+  void didUpdateWidget(_StillCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.profile != widget.profile ||
+        oldWidget.compatibility != widget.compatibility) {
+      _card = _build();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _card;
 }
 
 enum SwipeOverlayAlignment { like, nope }

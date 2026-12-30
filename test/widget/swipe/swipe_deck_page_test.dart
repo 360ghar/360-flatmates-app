@@ -10,6 +10,7 @@ import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/swipe/swipe_deck_page.dart';
 import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_card_components.dart';
 import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_deck_header.dart';
+import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_profile_card.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -153,6 +154,56 @@ void main() {
           findsOneWidget,
         );
       }
+    });
+
+    testWidgets('dragging a card moves it and does not build it again', (
+      tester,
+    ) async {
+      final apiClient = ApiClient(
+        baseUrl: 'https://api.test.example.com',
+        tokenProvider: FakeAuthTokenProvider(),
+      );
+      apiClient.dio.httpClientAdapter = _ScriptedAdapter((options) {
+        if (options.path == '/flatmates/profiles') {
+          return _ok({
+            'items': [_profileJson(1), _profileJson(2), _profileJson(3)],
+            'next_cursor': null,
+            'has_more': false,
+          });
+        }
+        return _ok({});
+      });
+      await tester.pumpWidget(
+        await testableWidgetAsync(
+          child: const SwipeDeckPage(),
+          overrides: [apiClientProvider.overrideWithValue(apiClient)],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // The top card is painted last.
+      final name = find.byType(HeroInfoOverlay).last;
+      final finger = await tester.startGesture(tester.getCenter(name));
+      await finger.moveBy(const Offset(30, 0));
+      await finger.moveBy(const Offset(10, 0));
+      await tester.pump();
+      final left = tester.getTopLeft(name).dx;
+
+      var cards = 0;
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget is SwipeProfileCard) cards++;
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+      await finger.moveBy(const Offset(20, 0));
+      await tester.pump();
+      debugOnRebuildDirtyWidget = null;
+
+      expect(tester.getTopLeft(name).dx, greaterThan(left + 10));
+      expect(cards, 0);
+      await finger.up();
+      await tester.pumpAndSettle();
     });
 
     for (final size in const [Size(320, 480), Size(360, 560)]) {
