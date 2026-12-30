@@ -17,6 +17,9 @@ class SettingsListSkeleton extends StatelessWidget {
     final surface = SkeletonTokens.surface(Theme.of(context).brightness);
 
     return ListView(
+      // Also shown inside a scrolling page (location search).
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
       children: [
         const SizedBox(height: AppSpacing.lg),

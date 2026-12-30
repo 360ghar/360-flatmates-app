@@ -195,4 +195,24 @@ void main() {
       expect(await columnsAt(1200), 4);
     });
   });
+
+  testWidgets('settings rows load inside a scrolling page', (tester) async {
+    // The location search shows them between its field and its results.
+    await tester.pumpWidget(
+      MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: ListView(
+            children: const [FlatmatesSkeleton.settingsList(itemCount: 3)],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(FlatmatesSkeleton)).height,
+      greaterThan(0),
+    );
+  });
 }
