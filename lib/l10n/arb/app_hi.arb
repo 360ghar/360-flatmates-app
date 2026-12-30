@@ -153,16 +153,19 @@
       }
     }
   },
-  "profileStrengthSubtitle": "3x ज़्यादा रिस्पॉन्स के लिए 2 स्टेप पूरे करें",
+  "profileStrengthSubtitle": "{count, plural, =0{आपकी प्रोफ़ाइल पूरी है} other{3x ज़्यादा रिस्पॉन्स के लिए {count} स्टेप पूरे करें}}",
+  "@profileStrengthSubtitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "discoverySectionLabel": "डिस्कवरी",
   "trustSectionLabel": "ट्रस्ट",
   "accountSectionLabel": "अकाउंट",
   "profileFallbackName": "आपकी फ्लैटमेट्स प्रोफ़ाइल",
   "profileMenuVisits": "मेरा शेड्यूल",
-  "profileMenuPostListing": "लिस्टिंग पोस्ट करें",
   "profileMenuShortlisted": "लाइक्स",
   "profileMenuChats": "मेरी चैट",
-  "profileMenuDocuments": "दस्तावेज़",
   "editProfileCta": "प्रोफ़ाइल संपादित करें",
   "editProfileTabIdentity": "पहचान",
   "editProfileTabPreferences": "प्राथमिकताएँ",
@@ -1362,7 +1365,7 @@
   "lifestyleDimParty": "पार्टियाँ",
   "roomFeaturesLabel": "कमरे की सुविधाएँ",
   "availableFromLabel": "उपलब्धता",
-  "dealBreakersCountBadge": "{count} डील-ब्रेकर्स",
+  "dealBreakersCountBadge": "{count, plural, =1{1 डील-ब्रेकर} other{{count} डील-ब्रेकर्स}}",
   "@dealBreakersCountBadge": {
     "placeholders": {
       "count": { "type": "int" }

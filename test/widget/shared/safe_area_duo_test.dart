@@ -334,7 +334,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       final locale = lookupAppLocalizations(const Locale('en'));
-      final label = find.text(locale.profileMenuPostListing);
+      final label = find.text(locale.manageListingsTitle);
       expect(label, findsOneWidget);
 
       final card = tester.getRect(

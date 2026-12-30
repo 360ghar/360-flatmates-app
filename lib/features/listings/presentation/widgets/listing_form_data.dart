@@ -4,6 +4,7 @@ import '../../../../core/domain/wire_enums.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../discover/domain/property_listing.dart';
 import '../../listings_repository.dart';
+import '../../../shared/presentation/flatmates_price_text.dart';
 
 /// Inline validation flags surfaced on the current step.
 typedef ListingStepValidation = ({
@@ -537,7 +538,10 @@ class ListingFormData {
       ),
       4 => locale.listingSummaryPhotos(roomPhotoUrls.length),
       5 => locale.listingSummaryFlat(flatConfig, floor.isEmpty ? '-' : floor),
-      6 => rent.isNotEmpty ? locale.listingSummaryCosts(rent) : null,
+      6 =>
+        rent.isNotEmpty
+            ? locale.listingSummaryCosts(FlatmatesPriceText.groupTyped(rent))
+            : null,
       7 => locale.listingSummaryAbout(
         genderPreference == 'any'
             ? locale.genderAny

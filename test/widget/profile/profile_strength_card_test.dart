@@ -21,6 +21,10 @@ void main() {
 
       // The percentage number should be rendered.
       expect(find.text('70'), findsOneWidget);
+      expect(
+        find.text('Complete 3 steps to get 3x more responses'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renders 0% for empty profile', (tester) async {
@@ -49,6 +53,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('100'), findsOneWidget);
+      expect(find.text('Your profile is complete'), findsOneWidget);
     });
 
     testWidgets('calls onTap when tapped', (tester) async {

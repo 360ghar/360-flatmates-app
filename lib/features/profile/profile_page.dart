@@ -96,7 +96,7 @@ class ProfilePage extends ConsumerWidget {
                         FlatmatesMenuItem(
                           dense: true,
                           icon: Icons.add_home_outlined,
-                          label: locale.profileMenuPostListing,
+                          label: locale.manageListingsTitle,
                           onTap: () => context.push('/manage-listings'),
                         ),
                         const _MenuDivider(),
@@ -140,7 +140,7 @@ class ProfilePage extends ConsumerWidget {
                         FlatmatesMenuItem(
                           dense: true,
                           icon: Icons.description_outlined,
-                          label: locale.profileMenuDocuments,
+                          label: locale.bookingAgreementsLabel,
                           onTap: () => context.push('/help-safety/bookings'),
                         ),
                       ],

@@ -76,6 +76,13 @@ class FlatmatesPriceText extends StatelessWidget {
   /// magnitude (a negative amount renders like its positive value).
   static String formatRupee(int amount) => _rupee.format(amount.abs());
 
+  /// An amount typed in a form, grouped like [formatRupee] but without the
+  /// sign ("24000" is "24,000"). Anything that is not a whole number stays.
+  static String groupTyped(String typed) {
+    final amount = int.tryParse(typed.trim());
+    return amount == null ? typed.trim() : formatRupee(amount).substring(1);
+  }
+
   /// Compact rupee for tight surfaces: ₹1.5L, ₹10L.
   ///
   /// At or above a lakh the amount always compacts to `L`. Below a lakh the

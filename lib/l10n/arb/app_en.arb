@@ -153,16 +153,19 @@
       }
     }
   },
-  "profileStrengthSubtitle": "Complete 2 steps to get 3x more responses",
+  "profileStrengthSubtitle": "{count, plural, =0{Your profile is complete} =1{Complete 1 step to get 3x more responses} other{Complete {count} steps to get 3x more responses}}",
+  "@profileStrengthSubtitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "discoverySectionLabel": "Discovery",
   "trustSectionLabel": "Trust",
   "accountSectionLabel": "Account",
   "profileFallbackName": "Your Flatmates profile",
   "profileMenuVisits": "My Schedule",
-  "profileMenuPostListing": "Post Listing",
   "profileMenuShortlisted": "Likes",
   "profileMenuChats": "My Chats",
-  "profileMenuDocuments": "Documents",
   "editProfileCta": "Edit profile",
   "editProfileTabIdentity": "Identity",
   "editProfileTabPreferences": "Preferences",
@@ -472,7 +475,7 @@
       }
     }
   },
-  "postHubDraftCount": "{count} drafts",
+  "postHubDraftCount": "{count, plural, =1{1 draft} other{{count} drafts}}",
   "@postHubDraftCount": {
     "placeholders": {
       "count": {
@@ -998,7 +1001,7 @@
       }
     }
   },
-  "listingSummaryRoom": "{roomType} • {furnishingCount} items",
+  "listingSummaryRoom": "{roomType} • {furnishingCount, plural, =1{1 item} other{{furnishingCount} items}}",
   "@listingSummaryRoom": {
     "placeholders": {
       "roomType": {
@@ -1380,7 +1383,7 @@
       "count": { "type": "int" }
     }
   },
-  "compatGapCount": "{count} gaps",
+  "compatGapCount": "{count, plural, =1{1 gap} other{{count} gaps}}",
   "@compatGapCount": {
     "placeholders": {
       "count": { "type": "int" }
@@ -1394,7 +1397,7 @@
   "lifestyleDimParty": "Parties",
   "roomFeaturesLabel": "Room features",
   "availableFromLabel": "Available from",
-  "dealBreakersCountBadge": "{count} deal-breakers",
+  "dealBreakersCountBadge": "{count, plural, =1{1 deal-breaker} other{{count} deal-breakers}}",
   "@dealBreakersCountBadge": {
     "placeholders": {
       "count": { "type": "int" }

@@ -120,7 +120,8 @@ class ProfileStrengthCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  locale.profileStrengthSubtitle,
+                  // Ten checks of 10% each (profileStrengthPercent).
+                  locale.profileStrengthSubtitle(10 - percent ~/ 10),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppSemanticColors.textSecondaryFor(b),
                   ),

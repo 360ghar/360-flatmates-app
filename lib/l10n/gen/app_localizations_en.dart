@@ -274,8 +274,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileStrengthSubtitle =>
-      'Complete 2 steps to get 3x more responses';
+  String profileStrengthSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Complete $count steps to get 3x more responses',
+      one: 'Complete 1 step to get 3x more responses',
+      zero: 'Your profile is complete',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get discoverySectionLabel => 'Discovery';
@@ -293,16 +301,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuVisits => 'My Schedule';
 
   @override
-  String get profileMenuPostListing => 'Post Listing';
-
-  @override
   String get profileMenuShortlisted => 'Likes';
 
   @override
   String get profileMenuChats => 'My Chats';
-
-  @override
-  String get profileMenuDocuments => 'Documents';
 
   @override
   String get editProfileCta => 'Edit profile';
@@ -1050,7 +1052,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postHubDraftCount(int count) {
-    return '$count drafts';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts',
+      one: '1 draft',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2239,7 +2247,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String listingSummaryRoom(String roomType, int furnishingCount) {
-    return '$roomType • $furnishingCount items';
+    String _temp0 = intl.Intl.pluralLogic(
+      furnishingCount,
+      locale: localeName,
+      other: '$furnishingCount items',
+      one: '1 item',
+    );
+    return '$roomType • $_temp0';
   }
 
   @override
@@ -2919,7 +2933,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String compatGapCount(int count) {
-    return '$count gaps';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gaps',
+      one: '1 gap',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2942,7 +2962,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dealBreakersCountBadge(int count) {
-    return '$count deal-breakers';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deal-breakers',
+      one: '1 deal-breaker',
+    );
+    return '$_temp0';
   }
 
   @override

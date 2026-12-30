@@ -275,8 +275,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get profileStrengthSubtitle =>
-      '3x ज़्यादा रिस्पॉन्स के लिए 2 स्टेप पूरे करें';
+  String profileStrengthSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '3x ज़्यादा रिस्पॉन्स के लिए $count स्टेप पूरे करें',
+      zero: 'आपकी प्रोफ़ाइल पूरी है',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get discoverySectionLabel => 'डिस्कवरी';
@@ -294,16 +301,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileMenuVisits => 'मेरा शेड्यूल';
 
   @override
-  String get profileMenuPostListing => 'लिस्टिंग पोस्ट करें';
-
-  @override
   String get profileMenuShortlisted => 'लाइक्स';
 
   @override
   String get profileMenuChats => 'मेरी चैट';
-
-  @override
-  String get profileMenuDocuments => 'दस्तावेज़';
 
   @override
   String get editProfileCta => 'प्रोफ़ाइल संपादित करें';
@@ -2955,7 +2956,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String dealBreakersCountBadge(int count) {
-    return '$count डील-ब्रेकर्स';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count डील-ब्रेकर्स',
+      one: '1 डील-ब्रेकर',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -270,12 +270,16 @@ class StepReviewSection extends StatelessWidget {
           children: [
             if (d.rentController.text.trim().isNotEmpty)
               Text(
-                locale.reviewRentAmount(d.rentController.text.trim()),
+                locale.reviewRentAmount(
+                  FlatmatesPriceText.groupTyped(d.rentController.text),
+                ),
                 style: theme.textTheme.bodyLarge,
               ),
             if (d.depositController.text.trim().isNotEmpty)
               Text(
-                locale.reviewDepositAmount(d.depositController.text.trim()),
+                locale.reviewDepositAmount(
+                  FlatmatesPriceText.groupTyped(d.depositController.text),
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppSemanticColors.textSecondaryFor(theme.brightness),
                 ),
@@ -283,7 +287,7 @@ class StepReviewSection extends StatelessWidget {
             if (d.maintenanceController.text.trim().isNotEmpty)
               Text(
                 locale.reviewMaintenanceAmount(
-                  d.maintenanceController.text.trim(),
+                  FlatmatesPriceText.groupTyped(d.maintenanceController.text),
                 ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppSemanticColors.textSecondaryFor(theme.brightness),
@@ -291,7 +295,9 @@ class StepReviewSection extends StatelessWidget {
               ),
             if (d.setupCostController.text.trim().isNotEmpty)
               Text(
-                locale.reviewSetupCostAmount(d.setupCostController.text.trim()),
+                locale.reviewSetupCostAmount(
+                  FlatmatesPriceText.groupTyped(d.setupCostController.text),
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppSemanticColors.textSecondaryFor(theme.brightness),
                 ),
@@ -299,7 +305,7 @@ class StepReviewSection extends StatelessWidget {
             if (d.otherChargesController.text.trim().isNotEmpty)
               Text(
                 locale.reviewOtherChargesAmount(
-                  d.otherChargesController.text.trim(),
+                  FlatmatesPriceText.groupTyped(d.otherChargesController.text),
                 ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppSemanticColors.textSecondaryFor(theme.brightness),

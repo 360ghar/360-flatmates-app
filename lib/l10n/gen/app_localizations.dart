@@ -557,8 +557,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileStrengthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Complete 2 steps to get 3x more responses'**
-  String get profileStrengthSubtitle;
+  /// **'{count, plural, =0{Your profile is complete} =1{Complete 1 step to get 3x more responses} other{Complete {count} steps to get 3x more responses}}'**
+  String profileStrengthSubtitle(int count);
 
   /// No description provided for @discoverySectionLabel.
   ///
@@ -590,12 +590,6 @@ abstract class AppLocalizations {
   /// **'My Schedule'**
   String get profileMenuVisits;
 
-  /// No description provided for @profileMenuPostListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Post Listing'**
-  String get profileMenuPostListing;
-
   /// No description provided for @profileMenuShortlisted.
   ///
   /// In en, this message translates to:
@@ -607,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My Chats'**
   String get profileMenuChats;
-
-  /// No description provided for @profileMenuDocuments.
-  ///
-  /// In en, this message translates to:
-  /// **'Documents'**
-  String get profileMenuDocuments;
 
   /// No description provided for @editProfileCta.
   ///
@@ -2033,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @postHubDraftCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} drafts'**
+  /// **'{count, plural, =1{1 draft} other{{count} drafts}}'**
   String postHubDraftCount(int count);
 
   /// No description provided for @couldNotLoadListings.
@@ -4223,7 +4211,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingSummaryRoom.
   ///
   /// In en, this message translates to:
-  /// **'{roomType} • {furnishingCount} items'**
+  /// **'{roomType} • {furnishingCount, plural, =1{1 item} other{{furnishingCount} items}}'**
   String listingSummaryRoom(String roomType, int furnishingCount);
 
   /// No description provided for @listingSummaryPhotos.
@@ -5357,7 +5345,7 @@ abstract class AppLocalizations {
   /// No description provided for @compatGapCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} gaps'**
+  /// **'{count, plural, =1{1 gap} other{{count} gaps}}'**
   String compatGapCount(int count);
 
   /// No description provided for @lifestyleDimSleep.
@@ -5399,7 +5387,7 @@ abstract class AppLocalizations {
   /// No description provided for @dealBreakersCountBadge.
   ///
   /// In en, this message translates to:
-  /// **'{count} deal-breakers'**
+  /// **'{count, plural, =1{1 deal-breaker} other{{count} deal-breakers}}'**
   String dealBreakersCountBadge(int count);
 
   /// No description provided for @likeListingTooltip.

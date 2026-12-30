@@ -255,7 +255,7 @@ class _ManageListingPageState extends ConsumerState<ManageListingPage> {
                                     currentlyPaused,
                                   ),
                               onShare: () => Share.share(
-                                '${locale.shareListingText(listing.title, listing.monthlyRent.toStringAsFixed(0), listing.locality ?? listing.city ?? '')}\n${DeepLinkService.listingUrl(listing.id)}',
+                                '${locale.shareListingText(listing.title, FlatmatesPriceText.groupTyped(listing.monthlyRent.toStringAsFixed(0)), listing.locality ?? listing.city ?? '')}\n${DeepLinkService.listingUrl(listing.id)}',
                               ),
                               onCopyLink: () => _copyLink(context, listing.id),
                               onEdit: () => context.push(

@@ -119,4 +119,10 @@ void main() {
       );
     });
   });
+
+  test('a typed amount is grouped, other text stays', () {
+    expect(FlatmatesPriceText.groupTyped(' 24000 '), '24,000');
+    expect(FlatmatesPriceText.groupTyped('150000'), '1,50,000');
+    expect(FlatmatesPriceText.groupTyped('2.5k'), '2.5k');
+  });
 }
