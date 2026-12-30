@@ -162,7 +162,6 @@ class FlatDetailsHeader extends StatelessWidget {
                   onTap: onOwnerTap,
                   matchPercentage: matchPercentage,
                 ),
-                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),
