@@ -30,8 +30,9 @@ String normalizeIdentifier(String raw) {
     digits = digits.replaceFirst(RegExp(r'^0+'), '');
   }
   // A country code that was typed is kept: +49 with eight more digits is ten
-  // digits too, but not an Indian number.
-  if (digits.length == 10 && !identifier.startsWith('+')) {
+  // digits too, but not an Indian number. The `+` can stand behind a bracket or
+  // an invisible direction mark from a contact app.
+  if (digits.length == 10 && !identifier.startsWith(RegExp(r'\D*\+'))) {
     return '+91$digits';
   }
   if (digits.length == 12 && digits.startsWith('91')) {
