@@ -35,9 +35,14 @@ class _FakeMessagesController extends MessagesController {
 
 /// Serves a new match and records its Q&A answers, like the backend.
 class _QnARepository extends ChatsRepository {
-  _QnARepository(super.ref, {this.matchedAt});
+  _QnARepository(
+    super.ref, {
+    this.matchedAt,
+    this.status = ConversationStatus.active,
+  });
 
   final DateTime? matchedAt;
+  final ConversationStatus status;
   bool answered = false;
 
   @override
@@ -51,6 +56,7 @@ class _QnARepository extends ChatsRepository {
         source: ConversationSource.profileMatch,
         peer: const ChatPeer(id: 2, fullName: 'Priya Patel'),
         matchedAt: matchedAt,
+        status: status,
         qna: answered
             ? const ConversationQnAState(
                 currentUser: ConversationQnAAnswer(userId: 1, q2: '3'),
@@ -188,31 +194,38 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     });
 
-    testWidgets('a chat without a match is not asked the match questions', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        await testableWidgetAsync(
-          overrides: [
-            messagesControllerProvider.overrideWith(
-              () => _FakeMessagesController(const MessagesState()),
-            ),
-            visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
-            chatsRepositoryProvider.overrideWith(_QnARepository.new),
-          ],
-          child: const ChatThreadPage(conversationId: 10, conversation: null),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+    // An ended match keeps its date: only the status says that it is over.
+    for (final (name, matchedAt, status) in [
+      ('a chat without a match', null, ConversationStatus.active),
+      ('an ended match', DateTime.utc(2026, 9, 30), ConversationStatus.closed),
+    ]) {
+      testWidgets('$name is not asked the match questions', (tester) async {
+        await tester.pumpWidget(
+          await testableWidgetAsync(
+            overrides: [
+              messagesControllerProvider.overrideWith(
+                () => _FakeMessagesController(const MessagesState()),
+              ),
+              visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
+              chatsRepositoryProvider.overrideWith(
+                (ref) =>
+                    _QnARepository(ref, matchedAt: matchedAt, status: status),
+              ),
+            ],
+            child: const ChatThreadPage(conversationId: 10, conversation: null),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('Priya Patel'), findsWidgets);
-      expect(find.byType(ChatQnANudgeCard), findsNothing);
+        expect(find.text('Priya Patel'), findsWidgets);
+        expect(find.byType(ChatQnANudgeCard), findsNothing);
 
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pump(const Duration(milliseconds: 100));
-    });
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(milliseconds: 100));
+      });
+    }
 
     testWidgets(
       'answers saved in the match sheet take the nudge off the open thread',

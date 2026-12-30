@@ -6,6 +6,7 @@ import 'package:flatmates_app/core/theme/app_semantic_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/domain/wire_enums.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/errors/l10n_bridge.dart';
 import '../../core/providers.dart';
@@ -112,10 +113,12 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     ];
   }
 
-  /// A new match is asked the Q&A until the user answers or dismisses it.
+  /// An open match is asked the Q&A until the user answers or dismisses it. The
+  /// server refuses the answers of an ended match.
   bool _asksQnA(ConversationSummaryModel? conversation) =>
       conversation != null &&
       conversation.isProfileMatch &&
+      conversation.status == ConversationStatus.active &&
       !(conversation.qna?.hasCurrentUserAnswers ?? false) &&
       !ref
           .read(appPreferencesProvider)
