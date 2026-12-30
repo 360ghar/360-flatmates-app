@@ -367,6 +367,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
                 qna: conversation.qna!,
                 peerName: conversation.peer.fullName,
                 onAnswer: _showQnABottomSheet,
+                startExpanded:
+                    !messagesState.isLoading &&
+                    messagesState.displayMessages.isEmpty,
               ),
             ),
           if (!hasSentFirstMessage && _asksQnA(conversation))

@@ -120,6 +120,72 @@ void main() {
       },
     );
 
+    testWidgets('answers of both people do not hide the conversation', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const answer = ConversationQnAAnswer(
+        userId: 1,
+        q1: 'Quiet mornings',
+        q2: '3',
+        q3: 'Shared groceries',
+      );
+      await tester.pumpWidget(
+        await testableWidgetAsync(
+          overrides: [
+            messagesControllerProvider.overrideWith(
+              () => _FakeMessagesController(
+                MessagesState(
+                  messages: [
+                    for (var i = 0; i < 3; i++)
+                      ChatMessage(
+                        id: 100 + i,
+                        conversationId: 10,
+                        senderId: 2,
+                        body: 'Message $i',
+                        createdAt: DateTime(2025, 5, 15, 14, 30 + i),
+                      ),
+                  ],
+                  hasMoreOlder: false,
+                ),
+              ),
+            ),
+            visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
+          ],
+          child: const ChatThreadPage(
+            conversationId: 10,
+            conversation: ConversationSummaryModel(
+              id: 10,
+              source: ConversationSource.profileMatch,
+              peer: ChatPeer(id: 2, fullName: 'Priya Patel'),
+              qna: ConversationQnAState(
+                currentUser: answer,
+                peer: answer,
+                bothAnswered: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Both answered'), findsOneWidget);
+      expect(find.text('Quiet mornings'), findsNothing);
+      final card = find.byType(ChatQnAAnswersCard);
+      expect(tester.getSize(card).height, lessThan(80));
+
+      await tester.tap(find.text('Both answered'));
+      await tester.pump();
+      expect(find.text('Quiet mornings'), findsNWidgets(2));
+      expect(tester.getSize(card).height, lessThan(844 / 2));
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 100));
+    });
+
     testWidgets(
       'answers saved in the match sheet take the nudge off the open thread',
       (tester) async {

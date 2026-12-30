@@ -535,7 +535,7 @@ On match, before the chat thread opens, a bottom sheet appears with the title: '
 
 **Q\&A Display Logic**
 
-- If both users complete Q\&A: their answers are shown to each other at the top of the chat thread with a 'Both answered' banner — strong trust signal
+- If both users complete Q\&A: their answers are shown to each other at the top of the chat thread with a 'Both answered' banner — strong trust signal. The banner is one line and opens on tap; it starts open only while the thread has no messages
 
 - If only one answers: the completed answers are shown to the other person with a prompt 'They answered — want to share yours?'
 

@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flatmates_app/core/theme/app_semantic_colors.dart';
 
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/flatmates_card.dart';
 import '../../../shared/presentation/flatmates_ui.dart';
 import '../../domain/chat_models.dart';
 
-class ChatQnAAnswersCard extends StatelessWidget {
+/// Banner at the top of the thread; a tap shows or hides the answers.
+class ChatQnAAnswersCard extends StatefulWidget {
   const ChatQnAAnswersCard({
     required this.qna,
     required this.peerName,
     required this.onAnswer,
+    required this.startExpanded,
     super.key,
   });
 
@@ -19,8 +22,22 @@ class ChatQnAAnswersCard extends StatelessWidget {
   final String peerName;
   final VoidCallback onAnswer;
 
+  /// Open until the first tap, for a thread without messages. Otherwise the
+  /// answers would push the conversation off the screen.
+  final bool startExpanded;
+
+  @override
+  State<ChatQnAAnswersCard> createState() => _ChatQnAAnswersCardState();
+}
+
+class _ChatQnAAnswersCardState extends State<ChatQnAAnswersCard> {
+  /// The user's own choice; null until the first tap.
+  bool? _expanded;
+
   @override
   Widget build(BuildContext context) {
+    final qna = widget.qna;
+    final peerName = widget.peerName;
     if (!qna.hasAnyAnswers) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
@@ -34,12 +51,19 @@ class ChatQnAAnswersCard extends StatelessWidget {
         ? locale.qnaPeerAnsweredBanner(peerName)
         : locale.qnaYouAnsweredBanner;
 
+    final expanded = _expanded ?? widget.startExpanded;
+
     return FlatmatesCard(
+      key: const Key('chat_qna_answers'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: AppSpacing.md,
+      ),
+      onTap: () => setState(() => _expanded = !expanded),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Icons.quiz_outlined,
@@ -71,27 +95,57 @@ class ChatQnAAnswersCard extends StatelessWidget {
                   ],
                 ),
               ),
+              Semantics(
+                expanded: expanded,
+                child: AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: AppMotion.durationOrZero(
+                    context,
+                    AppMotion.chipSelect,
+                  ),
+                  curve: AppMotion.paperOut,
+                  child: Icon(
+                    Icons.expand_more,
+                    color: AppSemanticColors.textSecondaryFor(theme.brightness),
+                  ),
+                ),
+              ),
             ],
           ),
-          if (peerAnswers?.hasAnyAnswer ?? false) ...[
-            const SizedBox(height: AppSpacing.lg),
-            _QnAAnswerSection(
-              title: locale.qnaTheirAnswers(peerName),
-              answers: peerAnswers!,
+          if (expanded)
+            // Never more than this part of the screen: the conversation below
+            // stays in view and long answers scroll.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (peerAnswers?.hasAnyAnswer ?? false) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _QnAAnswerSection(
+                        title: locale.qnaTheirAnswers(peerName),
+                        answers: peerAnswers!,
+                      ),
+                    ],
+                    if (currentUserAnswers?.hasAnyAnswer ?? false) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      _QnAAnswerSection(
+                        title: locale.qnaYourAnswers,
+                        answers: currentUserAnswers!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ],
-          if (currentUserAnswers?.hasAnyAnswer ?? false) ...[
-            const SizedBox(height: AppSpacing.lg),
-            _QnAAnswerSection(
-              title: locale.qnaYourAnswers,
-              answers: currentUserAnswers!,
-            ),
-          ],
           if (qna.hasPeerAnswers && !qna.hasCurrentUserAnswers) ...[
             const SizedBox(height: AppSpacing.lg),
             FlatmatesButton.secondary(
               label: locale.qnaAnswerCta,
-              onPressed: onAnswer,
+              onPressed: widget.onAnswer,
               icon: Icons.edit_outlined,
               fullWidth: true,
             ),
