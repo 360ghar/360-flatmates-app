@@ -185,20 +185,23 @@ class _SplashPageState extends ConsumerState<SplashPage>
               // The strip overlaps the scene's ground by its torn edge.
               Transform.translate(
                 offset: const Offset(0, -10),
-                child: PaperSurface(
-                  layer: PaperLayer.one,
-                  elevation: PaperElevation.e0,
-                  edge: PaperEdge.torn,
-                  borderRadius: BorderRadius.zero,
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.base,
-                    bottom: AppSpacing.lg,
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: _StaggeredFadeSlide(
-                      animation: progressAnimation,
-                      child: status,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: PaperSurface(
+                    layer: PaperLayer.one,
+                    elevation: PaperElevation.e0,
+                    edge: PaperEdge.torn,
+                    borderRadius: BorderRadius.zero,
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.base,
+                      bottom: AppSpacing.lg,
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: _StaggeredFadeSlide(
+                        animation: progressAnimation,
+                        child: status,
+                      ),
                     ),
                   ),
                 ),

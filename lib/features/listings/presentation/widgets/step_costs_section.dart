@@ -178,40 +178,29 @@ class StepCostsSection extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: TextFormField(
-                  controller: cookCostController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: locale.cookCostLabel,
-                    hintText: locale.cookCostHint,
-                    prefixIcon: const Icon(Icons.currency_rupee_rounded),
-                    errorText: showCostValidation
-                        ? locale.listingCostInvalid
-                        : null,
-                  ),
-                  onChanged: (_) => onChanged(),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: TextFormField(
-                  controller: maidCostController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: locale.maidCostLabel,
-                    hintText: locale.maidCostHint,
-                    prefixIcon: const Icon(Icons.currency_rupee_rounded),
-                    errorText: showCostValidation
-                        ? locale.listingCostInvalid
-                        : null,
-                  ),
-                  onChanged: (_) => onChanged(),
-                ),
-              ),
-            ],
+          // Full width: half a row cuts these labels off.
+          TextFormField(
+            controller: cookCostController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: locale.cookCostLabel,
+              hintText: locale.cookCostHint,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              errorText: showCostValidation ? locale.listingCostInvalid : null,
+            ),
+            onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          TextFormField(
+            controller: maidCostController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: locale.maidCostLabel,
+              hintText: locale.maidCostHint,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              errorText: showCostValidation ? locale.listingCostInvalid : null,
+            ),
+            onChanged: (_) => onChanged(),
           ),
           const SizedBox(height: AppSpacing.xl),
           TextFormField(
