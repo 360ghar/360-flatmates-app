@@ -3606,6 +3606,14 @@
       "422"
     ]
   },
+  "POST /api/v1/pm/leases/{lease_id}/activate": {
+    "body": null,
+    "query": {},
+    "responses": [
+      "200",
+      "422"
+    ]
+  },
   "POST /api/v1/pm/leases/{lease_id}/renew": {
     "body": "LeaseRenew",
     "query": {},
