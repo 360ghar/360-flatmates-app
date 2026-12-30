@@ -62,4 +62,20 @@ void main() {
       }
     }
   });
+
+  test('days until a home is free count from today in India', () {
+    for (var t = 0; t < 366; t++) {
+      final today = DateTime.utc(2028, 1, 1 + t);
+      final dayStart = today.subtract(const Duration(hours: 5, minutes: 30));
+      for (final now in [
+        dayStart,
+        dayStart.add(const Duration(hours: 23, minutes: 59)),
+      ]) {
+        for (var d = -10; d <= 40; d++) {
+          final day = DateTime(today.year, today.month, today.day + d);
+          expect(daysUntilAvailable(day, now: now), d, reason: '$day at $now');
+        }
+      }
+    }
+  });
 }

@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveInCountdownBadge.
   ///
   /// In en, this message translates to:
-  /// **'Moving in {days} days'**
+  /// **'{days, plural, =1{Moving in tomorrow} other{Moving in {days} days}}'**
   String moveInCountdownBadge(int days);
 
   /// No description provided for @moveInToday.

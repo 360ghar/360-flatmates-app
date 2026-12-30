@@ -22,6 +22,22 @@ String? normalizeMoveInFilter(String? value) {
   };
 }
 
+/// Today in India, where the backend counts its days, as a plain UTC date: no
+/// clock change of the phone makes a day shorter or longer.
+DateTime _todayInIndia(DateTime? now) {
+  final india = (now ?? DateTime.now()).toUtc().add(
+    const Duration(hours: 5, minutes: 30),
+  );
+  return DateTime.utc(india.year, india.month, india.day);
+}
+
+DateTime _plainDate(DateTime date) =>
+    DateTime.utc(date.year, date.month, date.day);
+
+/// Calendar days from today until [availableFrom]: 0 is today, below 0 is past.
+int daysUntilAvailable(DateTime availableFrom, {DateTime? now}) =>
+    _plainDate(availableFrom).difference(_todayInIndia(now)).inDays;
+
 bool listingMatchesMoveInFilter(
   DateTime? availableFrom,
   String? filter, {
@@ -31,20 +47,12 @@ bool listingMatchesMoveInFilter(
   if (normalized == null) return true;
   if (availableFrom == null) return false;
 
-  // The backend counts calendar days in India, wherever the phone is. UTC dates
-  // here, so that no clock change makes a day shorter or longer.
-  final india = (now ?? DateTime.now()).toUtc().add(
-    const Duration(hours: 5, minutes: 30),
-  );
+  final today = _todayInIndia(now);
   DateTime inDays(int days) =>
-      DateTime.utc(india.year, india.month, india.day + days);
+      DateTime.utc(today.year, today.month, today.day + days);
   DateTime inMonths(int months) =>
-      DateTime.utc(india.year, india.month + months);
-  final availableDay = DateTime.utc(
-    availableFrom.year,
-    availableFrom.month,
-    availableFrom.day,
-  );
+      DateTime.utc(today.year, today.month + months);
+  final availableDay = _plainDate(availableFrom);
   bool before(DateTime boundary) => availableDay.isBefore(boundary);
 
   return switch (normalized) {

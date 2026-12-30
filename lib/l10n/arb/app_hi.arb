@@ -782,7 +782,7 @@
   "closeSearch": "खोज बंद करें",
   "loadMoreCta": "और देखें",
   "startOfConversation": "आप इस बातचीत की शुरुआत पर पहुँच गए हैं",
-  "moveInCountdownBadge": "{days} दिनों में शिफ्ट",
+  "moveInCountdownBadge": "{days, plural, =1{कल शिफ्ट} other{{days} दिनों में शिफ्ट}}",
   "@moveInCountdownBadge": {
     "placeholders": {
       "days": {

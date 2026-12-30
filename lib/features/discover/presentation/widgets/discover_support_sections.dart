@@ -9,6 +9,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/flatmates_card.dart';
 import '../../../shared/presentation/flatmates_network_image.dart';
 import '../../../shared/presentation/flatmates_ui.dart';
+import '../../application/move_in_filter.dart';
 import '../../discover_repository.dart';
 import '../../../swipe/swipe_repository.dart';
 import 'flatmate_profile_sheet.dart';
@@ -26,14 +27,13 @@ final homeMeetProfilesProvider = FutureProvider.autoDispose<List<SwipeProfile>>(
   },
 );
 
-/// Profiles whose available-from date falls within the next 7 days.
+/// Homes that are free from today or one of the next 7 days.
 List<PropertyListing> movingSoonItems(List<PropertyListing> items) {
-  final now = DateTime.now();
-  final sevenDaysFromNow = now.add(const Duration(days: 7));
   return items.where((item) {
     final date = item.availableFrom;
     if (date == null) return false;
-    return date.isAfter(now) && date.isBefore(sevenDaysFromNow);
+    final days = daysUntilAvailable(date);
+    return days >= 0 && days <= 7;
   }).toList();
 }
 
@@ -50,7 +50,6 @@ class MovingSoonSection extends StatelessWidget {
 
     final theme = Theme.of(context);
     final locale = AppLocalizations.of(context);
-    final now = DateTime.now();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +72,7 @@ class MovingSoonSection extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final item = movingSoon[index];
-              final daysLeft = item.availableFrom!.difference(now).inDays;
+              final daysLeft = daysUntilAvailable(item.availableFrom!);
               final badgeText = daysLeft == 0
                   ? locale.moveInToday
                   : locale.moveInCountdownBadge(daysLeft);

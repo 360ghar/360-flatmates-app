@@ -1848,7 +1848,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String moveInCountdownBadge(int days) {
-    return '$days दिनों में शिफ्ट';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनों में शिफ्ट',
+      one: 'कल शिफ्ट',
+    );
+    return '$_temp0';
   }
 
   @override
