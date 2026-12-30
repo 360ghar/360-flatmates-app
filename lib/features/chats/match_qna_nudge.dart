@@ -19,6 +19,10 @@ class MatchQnANudge extends ConsumerStatefulWidget {
 }
 
 class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
+  /// Height above the keyboard from which the pinned actions still leave most
+  /// of the sheet to the questions: a 568 dp phone with the keyboard closed.
+  static const double _minHeightToPinActions = 560;
+
   final _q1Controller = TextEditingController();
   int _q2Value = 3; // 1-5 scale, default middle
   final _q3Controller = TextEditingController();
@@ -64,7 +68,30 @@ class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
     final locale = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    // Both actions stay in view; only the questions scroll.
+    final actions = Column(
+      children: [
+        const SizedBox(height: AppSpacing.screen),
+        FlatmatesButton(
+          label: locale.qnaAnswerCta,
+          onPressed: _isSubmitting ? null : _handleSubmit,
+          icon: Icons.check_rounded,
+          fullWidth: true,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FlatmatesButton.tertiary(
+          label: locale.qnaSkipCta,
+          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+        ),
+      ],
+    );
+    // Both actions stay in view while only the questions scroll. With the
+    // keyboard open or in landscape they would take the height of the field
+    // being typed in, so there they scroll as the end of the form.
+    final pinActions =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom >=
+        _minHeightToPinActions;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -182,22 +209,12 @@ class _MatchQnANudgeState extends ConsumerState<MatchQnANudge> {
                     ],
                   ),
                 ),
+                if (!pinActions) actions,
               ],
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.screen),
-        FlatmatesButton(
-          label: locale.qnaAnswerCta,
-          onPressed: _isSubmitting ? null : _handleSubmit,
-          icon: Icons.check_rounded,
-          fullWidth: true,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        FlatmatesButton.tertiary(
-          label: locale.qnaSkipCta,
-          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-        ),
+        if (pinActions) actions,
       ],
     );
   }
