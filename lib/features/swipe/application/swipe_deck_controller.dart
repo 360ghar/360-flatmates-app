@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/wire_enums.dart';
+import '../../../core/utils/cursor_list_controller.dart';
 import '../../chats/application/chat_list_controllers.dart';
 import '../../chats/chats_repository.dart';
 import '../../discover/discover_repository.dart';
@@ -262,19 +263,22 @@ class SwipeDeckController extends Notifier<SwipeDeckState> {
     // on someone who liked you should not drop their like from the list.
     if (action != SwipeAction.like) return;
 
-    ref
-        .read(incomingLikesListControllerProvider.notifier)
-        .removePeerOptimistically(profile.id);
-    unawaited(ref.read(incomingLikesListControllerProvider.notifier).refresh());
-
-    ref
-        .read(outgoingLikesListControllerProvider.notifier)
-        .upsertOutgoingLike(_outgoingLikeFor(profile));
-    unawaited(ref.read(outgoingLikesListControllerProvider.notifier).refresh());
-
-    if (!result.didMatch) return;
-
-    unawaited(ref.read(conversationsListControllerProvider.notifier).refresh());
+    // A list that is not open yet reads its first page when it opens.
+    if (ref.exists(incomingLikesListControllerProvider)) {
+      ref
+          .read(incomingLikesListControllerProvider.notifier)
+          .removePeerOptimistically(profile.id);
+      unawaited(refreshKeepingList(ref, incomingLikesListControllerProvider));
+    }
+    if (ref.exists(outgoingLikesListControllerProvider)) {
+      ref
+          .read(outgoingLikesListControllerProvider.notifier)
+          .upsertOutgoingLike(_outgoingLikeFor(profile));
+      unawaited(refreshKeepingList(ref, outgoingLikesListControllerProvider));
+    }
+    if (result.didMatch) {
+      unawaited(refreshKeepingList(ref, conversationsListControllerProvider));
+    }
   }
 
   OutgoingLikeModel _outgoingLikeFor(SwipeProfile profile) {

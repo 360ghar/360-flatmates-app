@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flatmates_app/core/domain/wire_enums.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/bootstrap/bootstrap_controller.dart';
+import 'package:flatmates_app/features/chats/application/chat_list_controllers.dart';
 import 'package:flatmates_app/features/discover/discover_repository.dart';
 import 'package:flatmates_app/features/swipe/application/swipe_deck_controller.dart';
 import 'package:flatmates_app/features/swipe/swipe_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/recording_api.dart';
 import '../../helpers/test_helpers.dart';
 
 /// Serves [pages] of profile ids. An empty page stands for one whose rows the
@@ -70,6 +73,44 @@ void main() {
       container.read(swipeDeckControllerProvider.notifier);
   SwipeDeckState state() => container.read(swipeDeckControllerProvider);
   List<int> ids() => state().profiles.map((p) => p.id).toList();
+
+  test('a like reads again only the lists that are open', () async {
+    final api = RecordingApi(
+      (request) => switch (request.path) {
+        '/flatmates/swipes' => ok({'did_match': true, 'conversation_id': 9}),
+        _ => ok({'items': <Object>[], 'next_cursor': null, 'has_more': false}),
+      },
+      overrides: [
+        bootstrapControllerProvider.overrideWith(FakeBootstrapController.new),
+      ],
+    );
+    final swipes = api.container.read(swipeDeckControllerProvider.notifier);
+    await pumpEventQueue();
+    Future<Set<String>> pathsOfLike(int id) async {
+      api.requests.clear();
+      await swipes.persistSwipe(
+        profile: SwipeProfile.fromJson({'id': id}),
+        action: SwipeAction.like,
+      );
+      await pumpEventQueue();
+      expect(
+        api.requests.map((r) => r.path).toSet(),
+        hasLength(api.requests.length),
+      );
+      return {for (final r in api.requests) r.path};
+    }
+
+    expect(await pathsOfLike(1), {'/flatmates/swipes'});
+
+    api.container.read(outgoingLikesListControllerProvider);
+    api.container.read(conversationsListControllerProvider);
+    await pumpEventQueue();
+    expect(await pathsOfLike(2), {
+      '/flatmates/swipes',
+      '/flatmates/outgoing-likes',
+      '/flatmates/conversations',
+    });
+  });
 
   test('empty pages do not end the deck', () async {
     repository.pages = [
