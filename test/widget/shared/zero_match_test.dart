@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/test_helpers.dart';
 
 void main() {
-  testWidgets('a real 0% is not shown as a new profile', (tester) async {
+  testWidgets('a match of 0% is never written out', (tester) async {
     await tester.pumpWidget(
       testableWidget(
         child: Material(
@@ -33,7 +33,7 @@ void main() {
       ),
     );
 
-    expect(find.text('0%'), findsNWidgets(2));
-    expect(find.text('New'), findsNothing);
+    expect(find.text('0%'), findsNothing);
+    expect(find.text('New'), findsNWidgets(2));
   });
 }

@@ -268,14 +268,14 @@ class ModeChip extends StatelessWidget {
 class MatchPill extends StatelessWidget {
   const MatchPill({super.key, required this.percentage, this.showTone = false});
 
-  /// Null shows "New": there is no score yet.
+  /// Null shows "New", and so does a score of 0%, see [shownScore].
   final double? percentage;
   final bool showTone;
 
   @override
   Widget build(BuildContext context) {
     final locale = AppLocalizations.of(context);
-    final percentage = this.percentage;
+    final percentage = shownScore(this.percentage);
     // The scrim is dark in both themes.
     const onScrim = Brightness.dark;
     final color = percentage != null

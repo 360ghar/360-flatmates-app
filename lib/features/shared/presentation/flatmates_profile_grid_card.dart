@@ -87,7 +87,7 @@ class _FlatmatesProfileGridCardState extends State<FlatmatesProfileGridCard>
     final theme = Theme.of(context);
     final brightness = theme.brightness;
     final locale = AppLocalizations.of(context);
-    final matchPercentage = widget.matchPercentage;
+    final matchPercentage = shownScore(widget.matchPercentage);
     final matchColor = matchPercentage != null
         ? compatibilityScoreColor(
             matchPercentage,
@@ -202,7 +202,7 @@ class _FlatmatesProfileGridCardState extends State<FlatmatesProfileGridCard>
               ),
             ),
           ),
-          if (matchPercentage != null)
+          if (widget.matchPercentage != null)
             Positioned(
               top: AppSpacing.sm,
               right: AppSpacing.sm,
@@ -232,7 +232,9 @@ class _FlatmatesProfileGridCardState extends State<FlatmatesProfileGridCard>
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '${matchPercentage.toInt()}%',
+                      matchPercentage != null
+                          ? '${matchPercentage.toInt()}%'
+                          : locale.badgeNew,
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: matchColor,

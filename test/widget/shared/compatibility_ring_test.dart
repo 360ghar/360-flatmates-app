@@ -94,9 +94,15 @@ void main() {
       ),
     );
 
-    testWidgets('a real 0% is a score', (tester) async {
-      await pumpScore(tester, 0);
-      expect(find.text('0%'), findsOneWidget);
+    testWidgets('a score that would read 0% is not written out', (
+      tester,
+    ) async {
+      for (final score in [0.0, 0.4, 0.9]) {
+        await pumpScore(tester, score);
+        expect(find.text('New'), findsOneWidget);
+      }
+      await pumpScore(tester, 1);
+      expect(find.text('1%'), findsOneWidget);
     });
 
     testWidgets('no score yet is said in the language of the app', (

@@ -188,6 +188,7 @@ class _OwnerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = AppLocalizations.of(context);
     final name = ownerName ?? locale.ownerFallbackName;
+    final matchPercentage = shownScore(this.matchPercentage);
 
     return FlatmatesCard(
       padding: AppSpacing.edgeMd,
@@ -202,7 +203,7 @@ class _OwnerCard extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     CompatibilityRing(
-                      percentage: matchPercentage!,
+                      percentage: matchPercentage,
                       size: 52,
                       strokeWidth: 3,
                     ),
@@ -221,16 +222,16 @@ class _OwnerCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: compatibilityScoreColor(
-                      matchPercentage!,
+                      matchPercentage,
                       brightness: theme.brightness,
                     ).withValues(alpha: 0.12),
                     borderRadius: AppRadius.mdBorder,
                   ),
                   child: Text(
-                    locale.percentMatch(matchPercentage!.round()),
+                    locale.percentMatch(matchPercentage.round()),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: compatibilityScoreColor(
-                        matchPercentage!,
+                        matchPercentage,
                         brightness: theme.brightness,
                       ),
                     ),

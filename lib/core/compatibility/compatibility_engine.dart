@@ -69,6 +69,11 @@ Color compatibilityScoreColor(
   return AppSemanticColors.dangerFor(brightness);
 }
 
+/// The score to write out, null when it would read "0%". The product rule is to
+/// never show 0% (docs/core_app_shell_redesign.md, Match scores).
+double? shownScore(double? percentage) =>
+    percentage == null || percentage < 1 ? null : percentage;
+
 class CompatibilityDimension {
   const CompatibilityDimension({
     required this.key,

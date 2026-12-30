@@ -59,9 +59,10 @@ void main() {
     expect(find.textContaining('82%'), findsNothing);
   });
 
-  testWidgets('a real 0% is shown like every other score', (tester) async {
+  testWidgets('a match of 0% is never written out', (tester) async {
     await _pump(tester, {'id': 201}, score: 0);
 
-    expect(find.text('0% Match'), findsOneWidget);
+    expect(find.text('0% Match'), findsNothing);
+    expect(find.text('New'), findsOneWidget);
   });
 }

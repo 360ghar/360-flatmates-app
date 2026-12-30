@@ -16,7 +16,7 @@ class CompatibilityRing extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Null shows "New": there is no score yet.
+  /// Null shows "New", and so does a score of 0%, see [shownScore].
   final double? percentage;
   final double size;
   final double strokeWidth;
@@ -84,7 +84,7 @@ class _CompatibilityRingState extends ConsumerState<CompatibilityRing>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final percentage = widget.percentage;
+    final percentage = shownScore(widget.percentage);
     final color = percentage == null
         ? AppSemanticColors.clayFor(theme.brightness)
         : compatibilityScoreColor(percentage, brightness: theme.brightness);
