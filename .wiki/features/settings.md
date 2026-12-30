@@ -50,7 +50,7 @@ The `SettingsState` Freezed class defines:
 
 `SettingsController` extends `Notifier<SettingsState>` and:
 
-1. **Loads** preferences from `SharedPreferences` on first build via `Future.microtask(() => load())`
+1. **Loads** the device values from `SharedPreferences` on first build (`Future.microtask(_loadLocal)`). The notification and privacy values of the account come from the server when `App` calls `load()` after sign-in
 2. **Persists** each preference change immediately to `SharedPreferences`
 3. **Updates** state via `state = state.copyWith(...)` to trigger reactive rebuilds
 
