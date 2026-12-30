@@ -14,8 +14,8 @@ import 'swipe_card_components.dart';
 
 // ── Scrollable Swipe Profile Card ──────────────────────────────────────
 
-/// Phone hero height: images read edge-to-edge without feeling cropped or
-/// letterboxed at the 466 / 669 / 678 dp poses.
+/// Phone hero height where the card has room for it: images read edge-to-edge
+/// without feeling cropped or letterboxed at the 466 / 669 / 678 dp poses.
 const double _swipeCardHeroHeight = 460;
 
 /// Hero *shape* (width / height) once the viewport is wide.
@@ -92,11 +92,17 @@ class SwipeProfileCard extends StatelessWidget {
                     showStatsOnHero: true,
                     // The hero height depends on the card's own width, which is
                     // only known here (`FlatmatesScreen` bounds the body at
-                    // `AppBreakpoints.contentMaxWidth`).
-                    heroHeight: swipeCardHeroHeight(
-                      viewportWidth: viewport.width,
-                      viewportHeight: viewport.height,
-                      cardWidth: constraints.maxWidth,
+                    // `AppBreakpoints.contentMaxWidth`). On a small phone the
+                    // photo ends with the visible card, so the name and facts
+                    // on it are in the first view; it stays tall enough to
+                    // hold them.
+                    heroHeight: math.min(
+                      swipeCardHeroHeight(
+                        viewportWidth: viewport.width,
+                        viewportHeight: viewport.height,
+                        cardWidth: constraints.maxWidth,
+                      ),
+                      math.max(kDefaultHeroHeight, constraints.maxHeight),
                     ),
                   ),
                 ),

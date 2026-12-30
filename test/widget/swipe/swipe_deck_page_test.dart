@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flatmates_app/core/network/api_client.dart';
 import 'package:flatmates_app/core/providers.dart';
 import 'package:flatmates_app/features/swipe/swipe_deck_page.dart';
+import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_card_components.dart';
 import 'package:flatmates_app/features/swipe/presentation/widgets/swipe_deck_header.dart';
 
 import '../../helpers/test_helpers.dart';
@@ -153,6 +154,44 @@ void main() {
         );
       }
     });
+
+    for (final size in const [Size(320, 480), Size(360, 560)]) {
+      testWidgets('the first view shows the photo and its facts whole at '
+          '${size.width.round()}x${size.height.round()}', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final apiClient = ApiClient(
+          baseUrl: 'https://api.test.example.com',
+          tokenProvider: FakeAuthTokenProvider(),
+        );
+        apiClient.dio.httpClientAdapter = _ScriptedAdapter((options) {
+          if (options.path == '/flatmates/profiles') {
+            return _ok({
+              'items': [_profileJson(1), _profileJson(2)],
+              'next_cursor': null,
+              'has_more': false,
+            });
+          }
+          return _ok({});
+        });
+        await tester.pumpWidget(
+          await testableWidgetAsync(
+            child: const SwipeDeckPage(),
+            overrides: [apiClientProvider.overrideWithValue(apiClient)],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+
+        final card = tester.getRect(find.byKey(const Key('swipe_card')).first);
+        final facts = tester.getRect(find.byType(HeroInfoOverlay).first);
+        expect(facts.top, greaterThanOrEqualTo(card.top));
+        expect(facts.bottom, lessThanOrEqualTo(card.bottom));
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('renders empty state when no profiles are available', (
       tester,
