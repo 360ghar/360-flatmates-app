@@ -292,6 +292,12 @@ class PropertyListing {
     return null;
   }
 
+  /// How the flat is furnished, as the wire value (`furnished`,
+  /// `semi_furnished`, `unfurnished`), or null when the listing does not say.
+  String? get furnishing =>
+      furnishingLevel ??
+      features.where((f) => f.toLowerCase().contains('furnished')).firstOrNull;
+
   /// The moderation state of the listing, or null when [status] carries a
   /// lifecycle value (`available`, `sold`, ...) or nothing. Matches the wire
   /// values without logging: [status] mixes both vocabularies.

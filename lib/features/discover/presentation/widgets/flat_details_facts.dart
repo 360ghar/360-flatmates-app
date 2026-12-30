@@ -24,11 +24,7 @@ class FlatDetailsFacts extends StatelessWidget {
     final theme = Theme.of(context);
     final l = listing;
     final sharingType = l.sharingType;
-    final furnishing =
-        l.furnishingLevel ??
-        l.features
-            .where((f) => f.toLowerCase().contains('furnished'))
-            .firstOrNull;
+    final furnishing = l.furnishing;
     final availableFrom = l.availableFrom;
 
     final facts = <(String, String)>[

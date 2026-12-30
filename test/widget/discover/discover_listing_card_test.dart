@@ -120,6 +120,39 @@ void main() {
       }
     });
 
+    testWidgets('the facts line says how the flat is furnished, truly', (
+      tester,
+    ) async {
+      for (final (level, features, label) in [
+        ('semi_furnished', <String>[], 'Semi-furnished'),
+        (null, ['wifi', 'furnished'], 'Furnished'),
+        (null, ['unfurnished'], 'Unfurnished'),
+      ]) {
+        final item = _listing().copyWith(
+          furnishingLevel: level,
+          features: features,
+          genderPreference: 'female',
+        );
+        for (final card in [
+          DiscoverListingCard(item: item, onLike: () {}),
+          BrowseListingsCard(item: item),
+        ]) {
+          await tester.pumpWidget(
+            wrap(ProviderScope(child: SizedBox(width: 320, child: card))),
+          );
+          await tester.pump();
+          expect(
+            find.text(
+              '2 Bed · 2 Bath · 1200 sqft · $label · F Only',
+              findRichText: true,
+            ),
+            findsOneWidget,
+            reason: '${card.runtimeType} $label',
+          );
+        }
+      }
+    });
+
     testWidgets('feed card uses 1:1 aspect ratio', (tester) async {
       await tester.pumpWidget(
         wrap(
