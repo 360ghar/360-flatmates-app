@@ -92,6 +92,8 @@ String localizedFlatmatesFeatureLabel(AppLocalizations locale, String value) {
       return locale.featureFurnished;
     case 'semi_furnished':
       return locale.featureSemiFurnished;
+    case 'unfurnished':
+      return locale.furnishingUnfurnished;
     case 'wifi':
     case 'wi_fi':
     case 'wi-fi':

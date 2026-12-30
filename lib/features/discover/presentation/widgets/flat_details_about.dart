@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/components.dart';
-import '../../../shared/presentation/profile_sections.dart';
 import '../../domain/property_listing.dart';
+import 'flat_details_facts.dart';
 
 class FlatDetailsAbout extends StatefulWidget {
   const FlatDetailsAbout({required this.listing, super.key});
@@ -39,7 +37,7 @@ class _FlatDetailsAboutState extends State<FlatDetailsAbout> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(label: locale.aboutThisFlatSection),
+          FlatmatesSectionHeader(title: locale.aboutThisFlatSection),
           const SizedBox(height: AppSpacing.sm),
           if (desc != null && desc.isNotEmpty)
             Column(
@@ -76,225 +74,7 @@ class _FlatDetailsAboutState extends State<FlatDetailsAbout> {
               ),
             ),
           const SizedBox(height: AppSpacing.screen),
-
-          // Costs breakdown — accentSoft total card + line items, inspired by
-          // the swipe card's CostsSection.
-          _CostsBreakdown(listing: l, locale: locale),
-          const SizedBox(height: AppSpacing.screen),
-
-          // Availability grid
-          Row(
-            children: [
-              Expanded(
-                child: _AvailabilityTile(
-                  icon: Icons.event_available_outlined,
-                  label: locale.availableFromLabel,
-                  value: l.availableFrom != null
-                      ? DateFormat.yMMMd(
-                          locale.localeName,
-                        ).format(l.availableFrom!)
-                      : locale.flexibleLabel,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _AvailabilityTile(
-                  icon: Icons.schedule_outlined,
-                  label: locale.postedOnLabel,
-                  value: l.createdAt != null
-                      ? DateFormat.yMMMd(
-                          locale.localeName,
-                        ).format(l.createdAt!.toLocal())
-                      : locale.recentlyLabel,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.screen),
-        ],
-      ),
-    );
-  }
-}
-
-/// Costs breakdown with an accentSoft total card + line items.
-///
-/// Shows the estimated monthly total (rent + maintenance) in a prominent
-/// accent-tinted card, followed by individual line items for rent, deposit,
-/// and maintenance — matching the swipe card's `CostsSection` pattern.
-class _CostsBreakdown extends StatelessWidget {
-  const _CostsBreakdown({required this.listing, required this.locale});
-
-  final PropertyListing listing;
-  final AppLocalizations locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = listing;
-    final hasDeposit = l.securityDeposit != null && l.securityDeposit! > 0;
-    final hasMaintenance =
-        l.maintenanceCharges != null && l.maintenanceCharges! > 0;
-
-    if (!hasDeposit && !hasMaintenance) return const SizedBox.shrink();
-
-    final totalMonthly = l.monthlyRent + (l.maintenanceCharges ?? 0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(label: locale.costsBreakdownSectionTitle),
-        const SizedBox(height: AppSpacing.sm),
-
-        // Total/month — accentSoft card with large accent-coloured amount.
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppSemanticColors.coralSoftFor(theme.brightness),
-            borderRadius: AppRadius.mdBorder,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(
-                  '${locale.estimatedTotalLabel} · ${locale.perMonthSuffix}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppSemanticColors.textSecondaryFor(theme.brightness),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                FlatmatesPriceText.formatRupee(totalMonthly.round()),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: AppSemanticColors.clayInkFor(theme.brightness),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-
-        // Line items
-        _CostLineItem(
-          label: locale.monthlyRentRow,
-          value: FlatmatesPriceText.formatRupee(l.monthlyRent.round()),
-        ),
-        if (hasDeposit)
-          _CostLineItem(
-            label: locale.securityDepositRow,
-            value: FlatmatesPriceText.formatRupee(l.securityDeposit!.round()),
-          ),
-        if (hasMaintenance)
-          _CostLineItem(
-            label: locale.maintenanceRow,
-            value:
-                '${FlatmatesPriceText.formatRupee(l.maintenanceCharges!.round())} ${locale.perMonthSuffix}',
-          ),
-      ],
-    );
-  }
-}
-
-class _CostLineItem extends StatelessWidget {
-  const _CostLineItem({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Flexible so a long localized label (e.g. Hindi "सिक्योरिटी डिपॉज़िट")
-          // wraps instead of overflowing against an intrinsic 7-digit value.
-          Flexible(
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 13,
-                color: AppSemanticColors.textSecondaryFor(theme.brightness),
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppSemanticColors.textPrimaryFor(theme.brightness),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AvailabilityTile extends StatelessWidget {
-  const _AvailabilityTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: AppSpacing.edgeMd,
-      decoration: BoxDecoration(
-        color: AppSemanticColors.secondarySurfaceFor(theme.brightness),
-        borderRadius: AppRadius.mdBorder,
-        border: Border.all(
-          color: AppSemanticColors.hairlineFor(
-            theme.brightness,
-          ).withValues(alpha: 0.25),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: AppSemanticColors.clayFor(theme.brightness),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppSemanticColors.textSecondaryFor(theme.brightness),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
-          ),
+          FlatDetailsAmenities(listing: l),
         ],
       ),
     );

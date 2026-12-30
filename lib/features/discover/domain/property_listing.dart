@@ -311,9 +311,6 @@ class PropertyListing {
   bool get isPaused => moderationStatus == ListingModerationStatus.paused;
   bool get isRejected => moderationStatus == ListingModerationStatus.rejected;
   bool get isLive => moderationStatus == ListingModerationStatus.live;
-
-  bool get isFurnished =>
-      features.any((feature) => feature.toLowerCase().contains('furnished'));
 }
 
 class PropertyImageInfo {

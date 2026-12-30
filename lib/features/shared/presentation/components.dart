@@ -20,7 +20,6 @@ export 'flatmates_error_state.dart';
 export 'flatmates_header.dart';
 export 'flatmates_inline_error.dart';
 export 'flatmates_like_button.dart';
-export 'flatmates_listing_meta_chips.dart';
 export 'flatmates_listing_mini_card.dart';
 export 'flatmates_location_chip.dart';
 export 'flatmates_network_image.dart';

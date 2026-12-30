@@ -10,6 +10,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shared/presentation/components.dart';
 import '../../discover_repository.dart';
 import 'flat_details_carousel.dart';
+import 'flat_details_costs.dart';
 import 'flat_details_facts.dart';
 
 class FlatDetailsHeader extends StatelessWidget {
@@ -102,9 +103,7 @@ class FlatDetailsHeader extends StatelessWidget {
                     const Spacer(),
                     if (l.createdAt != null)
                       Text(
-                        DateFormat.yMMMd(
-                          locale.localeName,
-                        ).format(l.createdAt!.toLocal()),
+                        '${locale.postedOnLabel} ${DateFormat.yMMMd(locale.localeName).format(l.createdAt!.toLocal())}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppSemanticColors.textTertiaryFor(
                             theme.brightness,
@@ -155,22 +154,15 @@ class FlatDetailsHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // Quick stat pills — scannable facts at-a-glance, inspired by
-                // the swipe card's quick-stat overlay.
-                _QuickStatPills(listing: l, locale: locale),
-                const SizedBox(height: AppSpacing.lg),
-
+                FlatDetailsFacts(listing: l),
+                const SizedBox(height: AppSpacing.screen),
+                FlatDetailsCosts(listing: l),
                 _OwnerCard(
                   ownerName: l.ownerName,
                   onTap: onOwnerTap,
                   matchPercentage: matchPercentage,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                FlatDetailsFactsRow(listing: l),
-                const SizedBox(height: AppSpacing.md),
-
-                FlatDetailsFeatureChips(listing: l),
               ],
             ),
           ),
@@ -264,47 +256,6 @@ class _OwnerCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Quick facts (gender, sharing type, available from, furnished) under the
-/// location row, as pine-soft pills from the one palette.
-class _QuickStatPills extends StatelessWidget {
-  const _QuickStatPills({required this.listing, required this.locale});
-
-  final PropertyListing listing;
-  final AppLocalizations locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = listing;
-    ListingMetaItem item(IconData icon, String label) => ListingMetaItem(
-      icon: icon,
-      label: label,
-      chipColor: MetaChipColor.green,
-    );
-
-    return FlatmatesListingMetaChips(
-      items: [
-        item(Icons.people_outline_rounded, switch (l.genderPreference) {
-          'male' => locale.genderSuffixMaleOnly,
-          'female' => locale.genderSuffixFemaleOnly,
-          _ => locale.genderSuffixAny,
-        }),
-        if (l.sharingType != null && l.sharingType!.isNotEmpty)
-          item(
-            Icons.meeting_room_outlined,
-            localizedFlatmatesSharingTypeLabel(locale, l.sharingType!),
-          ),
-        item(
-          Icons.event_available_outlined,
-          l.availableFrom != null
-              ? DateFormat.yMMMd(locale.localeName).format(l.availableFrom!)
-              : locale.flexibleLabel,
-        ),
-        if (l.isFurnished) item(Icons.chair_outlined, locale.featureFurnished),
-      ],
     );
   }
 }
