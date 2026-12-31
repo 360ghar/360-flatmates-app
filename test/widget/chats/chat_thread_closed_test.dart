@@ -267,6 +267,32 @@ void main() {
     await _finish(tester);
   });
 
+  // Only the peer answered the match questions. The server refuses answers
+  // after the match has ended.
+  for (final (status, asks) in [
+    ('active', findsOneWidget),
+    ('closed', findsNothing),
+  ]) {
+    testWidgets('the peer answers in a chat that is $status', (tester) async {
+      final locale = await _open(
+        tester,
+        serverStatus: status,
+        conversation: _chat(status).copyWith(
+          qna: const ConversationQnAState(
+            peer: ConversationQnAAnswer(userId: 2, q1: 'Quiet mornings'),
+          ),
+        ),
+      );
+
+      expect(find.text(locale.qnaAnswerCta), asks);
+      expect(find.text(locale.qnaPeerAnsweredPrompt), asks);
+      await tester.tap(find.byKey(const Key('chat_qna_answers')));
+      await _settle(tester);
+      expect(find.text('Quiet mornings'), findsOneWidget);
+      await _finish(tester);
+    });
+  }
+
   for (final (status, visits) in [
     ('closed', findsNothing),
     (null, findsOneWidget),

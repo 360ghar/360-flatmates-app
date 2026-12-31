@@ -20,7 +20,9 @@ class ChatQnAAnswersCard extends StatefulWidget {
 
   final ConversationQnAState qna;
   final String peerName;
-  final VoidCallback onAnswer;
+
+  /// Null when the server takes no more answers: the card then only shows them.
+  final VoidCallback? onAnswer;
 
   /// Open until the first tap, for a thread without messages. Otherwise the
   /// answers would push the conversation off the screen.
@@ -51,6 +53,10 @@ class _ChatQnAAnswersCardState extends State<ChatQnAAnswersCard> {
         ? locale.qnaPeerAnsweredBanner(peerName)
         : locale.qnaYouAnsweredBanner;
 
+    final asksForAnswers =
+        widget.onAnswer != null &&
+        qna.hasPeerAnswers &&
+        !qna.hasCurrentUserAnswers;
     final expanded = _expanded ?? widget.startExpanded;
 
     return FlatmatesCard(
@@ -81,7 +87,7 @@ class _ChatQnAAnswersCardState extends State<ChatQnAAnswersCard> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (qna.hasPeerAnswers && !qna.hasCurrentUserAnswers) ...[
+                    if (asksForAnswers) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         locale.qnaPeerAnsweredPrompt,
@@ -141,7 +147,7 @@ class _ChatQnAAnswersCardState extends State<ChatQnAAnswersCard> {
                 ),
               ),
             ),
-          if (qna.hasPeerAnswers && !qna.hasCurrentUserAnswers) ...[
+          if (asksForAnswers) ...[
             const SizedBox(height: AppSpacing.lg),
             FlatmatesButton.secondary(
               label: locale.qnaAnswerCta,

@@ -392,7 +392,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
               child: ChatQnAAnswersCard(
                 qna: conversation.qna!,
                 peerName: conversation.peer.fullName,
-                onAnswer: _showQnABottomSheet,
+                onAnswer: closed ? null : _showQnABottomSheet,
                 startExpanded:
                     !messagesState.isLoading &&
                     messagesState.displayMessages.isEmpty,
