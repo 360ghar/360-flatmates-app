@@ -228,7 +228,9 @@ class _MessageListState extends ConsumerState<MessageList>
         builder: (context, constraints) {
           final emptyCard = _ChatEmptyCard(
             title: locale.noMessagesYet,
-            subtitle: locale.noMessagesYetHint,
+            subtitle: conversation?.isClosed ?? false
+                ? null
+                : locale.noMessagesYetHint,
           );
           return ListView(
             controller: _scrollController,
@@ -384,10 +386,10 @@ class _MessageListState extends ConsumerState<MessageList>
 /// Empty thread: the compact scene with the chat prop (DESIGN.md §6),
 /// scrollable so it never overflows when the keyboard or emoji picker opens.
 class _ChatEmptyCard extends StatelessWidget {
-  const _ChatEmptyCard({required this.title, required this.subtitle});
+  const _ChatEmptyCard({required this.title, this.subtitle});
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {

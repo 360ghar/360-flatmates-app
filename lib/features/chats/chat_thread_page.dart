@@ -30,6 +30,7 @@ import 'presentation/chat_call_actions.dart';
 import 'presentation/chat_photo_actions.dart';
 import 'presentation/chat_visit_actions.dart';
 import 'presentation/widgets/chat_app_bar.dart';
+import 'presentation/widgets/chat_closed_notice.dart';
 import 'presentation/widgets/chat_dialogs.dart';
 import 'presentation/widgets/chat_input_area.dart';
 import 'presentation/widgets/chat_pre_message_area.dart';
@@ -57,7 +58,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
   ConversationSummaryModel? _conversation;
 
   /// Whether the page reads the conversation from the server: when it was
-  /// opened with only an id, and after a Q&A save.
+  /// opened with only an id, after a Q&A save and after a failed send.
   late bool _readsConversation = widget.conversation == null;
 
   /// Links the floating mode tooltip to the header avatar so the bubble is
@@ -196,7 +197,15 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
           ? e.userMessage(locale.toUserMessageL10n())
           : locale.failedToSendMessage;
       FlatmatesToast.error(context, msg);
+      _rereadConversation();
     }
+  }
+
+  /// A send fails when the peer has just unmatched: the new status then closes
+  /// the chat on screen.
+  void _rereadConversation() {
+    ref.invalidate(conversationProvider(widget.conversationId));
+    setState(() => _readsConversation = true);
   }
 
   Future<void> _blockUser() async {
@@ -310,7 +319,8 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
       (m) => m.senderId == currentUserId,
     );
 
-    final showEmoji = _showEmojiPicker;
+    final closed = conversation?.isClosed ?? false;
+    final showEmoji = _showEmojiPicker && !closed;
     final isUploadingPhoto = _isUploadingPhoto;
 
     if (conversation == null && fetchedConversation != null) {
@@ -343,7 +353,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
         onReport: _reportUser,
         onUnmatch: _unmatch,
         onCall: conversation?.canCall ?? false ? _handleCall : null,
-        onScheduleVisit: _scheduleVisit,
+        onScheduleVisit: closed ? null : _scheduleVisit,
         onPeerTap: conversation == null
             ? null
             : () => context.push(
@@ -407,7 +417,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
           ),
           // Suggested messages sit ABOVE the input bar so they're close to the
           // composer. QnA nudge stays near the top (contextual match banner).
-          if (!hasSentFirstMessage)
+          if (!hasSentFirstMessage && !closed)
             ChatIcebreakerRow(
               icebreakers: _icebreakers,
               onSelected: (prompt) {
@@ -415,28 +425,32 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
                 _sendDebouncer.run(_sendMessage);
               },
             ),
-          ChatInputArea(
-            controller: _messageController,
-            focusNode: _messageFocus,
-            showEmoji: showEmoji,
-            onToggleEmoji: _toggleEmojiPicker,
-            onSend: _sendMessage,
-            onPickPhoto: () => sendPhotoFromChat(
-              context: context,
-              ref: ref,
-              conversationId: widget.conversationId,
-              isUploading: () => _isUploadingPhoto,
-              setUploading: (v) {
-                // sendPhotoFromChat may call this from a finally after the
-                // route has been popped — never setState on a disposed State.
-                if (!mounted) return;
-                setState(() => _isUploadingPhoto = v);
-              },
-              onSuccess: _modeTooltip.remove,
+          if (closed)
+            const ChatClosedNotice(key: Key('chat_closed_notice'))
+          else
+            ChatInputArea(
+              controller: _messageController,
+              focusNode: _messageFocus,
+              showEmoji: showEmoji,
+              onToggleEmoji: _toggleEmojiPicker,
+              onSend: _sendMessage,
+              onPickPhoto: () => sendPhotoFromChat(
+                context: context,
+                ref: ref,
+                conversationId: widget.conversationId,
+                isUploading: () => _isUploadingPhoto,
+                setUploading: (v) {
+                  // sendPhotoFromChat may call this from a finally after the
+                  // route has been popped — never setState on a disposed State.
+                  if (!mounted) return;
+                  setState(() => _isUploadingPhoto = v);
+                },
+                onSuccess: _modeTooltip.remove,
+                onSendFailed: _rereadConversation,
+              ),
+              isSending: messagesState.isSending,
+              isUploadingPhoto: isUploadingPhoto,
             ),
-            isSending: messagesState.isSending,
-            isUploadingPhoto: isUploadingPhoto,
-          ),
           if (showEmoji)
             SafeArea(
               top: false,

@@ -21,6 +21,7 @@ Future<void> sendPhotoFromChat({
   required bool Function() isUploading,
   required void Function(bool value) setUploading,
   VoidCallback? onSuccess,
+  VoidCallback? onSendFailed,
 }) async {
   final locale = AppLocalizations.of(context);
   final messagesState = ref.read(messagesControllerProvider(conversationId));
@@ -55,6 +56,7 @@ Future<void> sendPhotoFromChat({
         ? e.userMessage(locale.toUserMessageL10n())
         : locale.failedToSendPhoto;
     FlatmatesToast.error(context, msg);
+    onSendFailed?.call();
   } finally {
     setUploading(false);
   }

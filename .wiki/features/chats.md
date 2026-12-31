@@ -73,7 +73,7 @@ flowchart TD
 2. Appends it to `pendingMessages` so the UI renders the bubble immediately.
 3. Calls `ChatsRepository.sendMessage()` (HTTP POST).
 4. On success, does an authoritative HTTP refetch and merges via `mergeMessages()`.
-5. On failure, removes the optimistic bubble and rethrows.
+5. On failure, removes the optimistic bubble and rethrows; the thread then reads the conversation again.
 6. `pruneConfirmedPending()` matches pending messages against real messages by sender, body, attachment, message type, and a 2-minute time window.
 
 ### Message merging
@@ -92,6 +92,8 @@ From the Likes tab, tapping "Match" on an incoming like:
 ### Block / report / unmatch
 
 `ChatActionsController` provides `blockUser()`, `reportUser()`, and `unmatchConversation()`. Block and unmatch take the peer's rows off the loaded lists, then refresh the lists in place.
+
+The server refuses messages and visits in a conversation that is not `active`. When the status says so (`ConversationSummaryModel.isClosed`), the thread shows `ChatClosedNotice` in place of the input bar and hides Schedule visit; reading, report and block stay. A failed send reads the conversation again, so a thread closes when the peer unmatches while it is open.
 
 ### Q&A submission
 

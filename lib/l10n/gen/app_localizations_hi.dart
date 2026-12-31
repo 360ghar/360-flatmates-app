@@ -2010,6 +2010,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'संदेश भेजें या नीचे दिए गए आइसब्रेकर्स पर टैप करें।';
 
   @override
+  String get chatClosedNotice =>
+      'यह चैट बंद है। आप इसे पढ़ सकते हैं, लेकिन संदेश नहीं भेज सकते और विज़िट शेड्यूल नहीं कर सकते।';
+
+  @override
   String get messagesArePrivate => 'संदेश निजी हैं';
 
   @override

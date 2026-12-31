@@ -883,6 +883,7 @@
   "couldNotLoadListing": "Could not load listing",
   "noMessagesYet": "No messages here yet...",
   "noMessagesYetHint": "Send a message or tap the icebreakers below.",
+  "chatClosedNotice": "This chat is closed. You can read it, but you cannot send messages or schedule a visit.",
   "messagesArePrivate": "Messages are private",
   "byOwnerLabel": "by {name}",
   "@byOwnerLabel": {

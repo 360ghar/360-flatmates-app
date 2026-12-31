@@ -871,6 +871,7 @@
   "couldNotLoadListing": "लिस्टिंग लोड नहीं हो सकी",
   "noMessagesYet": "अभी कोई संदेश नहीं...",
   "noMessagesYetHint": "संदेश भेजें या नीचे दिए गए आइसब्रेकर्स पर टैप करें।",
+  "chatClosedNotice": "यह चैट बंद है। आप इसे पढ़ सकते हैं, लेकिन संदेश नहीं भेज सकते और विज़िट शेड्यूल नहीं कर सकते।",
   "messagesArePrivate": "संदेश निजी हैं",
   "byOwnerLabel": "{name} द्वारा",
   "@byOwnerLabel": {

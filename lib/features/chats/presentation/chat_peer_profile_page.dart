@@ -129,7 +129,9 @@ class ChatPeerProfilePage extends ConsumerWidget {
           onTap: () =>
               callMatchedPeer(context: context, ref: ref, peerId: userId),
         ),
-      if (contextProperty != null && conversation != null)
+      if (contextProperty != null &&
+          conversation != null &&
+          !conversation!.isClosed)
         PeerActionButton(
           key: const ValueKey('peer_action_visit'),
           icon: Icons.event_available_outlined,

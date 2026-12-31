@@ -2011,6 +2011,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send a message or tap the icebreakers below.';
 
   @override
+  String get chatClosedNotice =>
+      'This chat is closed. You can read it, but you cannot send messages or schedule a visit.';
+
+  @override
   String get messagesArePrivate => 'Messages are private';
 
   @override

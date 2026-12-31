@@ -3788,6 +3788,12 @@ abstract class AppLocalizations {
   /// **'Send a message or tap the icebreakers below.'**
   String get noMessagesYetHint;
 
+  /// No description provided for @chatClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is closed. You can read it, but you cannot send messages or schedule a visit.'**
+  String get chatClosedNotice;
+
   /// No description provided for @messagesArePrivate.
   ///
   /// In en, this message translates to:

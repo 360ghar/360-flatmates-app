@@ -18,7 +18,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onReport,
     required this.onUnmatch,
     this.onCall,
-    required this.onScheduleVisit,
+    this.onScheduleVisit,
     this.onPeerTap,
     super.key,
   });
@@ -34,7 +34,9 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Null hides the call button: only an open match has a phone to call.
   final VoidCallback? onCall;
-  final VoidCallback onScheduleVisit;
+
+  /// Null hides the button: a closed chat takes no visit.
+  final VoidCallback? onScheduleVisit;
   final VoidCallback? onPeerTap;
 
   static const double toolbarHeight = 64;
@@ -159,7 +161,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
             icon: Icons.call_outlined,
             tooltip: locale.callCta,
           ),
-        if (conversation?.contextProperty != null)
+        if (onScheduleVisit != null && conversation?.contextProperty != null)
           FlatmatesChromeIconButton(
             key: const Key('chat_schedule_visit_button'),
             onPressed: onScheduleVisit,

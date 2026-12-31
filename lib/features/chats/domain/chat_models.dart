@@ -155,6 +155,11 @@ class ConversationSummaryModel with _$ConversationSummaryModel {
   /// when the status says `active`. The server still decides; a blocked or
   /// unmatched pair answers 404.
   bool get canCall => isProfileMatch && status == ConversationStatus.active;
+
+  /// The server refuses new messages and visits: the match ended, or the chat
+  /// is blocked or archived. A missing or unknown status is not closed, so an
+  /// older server keeps its message box.
+  bool get isClosed => status != null && status != ConversationStatus.active;
   const factory ConversationSummaryModel({
     required int id,
     ConversationSource? source,
