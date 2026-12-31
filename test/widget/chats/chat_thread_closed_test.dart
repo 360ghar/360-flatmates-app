@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flatmates_app/core/domain/wire_enums.dart';
 import 'package:flatmates_app/core/errors/app_failure.dart';
+import 'package:flatmates_app/core/network/realtime_providers.dart';
 import 'package:flatmates_app/core/storage/image_upload_service.dart';
 import 'package:flatmates_app/features/chats/chat_thread_page.dart';
 import 'package:flatmates_app/features/chats/chats_repository.dart';
@@ -103,6 +105,7 @@ Future<AppLocalizations> _open(
   required String serverStatus,
   required ConversationSummaryModel? conversation,
   bool empty = false,
+  Stream<FlatmatesRealtimeEvent> events = const Stream.empty(),
 }) async {
   await tester.pumpWidget(
     await testableWidgetAsync(
@@ -112,6 +115,7 @@ Future<AppLocalizations> _open(
         ),
         visitsProvider.overrideWith((ref) async => const <VisitItem>[]),
         imageUploadServiceProvider.overrideWithValue(_PhotoService()),
+        flatmatesRealtimeEventProvider.overrideWith((ref) => events),
       ],
       child: ChatThreadPage(conversationId: 10, conversation: conversation),
     ),
@@ -214,6 +218,52 @@ void main() {
     await _settle(tester);
 
     _expectClosed();
+    await _finish(tester);
+  });
+
+  // Both users liked each other again after a block: the server reopens the
+  // same conversation.
+  for (final conversation in [_chat('blocked'), null]) {
+    final from = conversation == null ? 'a push' : 'the list';
+
+    testWidgets('pull to refresh reopens the chat opened from $from', (
+      tester,
+    ) async {
+      await _open(tester, serverStatus: 'blocked', conversation: conversation);
+      _expectClosed();
+
+      _server.status = 'active';
+      await tester.fling(find.text('Hello!'), const Offset(0, 400), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await _settle(tester);
+
+      _expectOpen();
+      await _finish(tester);
+    });
+  }
+
+  testWidgets('a new match reopens only its own chat', (tester) async {
+    final events = StreamController<FlatmatesRealtimeEvent>.broadcast();
+    addTearDown(events.close);
+    await _open(
+      tester,
+      serverStatus: 'blocked',
+      conversation: _chat('blocked'),
+      events: events.stream,
+    );
+    _server.status = 'active';
+
+    for (final (id, expectChat) in [(11, _expectClosed), (10, _expectOpen)]) {
+      events.add(
+        FlatmatesRealtimeEvent(
+          type: 'new_match',
+          data: {'conversation_id': id},
+        ),
+      );
+      await _settle(tester);
+      expectChat();
+    }
     await _finish(tester);
   });
 

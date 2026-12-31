@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/domain/wire_enums.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/errors/l10n_bridge.dart';
+import '../../core/network/realtime_providers.dart';
 import '../../core/providers.dart';
 import '../../core/storage/app_preferences.dart';
 import '../../core/theme/app_motion.dart';
@@ -58,7 +59,8 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
   ConversationSummaryModel? _conversation;
 
   /// Whether the page reads the conversation from the server: when it was
-  /// opened with only an id, after a Q&A save and after a failed send.
+  /// opened with only an id, after a Q&A save, after a failed send, on a pull to
+  /// refresh and on a new match.
   late bool _readsConversation = widget.conversation == null;
 
   /// Links the floating mode tooltip to the header avatar so the bubble is
@@ -201,11 +203,21 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     }
   }
 
-  /// A send fails when the peer has just unmatched: the new status then closes
-  /// the chat on screen.
+  /// The new status closes or opens the chat on screen: a send fails when the
+  /// peer has just unmatched, and a new match reopens a blocked chat.
   void _rereadConversation() {
     ref.invalidate(conversationProvider(widget.conversationId));
     setState(() => _readsConversation = true);
+  }
+
+  void _listenForNewMatch() {
+    ref.listen(flatmatesRealtimeEventProvider, (previous, next) {
+      final event = next.valueOrNull;
+      if (event?.type == 'new_match' &&
+          event!.data['conversation_id'] == widget.conversationId) {
+        _rereadConversation();
+      }
+    });
   }
 
   Future<void> _blockUser() async {
@@ -301,6 +313,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
 
   @override
   Widget build(BuildContext context) {
+    _listenForNewMatch();
     final messagesState = ref.watch(
       messagesControllerProvider(widget.conversationId),
     );
@@ -388,14 +401,20 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
           if (!hasSentFirstMessage && _asksQnA(conversation))
             ChatQnANudgeCard(onTap: _showQnABottomSheet),
           Expanded(
-            // Pull down to fetch the latest messages if realtime missed any.
+            // Pull down to fetch the latest messages and the status of the chat
+            // if realtime missed any.
             child: RefreshIndicator(
               color: AppSemanticColors.clayFor(Theme.of(context).brightness),
-              onRefresh: () => ref
-                  .read(
-                    messagesControllerProvider(widget.conversationId).notifier,
-                  )
-                  .refetchLatest(),
+              onRefresh: () {
+                _rereadConversation();
+                return ref
+                    .read(
+                      messagesControllerProvider(
+                        widget.conversationId,
+                      ).notifier,
+                    )
+                    .refetchLatest();
+              },
               child: MessageList(
                 messagesState: messagesState,
                 currentUserId: currentUserId,
